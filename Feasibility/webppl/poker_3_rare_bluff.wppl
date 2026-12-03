@@ -1,0 +1,12 @@
+// Finite reference model. Showdown outcomes supplied as common helper data.
+var hypotheses = [{"outcome": "lose", "betLikelihood": 0.8}, {"outcome": "lose", "betLikelihood": 0.8}, {"outcome": "lose", "betLikelihood": 0.8}, {"outcome": "lose", "betLikelihood": 0.8}, {"outcome": "win", "betLikelihood": 0.05}, {"outcome": "win", "betLikelihood": 0.05}, {"outcome": "win", "betLikelihood": 0.05}, {"outcome": "win", "betLikelihood": 0.05}];
+var posterior = Infer({method: 'enumerate', model: function() {
+  var h = uniformDraw(hypotheses);
+  factor(Math.log(h.betLikelihood));
+  return h.outcome;
+}});
+var win = Math.exp(posterior.score('win'));
+var tie = Math.exp(posterior.score('tie'));
+var lose = Math.exp(posterior.score('lose'));
+var ev = win * 160 + tie * 50.0 - lose * 60;
+console.log(JSON.stringify({win: win, tie: tie, lose: lose, call_ev: ev, best_action: ev > 0 ? 'call' : (ev < 0 ? 'fold' : 'either')}));
