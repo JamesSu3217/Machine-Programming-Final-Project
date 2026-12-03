@@ -32,3 +32,23 @@ Python control. Metrics: execution success rate, probabilistic accuracy (total v
 correctness, decision quality (accuracy, regret) and cost (tokens, latency). We analyze failures to separate
 modeling from WebPPL errors; the project works if the benchmark separates the conditions and shows
 where each approach fails.
+
+
+## References
+
+[1] N. D. Goodman and A. Stuhlmüller. *The Design and Implementation of Probabilistic Programming Languages.* http://dippl.org, 2014. \
+[2] L. Gao et al. PAL: Program-aided Language Models. ICML 2023. \
+[3] L. Pan et al. Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning. Findings of EMNLP 2023. \
+[4] A. Nafar, K. B. Venable, and P. Kordjamshidi. Reasoning over Uncertain Text by Generative Large Language Models (BLInD). AAAI 2025. \
+[5] T. P. Schrader et al. QUITE: Quantifying Uncertainty in Natural Language Text in Bayesian Reasoning Scenarios. EMNLP 2024. \
+[6] R. Zhuang et al. PokerBench: Training Large Language Models to Become Professional Poker Players. AAAI 2025. \
+[7] N. D. Goodman, J. B. Tenenbaum, and The ProbMods Contributors. *Probabilistic Models of Cognition*, 2nd ed. https://probmods.org. \
+[8] O. Evans, A. Stuhlmüller, J. Salvatier, and D. Filan. *Modeling Agents with Probabilistic Programs.* https://agentmodels.org. \
+[9] G. Scontras, M. H. Tessler, and M. Franke. *Probabilistic Language Understanding.* https://problang.org. \
+[10] D. J. C. MacKay. *Information Theory, Inference, and Learning Algorithms.* Cambridge University Press, 2003. \
+[11] D. Koller and N. Friedman. *Probabilistic Graphical Models: Principles and Techniques.* MIT Press, 2009. \
+[12] C. M. Grinstead and J. L. Snell. *Introduction to Probability*, 2nd rev. ed. American Mathematical Society, 1997. \
+[13] J. K. Blitzstein and J. Hwang. *Introduction to Probability*, 2nd ed. CRC Press, 2019. \
+[14] J. Kim. Recording and Describing Poker Hands (PHH format and dataset). arXiv:2312.11753. \
+[15] Tenhou online mahjong game logs. https://tenhou.net/sc/raw/. \
+[16] liars-dice-webppl: a Liar's Dice to WebPPL prototype. https://github.com/xy-Lan/liars-dice-webppl.
