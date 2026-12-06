@@ -1,0 +1,18 @@
+var PARAMS = {"hit": [0.65, 0.45, 0.4, 0.3], "maxRounds": 6};
+// S75 three-way tank duel (Grinstead & Snell 11.2, exercise 12), scaled to four tanks and at most maxRounds rounds.
+// Numbers come from PARAMS. `left` keeps the tanks in the order A, B, C, D, which is their order of strength
+// (the fact list keeps hit[0] > hit[1] > hit[2] > hit[3]).
+var tanks = ["A", "B", "C", "D"];
+var model = function() {
+  var round = function(left, n) {
+    if (left.length <= 1 || n === PARAMS.maxRounds) { return {left: left, rounds: n}; }
+    // every tank fires at the strongest opponent left; all shots of the round are drawn before anyone is removed
+    var targetsHit = map(function(t) {
+      var target = t === left[0] ? left[1] : left[0];
+      return flip(PARAMS.hit[tanks.indexOf(t)]) ? target : "miss";
+    }, left);
+    var survivors = filter(function(t) { return targetsHit.indexOf(t) < 0; }, left);
+    return round(survivors, n + 1);
+  };
+  return round(tanks, 0);
+};

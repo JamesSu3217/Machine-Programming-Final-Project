@@ -1,0 +1,22 @@
+var PARAMS = {"q1": 0.7, "q2": 0.75, "w": 0.55};
+// S05 hierarchical model with a shared prototype (probmods2 chapters/hierarchical-models), with discrete
+// prototypes instead of Dirichlet draws; the prototype's strength is learned (one of two numbers), as in the
+// chapter's overhypothesis version. Numbers come from PARAMS.
+var colors = ['black', 'blue', 'green', 'orange', 'red'];
+var observedData = [
+  {bag: 'bag1', draw: 'blue'}, {bag: 'bag1', draw: 'blue'}, {bag: 'bag1', draw: 'black'},
+  {bag: 'bag1', draw: 'blue'}, {bag: 'bag1', draw: 'blue'}, {bag: 'bag1', draw: 'blue'},
+  {bag: 'bag2', draw: 'blue'}, {bag: 'bag2', draw: 'green'}, {bag: 'bag2', draw: 'blue'},
+  {bag: 'bag2', draw: 'blue'}, {bag: 'bag2', draw: 'blue'}, {bag: 'bag2', draw: 'red'},
+  {bag: 'bag3', draw: 'blue'}, {bag: 'bag3', draw: 'orange'}];
+var around = function(main, p) {
+  return Categorical({vs: colors, ps: map(function(c) { return c === main ? p : (1 - p) / 4; }, colors)});
+};
+var model = function() {
+  var strength = uniformDraw([PARAMS.q1, PARAMS.q2]);
+  var typical = uniformDraw(colors);
+  var makeBag = mem(function(bag) { return around(sample(around(typical, strength)), PARAMS.w); });
+  map(function(d) { observe(makeBag(d.bag), d.draw); }, observedData);
+  return {bag1: sample(makeBag('bag1')), bag2: sample(makeBag('bag2')),
+          bag3: sample(makeBag('bag3')), bagN: sample(makeBag('bagN')), strength: strength};
+};

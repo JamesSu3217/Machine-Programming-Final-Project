@@ -1,0 +1,81 @@
+{
+  "seed": "S24",
+  "title": "O's next move in tic-tac-toe",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "win": {
+      "kind": "integer",
+      "original": 10,
+      "min": 1,
+      "max": 5,
+      "value": 1
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Two players, O and X, play tic-tac-toe on a board of three rows (top, middle, bottom) and three columns (left, middle, right)."
+    },
+    {
+      "id": "F2",
+      "text": "So far O has a mark in the top-left square and X has a mark in the middle-right square; all other squares are empty. It is O's turn."
+    },
+    {
+      "id": "F3",
+      "text": "The players take turns putting their own mark in an empty square. A player who has three marks in a row, a column or a diagonal wins and the game ends; if all squares are filled and nobody has won, the game is a draw."
+    },
+    {
+      "id": "F4",
+      "text": "At the end of the game, a player's utility is {win} for a win, 0 for a draw and -{win} for a loss."
+    },
+    {
+      "id": "F5",
+      "text": "On each turn, the player to move considers every empty square and chooses one with probability proportional to exp(the move's expected utility). A move's expected utility is the player's expected utility at the end of the game, given that from then on both players keep choosing their moves in this same way."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that O's next move is the bottom-left square?"
+  },
+  "return_spec": "an object {x: ..., y: ...}: O's next move, where x is the row (0 top, 1 middle, 2 bottom) and y is the column (0 left, 1 middle, 2 right)",
+  "query": "function(v) { return v.x === 2 && v.y === 0 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the utility of a win is {win} instead of 10 (and of a loss -{win} instead of -10); a draw stays 0",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the size of the utilities plays the role of the soft-max exponent"
+    },
+    {
+      "kind": "other",
+      "what": "the position is the source's planning example (O top-left, X middle-right, O to move), not a later one",
+      "why": "the seed's note allowed a position closer to the end to keep enumeration feasible; this position (seven empty squares) can already be computed exactly"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the bottom-left square, the most likely move under the source's numbers; the whole distribution over O's moves is returned",
+      "why": "the source shows O's move distribution, so one move must be chosen for the key question; the most likely one is chosen by that fixed rule"
+    }
+  ],
+  "knobs": {
+    "normalizations": 428,
+    "table_cells": 3.086449
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:04",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.3333632233442523,
+    "answer_with_new_numbers": 0.1494129816520776,
+    "rejected_reasons": {}
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (1321 in 428 normalizations), written as normalizations times the average table size"
+}

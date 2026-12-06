@@ -1,0 +1,24 @@
+// S63 social inference about an urn (forestdb schizophrenia-urns): own draws plus other people's predictions and
+// confidence, each other person assumed to infer the urn from a draw of their own. Numbers come from PARAMS.
+var grid = PARAMS.grid;
+var rednessPrior = function() { return uniformDraw(grid); };
+var otherOutput = dp.cache(function(kRed) {
+  return Infer({method: 'enumerate'}, function() {
+    var pRed = rednessPrior();
+    observe(Binomial({p: pRed, n: PARAMS.nMarbles}), kRed);
+    var prediction = flip(pRed) ? 'red' : 'blue';
+    var highConf = prediction === 'red' ? pRed >= PARAMS.threshold : pRed <= 1 - PARAMS.threshold;
+    return {prediction: prediction, confidence: highConf ? 'high' : 'low'};
+  });
+});
+var otherData = [{prediction: 'red', confidence: 'high'}, {prediction: 'red', confidence: 'high'},
+                 {prediction: 'blue', confidence: 'low'}, {prediction: 'blue', confidence: 'low'}];
+var model = function() {
+  var pRed = rednessPrior();
+  observe(Binomial({p: pRed, n: PARAMS.nMarbles}), PARAMS.selfData);
+  map(function(datum) {
+    var kSeen = binomial(pRed, PARAMS.nMarbles);      // the other person's own draw, not seen by the participant
+    observe(otherOutput(kSeen), datum);
+  }, otherData);
+  return pRed;
+};

@@ -1,0 +1,35 @@
+var PARAMS = {"prior": [0.25, 0.35, 0.3, 0.1], "alpha": 7, "alphaValue": 8, "mu": [1, 2, 0, 1]};
+// S27 social meaning of (ING) (forestdb social-meaning, Burnett 2019): the value speaker. Numbers come from PARAMS.
+var personae = [{name: "stern", competence: true, friendliness: false},
+                {name: "cool", competence: true, friendliness: true},
+                {name: "asshole", competence: false, friendliness: false},
+                {name: "doofus", competence: false, friendliness: true}];
+var personaePrior = Categorical({ps: PARAMS.prior, vs: personae});
+var variants = ["n", "ng"];
+var fits = function(variant, persona) {
+  return variant === "ng" ? (persona.competence || !persona.friendliness) : (!persona.competence || persona.friendliness);
+};
+var literalListener = dp.cache(function(variant) {
+  return Infer({method: 'enumerate'}, function() {
+    var persona = sample(personaePrior);
+    condition(fits(variant, persona));
+    return persona;
+  });
+});
+var speaker = dp.cache(function(persona) {
+  return Infer({method: 'enumerate'}, function() {
+    var variant = uniformDraw(variants);
+    factor(PARAMS.alpha * literalListener(variant).score(persona));
+    return variant;
+  });
+});
+var personaDistribution = Infer({method: 'enumerate'}, function() {
+  var persona = sample(personaePrior);
+  factor(PARAMS.alphaValue * PARAMS.mu[personae.indexOf(persona)]);
+  return persona;
+});
+var model = function() {
+  var persona = sample(personaDistribution);
+  var variant = sample(speaker(persona));
+  return {persona: persona.name, variant: variant};
+};

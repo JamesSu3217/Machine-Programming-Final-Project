@@ -1,0 +1,90 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S37",
+ "level": 3,
+ "category": "nested: Loyal to the chocolate arm",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya plays a machine with arm 0 and arm 1, choosing an arm for each of 4 consecutive pulls. Each arm always gives the same prize: arm 0 gives chocolate, and arm 1 gives champagne. Maya knows what arm 0 gives.\n\nMaya is either a champagne lover, who values champagne at 5 and chocolate at 3, or a chocolate lover, who values chocolate at 5 and champagne at 3. For either kind of lover, nothing has utility 0. Before watching her play, we regard her as a champagne lover with probability 0.85 and a chocolate lover otherwise.\n\nBefore her first pull, Maya is either informed or misinformed about arm 1. If informed, she knows it gives champagne. If misinformed, she believes it gives champagne on every pull with probability 0.3 and nothing on every pull otherwise. Beforehand, we regard her as informed with probability 0.8, independently of her utilities. When she pulls arm 1, she sees the prize and learns what that arm gives; pulling arm 0 tells her nothing about arm 1.\n\nOnly the utilities of the prizes from all 4 pulls count. Maya plans ahead: for each possible arm at a pull, its expected utility is the expected total utility of the prizes still to be received, including that pull and later pulls. She averages over her current belief about arm 1 and over her later choices, made using the beliefs she will hold then. At each pull, she chooses an arm with probability proportional to exp(4 times that arm's expected utility), and she knows she will choose in the same way later.\n\nWe observe Maya pull arm 0 on all 4 pulls. Given these observations, what is the probability that Maya is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Maya is a chocolate lover and false if she is a champagne lover; isInformed is true if her belief before the first pull is informed and false if it is misinformed.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya plays a machine with arm 0 and arm 1, choosing an arm for each of 4 consecutive pulls. Each arm always gives the same prize: arm 0 gives chocolate, and arm 1 gives champagne. Maya knows what arm 0 gives.\n\nMaya is either a champagne lover, who values champagne at 5 and chocolate at 3, or a chocolate lover, who values chocolate at 5 and champagne at 3. For either kind of lover, nothing has utility 0. Before watching her play, we regard her as a champagne lover with probability 0.85 and a chocolate lover otherwise.\n\nBefore her first pull, Maya is either informed or misinformed about arm 1. If informed, she knows it gives champagne. If misinformed, she believes it gives champagne on every pull with probability 0.3 and nothing on every pull otherwise. Beforehand, we regard her as informed with probability 0.8, independently of her utilities. When she pulls arm 1, she sees the prize and learns what that arm gives; pulling arm 0 tells her nothing about arm 1.\n\nOnly the utilities of the prizes from all 4 pulls count. Maya plans ahead: for each possible arm at a pull, its expected utility is the expected total utility of the prizes still to be received, including that pull and later pulls. She averages over her current belief about arm 1 and over her later choices, made using the beliefs she will hold then. At each pull, she chooses an arm with probability proportional to exp(4 times that arm's expected utility), and she knows she will choose in the same way later.\n\nWe observe Maya pull arm 0 on all 4 pulls. Given these observations, what is the probability that Maya is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Maya is a chocolate lover and false if she is a champagne lover; isInformed is true if her belief before the first pull is informed and false if it is misinformed.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Below is a translation of the problem into a WebPPL program.\n\nI model Maya's planning recursively: at each pull, she computes the expected utility of choosing each arm (averaging over her current belief about arm 1 and over her future softmax choices), then makes a softmax choice (temperature determined by the coefficient 4 in `exp(4·EU)`). If she pulls arm 1, she learns its true prize; arm 0 gives no information. The observation is that all four choices are arm 0.\n\n```javascript\nvar model = function() {\n  // Maya's type\n  var likesChocolate = flip(1 - 0.85);\n  var isInformed = flip(0.8);\n\n  // Utilities: [chocolate, champagne, nothing]\n  var utilities = likesChocolate ? [5, 3, 0] : [3, 5, 0];\n\n  // Arm 0 gives chocolate (prize index 0); arm 1 gives champagne (index 1).\n  var arm1TruePrize = 1;\n\n  // Maya's initial belief about arm 1:\n  // informed => knows it gives champagne (index 1)\n  // misinformed => belief: champagne with prob 0.3, nothing with prob 0.7\n  var initialBelief = isInformed\n    ? {vs: [1], ps: [1]}\n    : {vs: [1, 2], ps: [0.3, 0.7]};\n\n  // Softmax parameter: exp(4 * EU)\n  var alpha = 4;\n\n  // Recursive planning: returns distribution over action sequences.\n  // beliefDist: Categorical distribution over possible arm-1 prize indices.\n  var plan = function(beliefDist, pullsLeft) {\n    if (pullsLeft === 0) {\n      return Infer({method: 'enumerate'}, function() { return []; });\n    }\n\n    return Infer({method: 'enumerate'}, function() {\n      // Expected total utility of choosing arm 0 (prize is chocolate, index 0)\n      var eu0 = expectation(beliefDist, function(p1) {\n        var u0 = utilities[0];\n        var futureDist = plan(beliefDist, pullsLeft - 1);\n        return u0 + expectation(futureDist, function(seq) {\n          return sum(map(function(a) {\n            return a === 0 ? utilities[0] : utilities[p1];\n          }, seq));\n        });\n      });\n\n      // Expected total utility of choosing arm 1.\n      // If arm 1 gives champagne (index 1), utility is utilities[1].\n      // If arm 1 gives nothing (index 2), utility is utilities[2] = 0.\n      var eu1 = expectation(beliefDist, function(p1) {\n        var u1 = utilities[p1];\n        // After pulling arm 1, Maya learns p1.\n        var newBelief = Categorical({vs: [p1], ps: [1]});\n        var futureDist = plan(newBelief, pullsLeft - 1);\n        return u1 + expectation(futureDist, function(seq) {\n          return sum(map(function(a) {\n            return a === 0 ? utilities[0] : utilities[p1];\n          }, seq));\n        });\n      });\n\n      var action = categorical({\n        vs: [0, 1],\n        ps: [Math.exp(alpha * eu0), Math.exp(alpha * eu1)]\n      });\n\n      // If arm 1 is pulled, Maya learns its true prize.\n      var newBelief = action === 1\n        ? Categorical({vs: [arm1TruePrize], ps: [1]})\n        : beliefDist;\n\n      var rest = sample(plan(newBelief, pullsLeft - 1));\n      return [action].concat(rest);\n    });\n  };\n\n  var initialDist = Categorical({\n    vs: initialBelief.vs,\n    ps: initialBelief.ps\n  });\n\n  var actionDist = plan(initialDist, 4);\n\n  var actions = sample(actionDist);\n\n  condition(actions.length === 4 && actions[0] === 0 && actions[1] === 0\n    && actions[2] === 0 && actions[3] === 0);\n\n  return {likesChocolate: likesChocolate, isInformed: isInformed};\n};\n```",
+   "usage": {
+    "completion_tokens": 912,
+    "prompt_tokens": 822,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 1734
+   },
+   "latency_s": 8.29,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:31:42-05:00",
+   "code": "var model = function() {\n  // Maya's type\n  var likesChocolate = flip(1 - 0.85);\n  var isInformed = flip(0.8);\n\n  // Utilities: [chocolate, champagne, nothing]\n  var utilities = likesChocolate ? [5, 3, 0] : [3, 5, 0];\n\n  // Arm 0 gives chocolate (prize index 0); arm 1 gives champagne (index 1).\n  var arm1TruePrize = 1;\n\n  // Maya's initial belief about arm 1:\n  // informed => knows it gives champagne (index 1)\n  // misinformed => belief: champagne with prob 0.3, nothing with prob 0.7\n  var initialBelief = isInformed\n    ? {vs: [1], ps: [1]}\n    : {vs: [1, 2], ps: [0.3, 0.7]};\n\n  // Softmax parameter: exp(4 * EU)\n  var alpha = 4;\n\n  // Recursive planning: returns distribution over action sequences.\n  // beliefDist: Categorical distribution over possible arm-1 prize indices.\n  var plan = function(beliefDist, pullsLeft) {\n    if (pullsLeft === 0) {\n      return Infer({method: 'enumerate'}, function() { return []; });\n    }\n\n    return Infer({method: 'enumerate'}, function() {\n      // Expected total utility of choosing arm 0 (prize is chocolate, index 0)\n      var eu0 = expectation(beliefDist, function(p1) {\n        var u0 = utilities[0];\n        var futureDist = plan(beliefDist, pullsLeft - 1);\n        return u0 + expectation(futureDist, function(seq) {\n          return sum(map(function(a) {\n            return a === 0 ? utilities[0] : utilities[p1];\n          }, seq));\n        });\n      });\n\n      // Expected total utility of choosing arm 1.\n      // If arm 1 gives champagne (index 1), utility is utilities[1].\n      // If arm 1 gives nothing (index 2), utility is utilities[2] = 0.\n      var eu1 = expectation(beliefDist, function(p1) {\n        var u1 = utilities[p1];\n        // After pulling arm 1, Maya learns p1.\n        var newBelief = Categorical({vs: [p1], ps: [1]});\n        var futureDist = plan(newBelief, pullsLeft - 1);\n        return u1 + expectation(futureDist, function(seq) {\n          return sum(map(function(a) {\n            return a === 0 ? utilities[0] : utilities[p1];\n          }, seq));\n        });\n      });\n\n      var action = categorical({\n        vs: [0, 1],\n        ps: [Math.exp(alpha * eu0), Math.exp(alpha * eu1)]\n      });\n\n      // If arm 1 is pulled, Maya learns its true prize.\n      var newBelief = action === 1\n        ? Categorical({vs: [arm1TruePrize], ps: [1]})\n        : beliefDist;\n\n      var rest = sample(plan(newBelief, pullsLeft - 1));\n      return [action].concat(rest);\n    });\n  };\n\n  var initialDist = Categorical({\n    vs: initialBelief.vs,\n    ps: initialBelief.ps\n  });\n\n  var actionDist = plan(initialDist, 4);\n\n  var actions = sample(actionDist);\n\n  condition(actions.length === 4 && actions[0] === 0 && actions[1] === 0\n    && actions[2] === 0 && actions[3] === 0);\n\n  return {likesChocolate: likesChocolate, isInformed: isInformed};\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.122222,
+    "detail": null,
+    "seconds": 0.7,
+    "candidate_top": [
+     [
+      "{\"isInformed\":true,\"likesChocolate\":true}",
+      0.799077
+     ],
+     [
+      "{\"isInformed\":false,\"likesChocolate\":true}",
+      0.200037
+     ],
+     [
+      "{\"isInformed\":false,\"likesChocolate\":false}",
+      0.000886
+     ],
+     [
+      "{\"isInformed\":true,\"likesChocolate\":false}",
+      0.0
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.9991139948708352,
+    "abs_error": 0.122222
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.122222,
+  "detail": null,
+  "seconds": 0.7,
+  "candidate_top": [
+   [
+    "{\"isInformed\":true,\"likesChocolate\":true}",
+    0.799077
+   ],
+   [
+    "{\"isInformed\":false,\"likesChocolate\":true}",
+    0.200037
+   ],
+   [
+    "{\"isInformed\":false,\"likesChocolate\":false}",
+    0.000886
+   ],
+   [
+    "{\"isInformed\":true,\"likesChocolate\":false}",
+    0.0
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.9991139948708352,
+  "abs_error": 0.122222
+ },
+ "n_attempts": 1
+}

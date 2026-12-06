@@ -1,0 +1,314 @@
+{
+  "_comment": "Model configs. The six benchmark models (PLAN.md section 6, fixed 2026-11-15, added 2026-11-23) come first: thinking off (enabled by default) and thinking on (*-think, disabled by default; pass them with --models). The pilot's three models follow, disabled, kept for the pilot record. 'model' must be the exact model ID from each provider's docs. 'extra_body' fields are merged into the request JSON as-is. 'sampling_params': false means temperature is never sent. 'max_tokens_field' names the token-limit field (OpenAI reasoning models need max_completion_tokens). API keys are read from the environment variable named in api_key_env, or from the shared key file final project/.env (the benchmark models use CLAUDE_, GPT_, GEMINI_, DEEPSEEK_, GLM_ and QWEN_API_KEY; the disabled pilot entries keep their old names and can also read pilot/.env). Never put keys in this file.",
+  "models": [
+    {
+      "name": "claude",
+      "enabled": true,
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "_note": "Benchmark model (PLAN.md section 6). Claude Sonnet 5.5, thinking off: 'between_tools' is its no-thinking setting (type 'disabled' is rejected with HTTP 400) and needs effort high or below; effort medium as in the pilot. Only default sampling is accepted, so temperature is never sent.",
+      "api_key_env": "CLAUDE_API_KEY",
+      "max_tokens": 16000,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "between_tools"
+        },
+        "output_config": {
+          "effort": "medium"
+        }
+      }
+    },
+    {
+      "name": "claude-think",
+      "enabled": false,
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "_note": "Claude Sonnet 5.5, thinking on: adaptive thinking at the default effort (PLAN.md: thinking-on runs use each family's default). Temperature never sent.",
+      "api_key_env": "CLAUDE_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "adaptive"
+        }
+      }
+    },
+    {
+      "name": "gpt",
+      "enabled": true,
+      "provider": "openai_compatible",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-6.1-terra",
+      "_note": "GPT-6.1 Terra through the OpenAI API, thinking off: reasoning_effort 'none'. Reasoning models take max_completion_tokens instead of max_tokens. Temperature is not sent (reasoning models only accept the default).",
+      "api_key_env": "GPT_API_KEY",
+      "max_tokens": 16000,
+      "max_tokens_field": "max_completion_tokens",
+      "sampling_params": false,
+      "extra_body": {
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "name": "gpt-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-6.1-terra",
+      "_note": "GPT-6.1 Terra, thinking on at the default reasoning effort (reasoning_effort not sent). Temperature not sent.",
+      "api_key_env": "GPT_API_KEY",
+      "max_tokens": 64000,
+      "max_tokens_field": "max_completion_tokens",
+      "timeout": 1800,
+      "sampling_params": false
+    },
+    {
+      "name": "gemini",
+      "enabled": true,
+      "provider": "openai_compatible",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "gemini-4-hydrogen",
+      "_note": "Gemini 4 Hydrogen through Google's OpenAI-compatible endpoint. Its thinking cannot be turned off, so the 'thinking off' arm runs at the lowest level, reasoning_effort 'low', and is reported separately as 'lowest thinking' (decided 2026-11-15). Temperature not sent (Google recommends the default for thinking models).",
+      "api_key_env": "GEMINI_API_KEY",
+      "max_tokens": 16000,
+      "sampling_params": false,
+      "extra_body": {
+        "reasoning_effort": "low"
+      }
+    },
+    {
+      "name": "gemini-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "gemini-4-hydrogen",
+      "_note": "Gemini 4 Hydrogen, thinking on at the default level (reasoning_effort not sent). Temperature not sent.",
+      "api_key_env": "GEMINI_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false
+    },
+    {
+      "name": "deepseek",
+      "enabled": true,
+      "provider": "openai_compatible",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "_note": "DeepSeek V4.1 Flash (deepseek-flash), thinking off (it is on by default). Same settings as the pilot's deepseek-flash. Temperature not sent: every benchmark model runs at its provider's default temperature (Yibo, 2026-12-04; before that this config sent 0).",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "max_tokens": 16000,
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "sampling_params": false
+    },
+    {
+      "name": "deepseek-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "_note": "DeepSeek V4.1 Flash, thinking on at the default effort (reasoning_effort not sent). Sampling parameters have no effect in thinking mode, so temperature is not sent.",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "enabled"
+        }
+      }
+    },
+    {
+      "name": "glm",
+      "enabled": true,
+      "provider": "openai_compatible",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-5.2",
+      "_note": "GLM-5.2 through Zhipu's mainland platform (open.bigmodel.cn; the team's key is from there, 2026-11-23), thinking off (thinking type 'disabled'). Temperature not sent: every benchmark model runs at its provider's default temperature (Yibo, 2026-12-04; before that this config sent 0).",
+      "api_key_env": "GLM_API_KEY",
+      "max_tokens": 16000,
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "sampling_params": false
+    },
+    {
+      "name": "glm-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-5.2",
+      "_note": "GLM-5.2, thinking on (its default). Temperature not sent.",
+      "api_key_env": "GLM_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "enabled"
+        }
+      }
+    },
+    {
+      "name": "qwen",
+      "enabled": true,
+      "provider": "openai_compatible",
+      "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-max",
+      "_note": "Qwen qwen3.8-max on the team's Beijing workspace of Alibaba Cloud Model Studio (the API key must come from the same workspace), thinking off (enable_thinking false). The pilot used qwen3.8-flash, so pilot and benchmark Qwen results are not comparable. Temperature not sent: every benchmark model runs at its provider's default temperature (Yibo, 2026-12-04; before that this config sent 0). Since 2026-12-05 (Yibo) it runs on Alibaba Cloud Model Studio's Token Plan: its own key (QWEN_TOKEN_PLAN_API_KEY) and address (QWEN_TOKEN_PLAN_BASE_URL in final project/.env, else the Beijing address above; the Personal Edition may use a Singapore address, as the console shows). The Token Plan's terms limit it to interactive use in coding and agent tools and say batch scripts may get the key suspended; Yibo knew this and chose it, at low concurrency (schemeB-pilot/concurrency.json). Token Plan is prepaid, so the cost figures (prices.json list prices) are what the calls would cost pay-as-you-go.",
+      "api_key_env": "QWEN_TOKEN_PLAN_API_KEY",
+      "max_tokens": 16000,
+      "extra_body": {
+        "enable_thinking": false
+      },
+      "sampling_params": false,
+      "base_url_env": "QWEN_TOKEN_PLAN_BASE_URL",
+      "_previous_endpoint": {
+        "base_url": "https://llm-ojy32i4rja5jsz4x.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+        "api_key_env": "QWEN_API_KEY",
+        "used_for": "problem building (2026-11-23 to 2026-12-04), the 2026-12-04 trial and E1 thinking-off (2026-12-05)"
+      }
+    },
+    {
+      "name": "qwen-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-max",
+      "_note": "qwen3.8-max, thinking on (enable_thinking true; no effort parameter documented). Temperature not sent: every benchmark model runs at its provider's default temperature (Yibo, 2026-12-04; before that this config sent 0). Since 2026-12-05 (Yibo) it runs on Alibaba Cloud Model Studio's Token Plan: its own key (QWEN_TOKEN_PLAN_API_KEY) and address (QWEN_TOKEN_PLAN_BASE_URL in final project/.env, else the Beijing address above; the Personal Edition may use a Singapore address, as the console shows). The Token Plan's terms limit it to interactive use in coding and agent tools and say batch scripts may get the key suspended; Yibo knew this and chose it, at low concurrency (schemeB-pilot/concurrency.json). Token Plan is prepaid, so the cost figures (prices.json list prices) are what the calls would cost pay-as-you-go.",
+      "api_key_env": "QWEN_TOKEN_PLAN_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "extra_body": {
+        "enable_thinking": true
+      },
+      "sampling_params": false,
+      "base_url_env": "QWEN_TOKEN_PLAN_BASE_URL",
+      "_previous_endpoint": {
+        "base_url": "https://llm-ojy32i4rja5jsz4x.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+        "api_key_env": "QWEN_API_KEY",
+        "used_for": "problem building (2026-11-23 to 2026-12-04), the 2026-12-04 trial and E1 thinking-off (2026-12-05)"
+      }
+    },
+    {
+      "name": "claude-sonnet",
+      "enabled": false,
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). Latest Sonnet (Claude Sonnet 5.5), thinking off at effort medium. This model rejects thinking type 'disabled' (HTTP 400); 'between_tools' is its no-thinking setting and is allowed at effort high or below. It only accepts default sampling, so temperature is never sent.",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "max_tokens": 16000,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "between_tools"
+        },
+        "output_config": {
+          "effort": "medium"
+        }
+      }
+    },
+    {
+      "name": "deepseek-flash",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). DeepSeek V4.1 Flash with thinking off (it is on by default). reasoning_effort is not sent: DeepSeek documents it only as a control on thinking (levels low/high/max), so it has nothing to adjust with thinking off. max_tokens was 8000 until 2026-10-30; raised to 16000 (same as Claude) because long direct answers were cut off at 8000.",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "max_tokens": 16000,
+      "temperature": 0,
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "name": "qwen-flash",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://llm-ojy32i4rja5jsz4x.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-flash",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). Qwen 3.8 Flash on Alibaba Cloud Model Studio, with thinking turned off. Its docs list no effort parameter for this model, so none is sent. base_url is this team's workspace endpoint (Beijing); the API key must come from the same workspace. max_tokens was 8000 until 2026-10-30; raised to 16000 (same as Claude) because long direct answers were cut off at 8000.",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "max_tokens": 16000,
+      "temperature": 0,
+      "extra_body": {
+        "enable_thinking": false
+      }
+    },
+    {
+      "name": "claude-sonnet-think",
+      "enabled": false,
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). Claude Sonnet 5.5 with adaptive thinking at effort medium (the thinking-on counterpart of claude-sonnet). Thinking tokens count toward max_tokens, so it is 64000 (at 32000 DeepSeek once spent the whole budget thinking and gave no answer). Only default sampling is accepted, so temperature is never sent.",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "adaptive"
+        },
+        "output_config": {
+          "effort": "medium"
+        }
+      }
+    },
+    {
+      "name": "deepseek-flash-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). DeepSeek V4.1 Flash with thinking on at reasoning_effort high (its documented levels are low/high/max; there is no medium). Thinking tokens count toward max_tokens, so it is 64000 (at 32000 DeepSeek once spent the whole budget thinking and gave no answer). Sampling parameters have no effect in thinking mode, so temperature is not sent.",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "sampling_params": false,
+      "extra_body": {
+        "thinking": {
+          "type": "enabled"
+        },
+        "reasoning_effort": "high"
+      }
+    },
+    {
+      "name": "qwen-flash-think",
+      "enabled": false,
+      "provider": "openai_compatible",
+      "base_url": "https://llm-ojy32i4rja5jsz4x.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-flash",
+      "_note": "PILOT ONLY (kept for the pilot record, disabled 2026-11-23; the benchmark uses the six models below). Qwen 3.8 Flash with thinking on (enable_thinking true; no effort parameter is documented for this model). Thinking tokens count toward max_tokens, so it is 64000 (at 32000 DeepSeek once spent the whole budget thinking and gave no answer).",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "max_tokens": 64000,
+      "timeout": 1800,
+      "temperature": 0,
+      "extra_body": {
+        "enable_thinking": true
+      }
+    },
+    {
+      "name": "mock-perfect",
+      "enabled": false,
+      "provider": "mock",
+      "behavior": "reference",
+      "model": "mock"
+    },
+    {
+      "name": "mock-noisy",
+      "enabled": false,
+      "provider": "mock",
+      "behavior": "noisy",
+      "model": "mock"
+    }
+  ]
+}

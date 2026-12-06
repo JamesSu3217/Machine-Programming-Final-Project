@@ -1,0 +1,112 @@
+{
+  "seed": "S06",
+  "instance": "S06-2",
+  "title": "Hiring the best candidate",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "n": {
+      "kind": "integer",
+      "original": 6,
+      "min": 5,
+      "max": 8,
+      "value": 7
+    },
+    "k": {
+      "kind": "integer",
+      "original": 3,
+      "min": 1,
+      "max": 7,
+      "value": 5
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "k <= n - 2"
+    ],
+    "differ_from_first": true,
+    "min_change_from_first": null,
+    "differ_from_first_note": "with n from 5 to 8 and at least two candidates left after those passed over, no pair keeps every rule: the answer must be at most 0.313 or at least 0.47 to stay 20% from the source's 0.3917, and at most 0.186 or at least 0.279 to stay 20% from the first instance's 0.2321; the pairs that pass the first test (8 and 6, the first instance's own; 7 and 5, 0.262) fail the second, so the last rule is dropped for this seed (Claude, 2026-11-30); the numbers still must not equal the first instance's"
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are {n} candidates for a job, and an interviewer sees them one at a time."
+    },
+    {
+      "id": "F2",
+      "text": "The candidates can be ranked from best to worst with no ties, and they arrive in a random order: every order is equally likely."
+    },
+    {
+      "id": "F3",
+      "text": "After each interview, the interviewer knows how this candidate compares with every candidate interviewed before, and nothing else about the candidate's rank."
+    },
+    {
+      "id": "F4",
+      "text": "After each interview the interviewer must accept or reject the candidate at once; a rejected candidate cannot be called back."
+    },
+    {
+      "id": "F5",
+      "text": "The interviewer rejects each of the first {k} candidates. After that, the interviewer accepts the first candidate who is better than every candidate interviewed before, and stops."
+    },
+    {
+      "id": "F6",
+      "text": "If no later candidate is better than all the earlier ones, the interviewer accepts nobody."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the interviewer accepts the best of the {n} candidates?"
+  },
+  "return_spec": "an integer: the true rank of the accepted candidate (1 for the best, {n} for the worst), or 0 if nobody is accepted",
+  "query": "function(v) { return v === 1 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "{n} candidates, of whom the first {k} are passed over, instead of n candidates of whom the first half are passed over (the source's own example has six candidates, so the source's numbers are taken to be n = 6 and k = 3)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); n is kept small so that all orders can be enumerated; with exactly half passed over the answer stays within 20% of the source's for every n that can be enumerated (about 0.38 to 0.43 against the source's 0.43), so the number passed over is drawn as well; at least two candidates are left after those passed over, so that the rule still has a choice to make (a cutoff one short of the end would only accept the last candidate)"
+    },
+    {
+      "kind": "other",
+      "what": "part (a) of the source (interviewing all candidates, or taking the first one) is left out, and part (b)'s \"show that the chance is better than 25 percent\" becomes \"what is the probability\"",
+      "why": "the seed's eligibility note names part (b); in part (a) both probabilities are 1/n by symmetry; a proof is turned into the number it is about"
+    },
+    {
+      "kind": "other",
+      "what": "fact F6 (nobody is accepted when no later candidate beats the earlier ones) is stated",
+      "why": "the source leaves this case open; it does not change the probability asked, and it makes the returned value defined"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": "factorial({n})",
+    "evidence": 1
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "title": "Grinstead & Snell, section 3.1, exercise 23 (full text from the PDF)",
+      "why": "the dossier's text stops at a page break",
+      "text": "Barbara Smith is interviewing candidates to be her secretary. As she interviews the candidates, she can determine the relative rank of the candidates but not the true rank. Thus, if there are six candidates and their true rank is 6, 1, 4, 2, 3, 5, (where 1 is best) then after she had interviewed the first three candidates she would rank them 3, 1, 2. As she interviews each candidate, she must either accept or reject the candidate. If she does not accept the candidate after the interview, the candidate is lost to her. She wants to decide on a strategy for deciding when to stop and accept a candidate that will maximize the probability of getting the best candidate. Assume that there are n candidates and they arrive in a random rank order. (a) What is the probability that Barbara gets the best candidate if she interviews all of the candidates? What is it if she chooses the first candidate? (b) Assume that Barbara decides to interview the first half of the candidates and then continue interviewing until getting a candidate better than any candidate seen so far. Show that she has a better than 25 percent chance of ending up with the best candidate."
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-30 22:58:01",
+    "draws": 3,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.3916666666666666,
+    "answer_with_new_numbers": 0.26190476190476203,
+    "answer_of_first_instance": null,
+    "rejected_reasons": {
+      "equals the source's number": 3,
+      "answer changes by only 11%": 1,
+      "same numbers as the first instance": 1
+    }
+  }
+}

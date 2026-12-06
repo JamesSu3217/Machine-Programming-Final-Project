@@ -1,0 +1,131 @@
+{
+  "seed": "S35",
+  "instance": "S35-2",
+  "title": "How many voters support candidate A?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "grid": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1
+      ]
+    },
+    "n": {
+      "kind": "fixed",
+      "original": 20
+    },
+    "k": {
+      "kind": "integer",
+      "original": 1,
+      "min": 0,
+      "max": 9,
+      "value": 9
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "In a large population of voters, an unknown proportion p support candidate A in an election (the others support candidate B)."
+    },
+    {
+      "id": "F2",
+      "text": "Before the survey, p is one of the eleven values {grid[0]}, {grid[1]}, {grid[2]}, {grid[3]}, {grid[4]}, {grid[5]}, {grid[6]}, {grid[7]}, {grid[8]}, {grid[9]} and {grid[10]}, each equally likely."
+    },
+    {
+      "id": "F3",
+      "text": "A survey asks {n} people whether they support candidate A. Given p, each person asked supports A with probability p, independently of the other people asked."
+    },
+    {
+      "id": "F4",
+      "text": "In the survey, {k} of the {n} people said they support candidate A, and the others said they support candidate B."
+    },
+    {
+      "id": "F5",
+      "text": "Afterwards, {n} new people will be asked the same question. Given p, each of them supports A with probability p, independently of each other and of the people in the first survey."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Given the survey's result, what is the expected value of the proportion p?"
+  },
+  "return_spec": "an object {p: ..., nextSupporters: ...}: p is the proportion of voters who support candidate A (one of the eleven values of F2), and nextSupporters is the number of the {n} new people who will support candidate A (a whole number from 0 to {n})",
+  "query": "function(v) { return v.p; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "p takes the eleven values {grid[0]}, {grid[1]}, ..., {grid[10]} with equal probability instead of a uniform distribution on 0 to 1",
+      "why": "the discretization rule for continuous parameters on 0 to 1 (CONSTRUCTION_PLAN.md section 3, 2026-11-22); the seed's note says p's uniform prior becomes a discrete grid"
+    },
+    {
+      "kind": "renumber",
+      "what": "{k} of the {n} people asked support candidate A instead of 1; the survey still asks {n} people, and so does the prediction",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the model has no probability left to replace once p is uniform on the grid, so the survey's count is redrawn (as for S28's number of heads), by draw_numbers.py between 0 and 9 so that, as in the source, fewer than half of the people asked support A"
+    },
+    {
+      "kind": "other",
+      "what": "the program returns p after the survey and the number of supporters among {n} new people (the source's posterior and posterior predictive); the source's fresh draw of p from the prior and its prior predictive are left out",
+      "why": "the seed's note asks for p's posterior and the prediction for the next 20 people; the prior draws do not depend on the survey and are returned in the source only to compare the plots"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the expected value of p after the survey",
+      "why": "it is the first number the chapter computes from this model ('Expected proportion voting for A', the next code block); the chapter's later credible-interval probability and HDI search are other summaries of the same posterior and are left out"
+    },
+    {
+      "kind": "other",
+      "what": "the exercise versions of the model (MCMC sampling, a Beta prior, a follow-up experiment with 5 people) are left out",
+      "why": "they are new situations (another prior or another follow-up); only the first situation is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list states that, given p, every person's answer is independent of the others, in the survey and in the new group",
+      "why": "the source's code observes a binomial count and draws a binomial prediction with the same p; the story must state every assumption so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 231,
+    "evidence": 20
+  },
+  "knobs_note": "hidden combinations = 11 values of p x 21 possible numbers of supporters among the new people; evidence = the 20 answers of the survey (observed as one count)",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/bayesian-data-analysis.md",
+      "lines": [
+        291,
+        345
+      ],
+      "why": "the chapter's text around the drawn code: the election survey, and what the posterior and posterior predictive show"
+    }
+  ],
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:05",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.12174024047935411,
+    "answer_with_new_numbers": 0.4545447944141154,
+    "answer_of_first_instance": 0.3636464019106634,
+    "rejected_reasons": {}
+  }
+}

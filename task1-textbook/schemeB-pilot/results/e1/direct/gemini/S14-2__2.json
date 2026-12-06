@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S14-2",
+ "level": 4,
+ "category": "process: Jumping to larger integers",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMara is playing a board game called Summit Climb. The board has spaces numbered from 1 to 18, and her token begins on space 1. On each turn, she moves her token to a higher-numbered space, choosing uniformly at random among all the spaces with numbers greater than her current position, up to space 18. Her choices on different turns are completely independent of one another. The moment her token lands on space 18, the game ends. What is the expected number of turns Mara takes to reach space 18?\n\nQuestion: What is the expected number of turns Mara takes to reach space 18?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected number of turns Mara takes to reach space 18, let $E(k)$ denote the expected number of turns remaining when Mara's token is on space $k$. We want to find $E(1)$, and we know $E(18) = 0$.\n\nWhen Mara is on space $k$ (for $1 \\le k < 18$), there are $18 - k$ spaces ahead of her. She chooses one of them uniformly at random, so she moves to each space $j \\in \\{k+1, k+2, \\dots, 18\\}$ with probability $\\frac{1}{18-k}$. Thus, the expected number of turns satisfies the recurrence:\n$$E(k) = 1 + \\frac{1}{18 - k} \\sum_{j=k+1}^{18} E(j)$$\n\nLet $n = 18 - k$ be the number of spaces remaining, and define $f(n) = E(18 - n)$. Then $f(0) = 0$, and for $n \\ge 1$:\n$$f(n) = 1 + \\frac{1}{n} \\sum_{m=0}^{n-1} f(m)$$\n\nLet's compute the first few values:\n- $f(1) = 1 + f(0) = 1$\n- $f(2) = 1 + \\frac{1}{2}(0 + 1) = 1 + \\frac{1}{2}$\n- $f(3) = 1 + \\frac{1}{3}\\left(0 + 1 + \\frac{3}{2}\\right) = 1 + \\frac{5}{6} = 1 + \\frac{1}{2} + \\frac{1}{3}$\n\nIn general, $f(n) = H_n = \\sum_{i=1}^{n} \\frac{1}{i}$ (the $n$-th harmonic number). We can verify this by induction: assuming $f(m) = H_m$ for all $m < n$, we use the identity $\\sum_{m=1}^{n-1} H_m = n H_{n-1} - (n - 1)$ to get:\n$$f(n) = 1 + \\frac{1}{n}\\left(n H_{n-1} - n + 1\\right) = H_{n-1} + \\frac{1}{n} = H_n$$\n\nSince Mara starts on space 1, we need $E(1) = f(17) = H_{17}$:\n$$H_{17} = \\sum_{i=1}^{17} \\frac{1}{i} \\approx 3.439553$$\n\nFINAL ANSWER: 3.43955",
+ "usage": {
+  "completion_tokens": 634,
+  "prompt_tokens": 239,
+  "total_tokens": 2407
+ },
+ "latency_s": 8.32,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:03-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 3.43955,
+  "abs_error": 3e-06
+ }
+}

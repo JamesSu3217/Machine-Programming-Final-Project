@@ -1,0 +1,31 @@
+{
+ "mode": "direct",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 1,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nQuestion: According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "Let me reason through this step-by-step.\n\n**Setting up the problem:**\n\nWe have six phrase categories. For phrases with heads that take complements:\n- Determiner head: [determiner, noun] (head-first) or [noun, determiner] (complement-first)\n- Noun head: [noun, adjective] (head-first) or [adjective, noun] (complement-first)\n- Tense head: [tense, verb] (head-first) or [verb, tense] (complement-first)\n- Verb head: [verb, adverb] (head-first) or [adverb, verb] (complement-first)\n\nAdjective and adverb heads take no complement.\n\n**The observations (8 phrases):**\n\n1. [determiner, noun] — Determiner head, **head-first** (x_D observed as 1)\n2. [verb, adverb] — Verb head, **head-first** (x_V observed as 1)\n3. [verb, adverb] — Verb head, **head-first** (x_V observed as 1)\n4. [tense, verb] — Tense head, **head-first** (x_T observed as 1)\n5. [noun, determiner] — Determiner head, **complement-first** (x_D observed as 0)\n6. [tense, verb] — Tense head, **head-first** (x_T observed as 1)\n7. [noun, determiner] — Determiner head, **complement-first** (x_D observed as 0)\n8. [verb, tense] — Tense head, **complement-first** (x_T observed as 0)\n\n**Identifying contradictions:**\n\n- Phrase 1 says x_D = 1 (head-first), but Phrase 5 says x_D = 0 (complement-first). **Contradiction!**\n- Phrase 4 says x_T = 1 (head-first), but Phrase 8 says x_T = 0 (complement-first). **Contradiction!**\n\nUnder any fixed L and any fixed values of x_D, x_T, x_V, x_N, the probability of observing both x_D=1 and x_D=0 is zero. Since the data is mutually contradictory, the likelihood of the data is exactly zero for every value of L.\n\n**Posterior distribution of L:**\n\nSince P(data | L) = 0 for every L, and the prior P(L) > 0 for each L value, the posterior P(L | data) is **undefined** (0/0). But in Bayesian updating, the probability of this particular data configuration under the model is exactly zero.\n\n**New phrase prediction:**\n\nWe want P([adjective, noun] | data) = E[1 - x_N | data].\n\nFor a noun-head phrase to be complement-first, we need x_N = 0 (since complement-first means NOT head-first).\n\nUnder the model, x_N is independent of x_D, x_T, x_V given L. The probability that x_N = 0 given L is:\n\nP(x_N = 0 | L) = Q_0 / 10! where Q_0 = ∏_{j=1}^{10} (j - L) = (1-L)(2-L)...(10-L)\n\nSo P(x_N = 0 | L) = (1-L)(2-L)(3-L)(4-L)(5-L)(6-L)(7-L)(8-L)(9-L)(10-L) / 10!\n\nSince the posterior over L given the data is undefined (the data has probability zero under every hypothesis), but the data provides **no information** that can update a well-defined posterior, we fall back to the prior over L (uniform over the 11 values).\n\n**Computing the expectation:**\n\nE[1 - x_N] = E[1 - L] (since E[x_N | L] = L) = 1 - E[L] = 1 - 0.5 = **0.5**\n\nThe expected value of x_N given L is L (beta-binomial mean), so E[1 - x_N] = 1 - E[L] = 1 - 0.5 = 0.5.\n\nFINAL ANSWER: 0.5000",
+ "usage": {
+  "completion_tokens": 901,
+  "prompt_tokens": 708,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  },
+  "total_tokens": 1609
+ },
+ "latency_s": 9.22,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:16:24-05:00",
+ "grade": {
+  "status": "wrong_answer",
+  "value": 0.5,
+  "abs_error": 0.087181
+ }
+}

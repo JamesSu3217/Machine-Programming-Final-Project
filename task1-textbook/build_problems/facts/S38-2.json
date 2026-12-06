@@ -1,0 +1,214 @@
+{
+  "seed": "S38",
+  "instance": "S38-2",
+  "title": "Lung cancer, TB, or something else?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "pLungCancer": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.1
+    },
+    "pTB": {
+      "kind": "probability",
+      "original": 0.005,
+      "value": 0.1
+    },
+    "pCold": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.35
+    },
+    "pStomachFlu": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.25
+    },
+    "pOther": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.3
+    },
+    "coughCold": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.85
+    },
+    "coughLung": {
+      "kind": "probability",
+      "original": 0.3,
+      "value": 0.15
+    },
+    "coughTB": {
+      "kind": "probability",
+      "original": 0.7,
+      "value": 0.85
+    },
+    "coughOther": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.35
+    },
+    "feverCold": {
+      "kind": "probability",
+      "original": 0.3,
+      "value": 0.05
+    },
+    "feverFlu": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.6
+    },
+    "feverTB": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.05
+    },
+    "feverOther": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.1
+    },
+    "chestLung": {
+      "kind": "probability",
+      "original": 0.4,
+      "value": 0.05
+    },
+    "chestTB": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.05
+    },
+    "chestOther": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.4
+    },
+    "breathLung": {
+      "kind": "probability",
+      "original": 0.4,
+      "value": 0.05
+    },
+    "breathTB": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.85
+    },
+    "breathOther": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.45
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A patient may have any of five diseases: lung cancer with probability {pLungCancer}, tuberculosis (TB) with probability {pTB}, a cold with probability {pCold}, stomach flu with probability {pStomachFlu}, and some other disease with probability {pOther}. The patient may have several of them at once; the five diseases are independent of each other."
+    },
+    {
+      "id": "F2",
+      "text": "There are four symptoms: cough, fever, chest pain and shortness of breath. Each disease the patient has gets one chance to cause each symptom it is listed with below, and succeeds with the probability given there. A symptom is present if and only if at least one of these chances succeeds: a symptom never appears without a cause, and a disease that is not listed with a symptom never causes it. Given which diseases the patient has, all these chances are independent of each other."
+    },
+    {
+      "id": "F3",
+      "text": "Cough is caused by a cold with probability {coughCold}, by lung cancer with probability {coughLung}, by TB with probability {coughTB}, and by the other disease with probability {coughOther}."
+    },
+    {
+      "id": "F4",
+      "text": "Fever is caused by a cold with probability {feverCold}, by stomach flu with probability {feverFlu}, by TB with probability {feverTB}, and by the other disease with probability {feverOther}."
+    },
+    {
+      "id": "F5",
+      "text": "Chest pain is caused by lung cancer with probability {chestLung}, by TB with probability {chestTB}, and by the other disease with probability {chestOther}."
+    },
+    {
+      "id": "F6",
+      "text": "Shortness of breath is caused by lung cancer with probability {breathLung}, by TB with probability {breathTB}, and by the other disease with probability {breathOther}."
+    },
+    {
+      "id": "F7",
+      "text": "The patient has all four symptoms: a cough, a fever, chest pain and shortness of breath."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the patient has lung cancer?"
+  },
+  "return_spec": "an object {lungCancer: ..., TB: ...}: lungCancer is true if the patient has lung cancer, and TB is true if the patient has TB",
+  "query": "function(v) { return v.lungCancer ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the problem is the section's multi-disease network (five diseases, four symptoms, noisy-or links, all four symptoms observed, returning lung cancer and TB), not the drawn breast-cancer example",
+      "why": "the seed's eligibility note says to use the group's complete model, the noisy-or diagnosis with several diseases and several symptoms; the network is in the same section (chapters/conditioning.md, 'Causal Inference in Medical Diagnosis'), right after the two mammogram examples"
+    },
+    {
+      "kind": "other",
+      "what": "the breast-cancer example (false-alarm rate) and the benign-cyst example, the two drawn code blocks, are left out",
+      "why": "they are the one-disease and two-cause special cases of the same noisy-or model, which the section uses to lead up to the network"
+    },
+    {
+      "kind": "other",
+      "what": "the section's later version with risk factors (works in a hospital, smokes), observed on three symptoms only, is left out; so are the text's suggested variations (removing symptoms, observing absent symptoms)",
+      "why": "they add causes of the diseases or change what is observed, a new situation; only the first situation is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the question is whether the patient has lung cancer; TB is returned with it",
+      "why": "the source returns both; they are about the same patient, and lung cancer comes first in the source (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "renumber",
+      "what": "all nineteen probabilities are replaced; the source's 0.005 and 0.01 lie below the smallest allowed value 0.05, so those probabilities become at least 0.05",
+      "why": "numbers are always replaced and lie on the grid 0.05 to 0.95 (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list states that the diseases are independent, that every disease-symptom chance is independent of the others, and that a symptom never appears without a cause",
+      "why": "the source's code draws every disease and every chance with its own flip and has no leak term; the story must state every assumption so that there is only one reading"
+    },
+    {
+      "kind": "other",
+      "what": "the textbook's size is kept (five diseases, four symptoms), not the pilot's scaled-up six-disease version with absent symptoms",
+      "why": "basic seeds keep the textbook's size (CONSTRUCTION_PLAN.md section 3)"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 32,
+    "evidence": 4
+  },
+  "knobs_note": "hidden combinations = 2 ** 5 combinations of the five diseases; evidence = 4 observed symptoms (counted as in pilot H01, 2 ** 6 x 5: each symptom's chances are combined by its noisy-or for a given combination of diseases)",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/conditioning.md",
+      "lines": [
+        514,
+        595
+      ],
+      "why": "the section's multi-disease noisy-or network, which the seed's note names as the model to use, and the risk-factor version after it"
+    }
+  ],
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:06",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.26307607957490686,
+    "answer_with_new_numbers": 0.12326720768413751,
+    "answer_of_first_instance": 0.7490658403964761,
+    "rejected_reasons": {
+      "equals the source's number": 1
+    }
+  }
+}

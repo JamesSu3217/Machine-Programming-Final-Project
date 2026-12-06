@@ -1,0 +1,139 @@
+{
+ "mode": "repair",
+ "model": "qwen",
+ "model_id": "qwen3.8-max",
+ "problem_set": "bench",
+ "problem": "S63",
+ "level": 4,
+ "category": "nested: Red marbles and other people's guesses",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a statistics classroom, a large jar is filled with red and blue marbles. The fraction of red marbles in the jar, call it r, is known to be one of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1, and before any evidence is gathered each of these eleven possibilities is equally likely. A draw consists of taking 8 marbles from the jar; once r is fixed, each of the 8 marbles is red with probability r, independently of the others, so the number of red marbles in a draw follows a binomial distribution with 8 trials and success probability r.\n\nMaya makes a draw of her own and observes that 5 of the 8 marbles are red. Four other students—Leo, Priya, Sam, and Nadia—each made a separate draw of their own from the same jar, independently given r, and Maya does not see how many red marbles any of them got. Each of the four then reported a prediction (red or blue) together with a confidence (high or low).\n\nMaya assumes that any other student who saw k red marbles among the 8 reasons as follows: the student treats r as one of the eleven values listed above, each equally likely beforehand, updates this belief by Bayes' rule using the k red marbles in the draw, and then picks one value of r from the updated belief. The student's prediction is red with probability equal to that picked value and blue otherwise. The confidence is high when the prediction is red and the picked value is at least 0.95, or when the prediction is blue and the picked value is at most 1 - 0.95; otherwise the confidence is low.\n\nThe four reports Maya received were: red with high confidence, red with high confidence, blue with low confidence, and blue with low confidence. Maya knows all of the above and updates her belief about r by Bayes' rule using her own draw of 5 red marbles out of 8 and using the four reports.\n\nWhat is Maya's expected value of the proportion r of red marbles after this update (the mean of her updated belief)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a number: the proportion r of red marbles (one of 0, 0.1, ..., 1) according to Maya's updated belief\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a statistics classroom, a large jar is filled with red and blue marbles. The fraction of red marbles in the jar, call it r, is known to be one of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1, and before any evidence is gathered each of these eleven possibilities is equally likely. A draw consists of taking 8 marbles from the jar; once r is fixed, each of the 8 marbles is red with probability r, independently of the others, so the number of red marbles in a draw follows a binomial distribution with 8 trials and success probability r.\n\nMaya makes a draw of her own and observes that 5 of the 8 marbles are red. Four other students—Leo, Priya, Sam, and Nadia—each made a separate draw of their own from the same jar, independently given r, and Maya does not see how many red marbles any of them got. Each of the four then reported a prediction (red or blue) together with a confidence (high or low).\n\nMaya assumes that any other student who saw k red marbles among the 8 reasons as follows: the student treats r as one of the eleven values listed above, each equally likely beforehand, updates this belief by Bayes' rule using the k red marbles in the draw, and then picks one value of r from the updated belief. The student's prediction is red with probability equal to that picked value and blue otherwise. The confidence is high when the prediction is red and the picked value is at least 0.95, or when the prediction is blue and the picked value is at most 1 - 0.95; otherwise the confidence is low.\n\nThe four reports Maya received were: red with high confidence, red with high confidence, blue with low confidence, and blue with low confidence. Maya knows all of the above and updates her belief about r by Bayes' rule using her own draw of 5 red marbles out of 8 and using the four reports.\n\nWhat is Maya's expected value of the proportion r of red marbles after this update (the mean of her updated belief)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a number: the proportion r of red marbles (one of 0, 0.1, ..., 1) according to Maya's updated belief\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  // Maya's prior over r\n  var r = uniformDraw(rValues);\n\n  // Maya observes 5 red out of 8\n  observe(Binomial({n: 8, p: r}), 5);\n\n  // Function to compute the log probability of a student's report given r\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    var studentPosterior = Infer({method: 'enumerate'}, function() {\n      var rStudent = uniformDraw(rValues);\n      observe(Binomial({n: 8, p: rStudent}), sample(Binomial({n: 8, p: rVal})));\n      return rStudent;\n    });\n\n    // Wait - the above is wrong. The student draws k from Binomial(8, r),\n    // then updates. We need to marginalize over k.\n    // Let me redo this properly.\n\n    var totalLogProb = -Infinity;\n\n    var computeForK = function(k) {\n      // P(k | r)\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      // Student posterior over r given k\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      // For each possible pickedR from posterior\n      var innerLogProb = -Infinity;\n      var support = postDist.support();\n      \n      var processSupport = function(items) {\n        if (items.length === 0) return;\n        var item = items[0];\n        var pickedR = item.val;\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        // Given pickedR, what's the probability of the observed report?\n        var probReportGivenPickedR = 0;\n        \n        // Prediction is red with probability pickedR, blue with 1-pickedR\n        if (predColor === 'red') {\n          var probPred = pickedR;\n          var highConf = pickedR >= 0.95;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        } else {\n          var probPred = 1 - pickedR;\n          var highConf = pickedR <= 0.05;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        }\n\n        var termLog = Math.log(probPickedR * probReportGivenPickedR);\n        if (termLog > -Infinity) {\n          if (innerLogProb === -Infinity) {\n            innerLogProb = logProbK + termLog;\n          } else {\n            var maxVal = Math.max(innerLogProb, logProbK + termLog);\n            innerLogProb = maxVal + Math.log(Math.exp(innerLogProb - maxVal) + Math.exp(logProbK + termLog - maxVal));\n          }\n        }\n\n        processSupport(items.slice(1));\n      };\n\n      processSupport(support);\n      \n      if (innerLogProb > -Infinity) {\n        if (totalLogProb === -Infinity) {\n          totalLogProb = innerLogProb;\n        } else {\n          var maxVal = Math.max(totalLogProb, innerLogProb);\n          totalLogProb = maxVal + Math.log(Math.exp(totalLogProb - maxVal) + Math.exp(innerLogProb - maxVal));\n        }\n      }\n    };\n\n    var allK = [0, 1, 2, 3, 4, 5, 6, 7, 8];\n    map(computeForK, allK);\n\n    return totalLogProb;\n  };\n\n  // Four reports: red/high, red/high, blue/low, blue/low\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};\n```",
+   "usage": {
+    "prompt_tokens": 947,
+    "total_tokens": 1980,
+    "completion_tokens": 1033,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "text_tokens": 947
+    }
+   },
+   "latency_s": 23.33,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:26:32-05:00",
+   "code": "var model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  // Maya's prior over r\n  var r = uniformDraw(rValues);\n\n  // Maya observes 5 red out of 8\n  observe(Binomial({n: 8, p: r}), 5);\n\n  // Function to compute the log probability of a student's report given r\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    var studentPosterior = Infer({method: 'enumerate'}, function() {\n      var rStudent = uniformDraw(rValues);\n      observe(Binomial({n: 8, p: rStudent}), sample(Binomial({n: 8, p: rVal})));\n      return rStudent;\n    });\n\n    // Wait - the above is wrong. The student draws k from Binomial(8, r),\n    // then updates. We need to marginalize over k.\n    // Let me redo this properly.\n\n    var totalLogProb = -Infinity;\n\n    var computeForK = function(k) {\n      // P(k | r)\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      // Student posterior over r given k\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      // For each possible pickedR from posterior\n      var innerLogProb = -Infinity;\n      var support = postDist.support();\n      \n      var processSupport = function(items) {\n        if (items.length === 0) return;\n        var item = items[0];\n        var pickedR = item.val;\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        // Given pickedR, what's the probability of the observed report?\n        var probReportGivenPickedR = 0;\n        \n        // Prediction is red with probability pickedR, blue with 1-pickedR\n        if (predColor === 'red') {\n          var probPred = pickedR;\n          var highConf = pickedR >= 0.95;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        } else {\n          var probPred = 1 - pickedR;\n          var highConf = pickedR <= 0.05;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        }\n\n        var termLog = Math.log(probPickedR * probReportGivenPickedR);\n        if (termLog > -Infinity) {\n          if (innerLogProb === -Infinity) {\n            innerLogProb = logProbK + termLog;\n          } else {\n            var maxVal = Math.max(innerLogProb, logProbK + termLog);\n            innerLogProb = maxVal + Math.log(Math.exp(innerLogProb - maxVal) + Math.exp(logProbK + termLog - maxVal));\n          }\n        }\n\n        processSupport(items.slice(1));\n      };\n\n      processSupport(support);\n      \n      if (innerLogProb > -Infinity) {\n        if (totalLogProb === -Infinity) {\n          totalLogProb = innerLogProb;\n        } else {\n          var maxVal = Math.max(totalLogProb, innerLogProb);\n          totalLogProb = maxVal + Math.log(Math.exp(totalLogProb - maxVal) + Math.exp(innerLogProb - maxVal));\n        }\n      }\n    };\n\n    var allK = [0, 1, 2, 3, 4, 5, 6, 7, 8];\n    map(computeForK, allK);\n\n    return totalLogProb;\n  };\n\n  // Four reports: red/high, red/high, blue/low, blue/low\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};",
+   "grade": {
+    "status": "syntax_error",
+    "tv": null,
+    "detail": "Error: Line 78: Did you mean var totalLogProb = ?",
+    "seconds": 0.27
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: Line 78: Did you mean var totalLogProb = ?\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  // Maya's prior over r\n  var r = uniformDraw(rValues);\n\n  // Maya observes 5 red out of 8\n  observe(Binomial({n: 8, p: r}), 5);\n\n  // Function to compute the log probability of a student's report given r\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    // Marginalize over k (number of red marbles the student drew)\n    var termsForK = map(function(k) {\n      // P(k | rVal)\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      // Student posterior over r given they observed k\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      // For each possible pickedR from posterior, compute prob of report\n      var innerTerms = map(function(pickedR) {\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        var probReportGivenPickedR = 0;\n        if (predColor === 'red') {\n          var probPred = pickedR;\n          var highConf = pickedR >= 0.95;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        } else {\n          var probPred = 1 - pickedR;\n          var highConf = pickedR <= 0.05;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        }\n\n        return probPickedR * probReportGivenPickedR;\n      }, postDist.support());\n\n      // Sum over pickedR values\n      var sumInner = sum(innerTerms);\n      var logSumInner = (sumInner > 0) ? Math.log(sumInner) : -Infinity;\n\n      return Math.exp(logProbK + logSumInner);\n    }, [0, 1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // Sum over all k\n    var totalProb = sum(termsForK);\n    return (totalProb > 0) ? Math.log(totalProb) : -Infinity;\n  };\n\n  // Four reports: red/high, red/high, blue/low, blue/low\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};\n```",
+   "usage": {
+    "prompt_tokens": 2066,
+    "total_tokens": 2781,
+    "completion_tokens": 715,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "text_tokens": 2066
+    }
+   },
+   "latency_s": 15.45,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:27:36-05:00",
+   "code": "var model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  // Maya's prior over r\n  var r = uniformDraw(rValues);\n\n  // Maya observes 5 red out of 8\n  observe(Binomial({n: 8, p: r}), 5);\n\n  // Function to compute the log probability of a student's report given r\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    // Marginalize over k (number of red marbles the student drew)\n    var termsForK = map(function(k) {\n      // P(k | rVal)\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      // Student posterior over r given they observed k\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      // For each possible pickedR from posterior, compute prob of report\n      var innerTerms = map(function(pickedR) {\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        var probReportGivenPickedR = 0;\n        if (predColor === 'red') {\n          var probPred = pickedR;\n          var highConf = pickedR >= 0.95;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        } else {\n          var probPred = 1 - pickedR;\n          var highConf = pickedR <= 0.05;\n          var confMatches = (confLevel === 'high') ? highConf : !highConf;\n          probReportGivenPickedR = confMatches ? probPred : 0;\n        }\n\n        return probPickedR * probReportGivenPickedR;\n      }, postDist.support());\n\n      // Sum over pickedR values\n      var sumInner = sum(innerTerms);\n      var logSumInner = (sumInner > 0) ? Math.log(sumInner) : -Infinity;\n\n      return Math.exp(logProbK + logSumInner);\n    }, [0, 1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // Sum over all k\n    var totalProb = sum(termsForK);\n    return (totalProb > 0) ? Math.log(totalProb) : -Infinity;\n  };\n\n  // Four reports: red/high, red/high, blue/low, blue/low\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};",
+   "grade": {
+    "status": "syntax_error",
+    "tv": null,
+    "detail": "Error: Line 33: Did you mean var probReportGivenPickedR = ?",
+    "seconds": 0.26
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: Line 33: Did you mean var probReportGivenPickedR = ?\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  var r = uniformDraw(rValues);\n\n  observe(Binomial({n: 8, p: r}), 5);\n\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    var termsForK = map(function(k) {\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      var innerTerms = map(function(pickedR) {\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        var probPred = (predColor === 'red') ? pickedR : (1 - pickedR);\n        var highConf = (predColor === 'red') ? (pickedR >= 0.95) : (pickedR <= 0.05);\n        var confMatches = (confLevel === 'high') ? highConf : !highConf;\n        var probReportGivenPickedR = confMatches ? probPred : 0;\n\n        return probPickedR * probReportGivenPickedR;\n      }, postDist.support());\n\n      var sumInner = sum(innerTerms);\n      var logSumInner = (sumInner > 0) ? Math.log(sumInner) : -Infinity;\n\n      return Math.exp(logProbK + logSumInner);\n    }, [0, 1, 2, 3, 4, 5, 6, 7, 8]);\n\n    var totalProb = sum(termsForK);\n    return (totalProb > 0) ? Math.log(totalProb) : -Infinity;\n  };\n\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};\n```",
+   "usage": {
+    "prompt_tokens": 2870,
+    "total_tokens": 3399,
+    "completion_tokens": 529,
+    "prompt_tokens_details": {
+     "cached_tokens": 2048,
+     "text_tokens": 2870
+    }
+   },
+   "latency_s": 10.12,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:29:06-05:00",
+   "code": "var model = function() {\n  var rValues = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];\n\n  var r = uniformDraw(rValues);\n\n  observe(Binomial({n: 8, p: r}), 5);\n\n  var reportLogProb = function(rVal, predColor, confLevel) {\n    var termsForK = map(function(k) {\n      var logProbK = Binomial({n: 8, p: rVal}).score(k);\n\n      var postDist = Infer({method: 'enumerate'}, function() {\n        var rs = uniformDraw(rValues);\n        observe(Binomial({n: 8, p: rs}), k);\n        return rs;\n      });\n\n      var innerTerms = map(function(pickedR) {\n        var probPickedR = Math.exp(postDist.score(pickedR));\n\n        var probPred = (predColor === 'red') ? pickedR : (1 - pickedR);\n        var highConf = (predColor === 'red') ? (pickedR >= 0.95) : (pickedR <= 0.05);\n        var confMatches = (confLevel === 'high') ? highConf : !highConf;\n        var probReportGivenPickedR = confMatches ? probPred : 0;\n\n        return probPickedR * probReportGivenPickedR;\n      }, postDist.support());\n\n      var sumInner = sum(innerTerms);\n      var logSumInner = (sumInner > 0) ? Math.log(sumInner) : -Infinity;\n\n      return Math.exp(logProbK + logSumInner);\n    }, [0, 1, 2, 3, 4, 5, 6, 7, 8]);\n\n    var totalProb = sum(termsForK);\n    return (totalProb > 0) ? Math.log(totalProb) : -Infinity;\n  };\n\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'red', 'high'));\n  factor(reportLogProb(r, 'blue', 'low'));\n  factor(reportLogProb(r, 'blue', 'low'));\n\n  return r;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.89,
+    "candidate_top": [
+     [
+      "0.8",
+      0.490045
+     ],
+     [
+      "0.9",
+      0.309106
+     ],
+     [
+      "0.7",
+      0.174572
+     ],
+     [
+      "0.6",
+      0.02477
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.8080441204629527,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.89,
+  "candidate_top": [
+   [
+    "0.8",
+    0.490045
+   ],
+   [
+    "0.9",
+    0.309106
+   ],
+   [
+    "0.7",
+    0.174572
+   ],
+   [
+    "0.6",
+    0.02477
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.8080441204629527,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3
+}

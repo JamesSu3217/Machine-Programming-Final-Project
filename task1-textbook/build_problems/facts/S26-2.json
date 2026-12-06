@@ -1,0 +1,241 @@
+{
+  "seed": "S26",
+  "instance": "S26-2",
+  "title": "The kettle cost $10000",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "prices": {
+      "kind": "fixed",
+      "original": [
+        50,
+        51,
+        500,
+        501,
+        1000,
+        1001,
+        5000,
+        5001,
+        10000,
+        10001
+      ]
+    },
+    "roundTo": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "pricePrior": {
+      "kind": "simplex",
+      "original": [
+        0.4205,
+        0.3865,
+        0.0533,
+        0.0538,
+        0.0223,
+        0.0211,
+        0.0112,
+        0.0111,
+        0.0083,
+        0.0119
+      ],
+      "value": [
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.2,
+        0.15,
+        0.3,
+        0.05,
+        0.05
+      ]
+    },
+    "tooHigh": {
+      "kind": "probabilities",
+      "original": [
+        0.3173,
+        0.792,
+        0.8933,
+        0.9524,
+        0.9864
+      ],
+      "value": [
+        0.05,
+        0.6,
+        0.7,
+        0.85,
+        0.8
+      ]
+    },
+    "goalPrior": {
+      "kind": "simplex",
+      "original": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "value": [
+        0.4,
+        0.2,
+        0.25,
+        0.05,
+        0.1
+      ]
+    },
+    "preciseCost": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 3,
+      "value": 3
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 3,
+      "value": 2
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "tooHigh[0]",
+        "<",
+        "tooHigh[1]"
+      ],
+      [
+        "tooHigh[0]",
+        "<",
+        "tooHigh[2]"
+      ],
+      [
+        "tooHigh[0]",
+        "<",
+        "tooHigh[3]"
+      ],
+      [
+        "tooHigh[0]",
+        "<",
+        "tooHigh[4]"
+      ],
+      [
+        "tooHigh[1]",
+        "<",
+        "tooHigh[2]"
+      ],
+      [
+        "tooHigh[1]",
+        "<",
+        "tooHigh[3]"
+      ],
+      [
+        "tooHigh[1]",
+        "<",
+        "tooHigh[4]"
+      ],
+      [
+        "tooHigh[2]",
+        "<",
+        "tooHigh[3]"
+      ],
+      [
+        "tooHigh[2]",
+        "<",
+        "tooHigh[4]"
+      ]
+    ],
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A speaker bought an electric kettle and tells a listener what it cost. The kettle's actual price is one of {prices[0]}, {prices[1]}, {prices[2]}, {prices[3]}, {prices[4]}, {prices[5]}, {prices[6]}, {prices[7]}, {prices[8]} and {prices[9]} dollars."
+    },
+    {
+      "id": "F2",
+      "text": "Before anything is said, the actual price is {prices[0]} dollars with probability {pricePrior[0]}, {prices[1]} with {pricePrior[1]}, {prices[2]} with {pricePrior[2]}, {prices[3]} with {pricePrior[3]}, {prices[4]} with {pricePrior[4]}, {prices[5]} with {pricePrior[5]}, {prices[6]} with {pricePrior[6]}, {prices[7]} with {pricePrior[7]}, {prices[8]} with {pricePrior[8]} and {prices[9]} with {pricePrior[9]}."
+    },
+    {
+      "id": "F3",
+      "text": "The speaker either thinks the price is too high or does not. The probability that she thinks it is too high depends only on the price level: {tooHigh[0]} for {prices[0]} or {prices[1]} dollars, {tooHigh[1]} for {prices[2]} or {prices[3]}, {tooHigh[2]} for {prices[4]} or {prices[5]}, {tooHigh[3]} for {prices[6]} or {prices[7]}, and {tooHigh[4]} for {prices[8]} or {prices[9]}."
+    },
+    {
+      "id": "F4",
+      "text": "The speaker says one sentence of the form \"The kettle cost X dollars\", where X is one of the ten prices in F1. Literally, the sentence is true only when X is the actual price."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker has one of five goals, each about what the listener should end up knowing: the exact price (with probability {goalPrior[0]}); whether she thinks the price is too high ({goalPrior[1]}); the exact price together with whether she thinks it is too high ({goalPrior[2]}); the price rounded to the nearest multiple of {roundTo} ({goalPrior[3]}); or the rounded price together with whether she thinks it is too high ({goalPrior[4]})."
+    },
+    {
+      "id": "F6",
+      "text": "Rounding to the nearest multiple of {roundTo} turns {prices[1]} into {prices[0]}, {prices[3]} into {prices[2]}, {prices[5]} into {prices[4]}, {prices[7]} into {prices[6]} and {prices[9]} into {prices[8]}, and leaves the other five prices unchanged."
+    },
+    {
+      "id": "F7",
+      "text": "A literal listener who hears \"The kettle cost X dollars\" and has a goal in mind takes the price to be exactly X, takes the speaker to think the price too high with the probability F3 gives for X, and from this forms a distribution over the answer to that goal."
+    },
+    {
+      "id": "F8",
+      "text": "The speaker knows the actual price, whether she thinks it is too high, and her goal. She chooses among the ten sentences with probability proportional to p raised to the power {alpha}, times exp(-{alpha} c). Here p is the probability that the literal listener, hearing that sentence with the speaker's goal in mind, arrives at the true answer to that goal, and c is the sentence's cost: {preciseCost} if X is one of the five prices that rounding changes, and 0 otherwise. A sentence with p equal to 0 is never chosen."
+    },
+    {
+      "id": "F9",
+      "text": "A pragmatic listener hears the speaker say \"The kettle cost {prices[8]} dollars\". The pragmatic listener knows F1 to F8, but not the actual price, the speaker's opinion or her goal, and works out the actual price and whether the speaker thinks it is too high."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the kettle actually cost {prices[8]} dollars?"
+  },
+  "return_spec": "an object {price: ..., tooHigh: ...}: price is the actual price in dollars (a number from F1) and tooHigh is true if the speaker thinks the price is too high, both according to the pragmatic listener",
+  "query": "function(v) { return v.price === {prices[8]} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the price prior, the probabilities of finding each price level too high, the goal prior (uniform in the source), the cost of a non-round price (1 in the source) and the speaker's exponent alpha (1 in the source) are all replaced; the prices themselves are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the prices are amounts in the story that the rounding rule (F6) depends on"
+    },
+    {
+      "kind": "other",
+      "what": "the source's price prior (from a human experiment) sums to 1.0001; for the source's own answer, which the rule that the answer must change by 20% compares with, its last entry is taken as 0.0119; the problem's own prior is the new one in F2",
+      "why": "a prior must sum to 1"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max over alpha (log L0 minus cost) is written as p to the power alpha times exp(-alpha c); the literal listener's own price prior (uniform in the source) is not mentioned",
+      "why": "the same model in plain words; the literal listener takes the price to be exactly X, so its price prior has no effect"
+    },
+    {
+      "kind": "other",
+      "what": "the opinion is called 'thinks the price is too high' (the source's valence), and F6 spells out what rounding does to each price",
+      "why": "plain words for the source's terms, so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "normalizations": 151,
+    "table_cells": 13.907285
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (2100 in 151 normalizations), written as normalizations times the average table size",
+  "numbers_log": {
+    "time": "2026-11-30 22:43:04",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 9,
+    "answer_with_source_numbers": 0.23516575138601392,
+    "answer_with_new_numbers": 0.4710462467791604,
+    "answer_of_first_instance": 0.5914410849543245,
+    "rejected_reasons": {}
+  }
+}

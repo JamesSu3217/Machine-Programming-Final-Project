@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S34",
+ "level": 1,
+ "category": "compute: How strong is the cause?",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nDr. Aris is studying whether a new soil additive, called Vigorite, causes tomato plants to bloom early. In each planting trial, Vigorite is either applied to the soil or not, and the plant either blooms early or does not.\n\nThe causal power of Vigorite, denoted cp, is the probability that applying Vigorite directly causes the plant to bloom early. There is also a background probability, denoted b, which is the chance that other environmental factors cause the plant to bloom early on their own. A plant blooms early in a given trial if and only if at least one of two things happens: Vigorite is applied and it successfully triggers blooming (which happens with probability cp), or the background environment triggers blooming (which happens with probability b). When Vigorite is not applied, only the background environment can trigger early blooming.\n\nBoth cp and b remain constant across all trials. Given specific values for cp and b, whether Vigorite triggers blooming and whether the background triggers blooming are independent events, and both are determined fresh in every trial, independently of what happened in any other trial.\n\nBefore running any experiments, Dr. Aris considers cp to be equally likely to be any of the eleven values 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1. She also considers b to be equally likely to be any of those same eleven values, chosen independently of cp.\n\nDr. Aris then conducts her experiment. In 3 trials where Vigorite was applied, the plant bloomed early in 2 of them. In one additional trial where Vigorite was not applied, the plant did not bloom early.\n\nGiven these data, what is the expected value of the causal power cp?\n\nQuestion: Given these data, what is the expected value of the causal power cp?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected value of the causal power $cp$ given the experimental data, we use Bayes' theorem.\n\n### 1. Likelihood Function\nLet $cp \\in \\{0, 0.1, \\dots, 1.0\\}$ and $b \\in \\{0, 0.1, \\dots, 1.0\\}$.\n- When Vigorite is applied, the plant fails to bloom early only if neither Vigorite nor the background triggers blooming. Thus, the probability of early blooming is:\n  $$p_1 = 1 - (1 - cp)(1 - b)$$\n- When Vigorite is not applied, the probability of early blooming is $p_0 = b$.\n\nGiven the data $D$ (2 early blooms out of 3 trials with Vigorite, and 0 early blooms out of 1 trial without Vigorite), the likelihood of $(cp, b)$ is:\n$$L(cp, b) = \\binom{3}{2} p_1^2 (1 - p_1) (1 - b) = 3 \\left[1 - (1 - cp)(1 - b)\\right]^2 (1 - cp)(1 - b)^2$$\n\n### 2. Posterior Expectation\nSince the prior over $(cp, b)$ is uniform on the $11 \\times 11$ grid, the posterior probability is proportional to $L(cp, b)$.\n\nLet $X = 10(1 - cp)$ and $Y = 10(1 - b)$, so $X, Y \\in \\{0, 1, \\dots, 10\\}$. Note that when $X = 0$ ($cp = 1$) or $Y = 0$ ($b = 1$), the likelihood is $0$, because a non-blooming trial was observed in each condition. Thus, we sum over $X, Y \\in \\{1, 2, \\dots, 10\\}$:\n$$L(cp, b) \\propto (100 - XY)^2 X Y^2 = 10000 X Y^2 - 200 X^2 Y^3 + X^3 Y^4$$\n\nLet $P_k = \\sum_{n=1}^{10} n^k$:\n- $P_1 = 55$\n- $P_2 = 385$\n- $P_3 = 3025$\n- $P_4 = 25333$\n\nThe unnormalized sum of the weights is:\n$$S_0 = \\sum_{X=1}^{10} \\sum_{Y=1}^{10} (10000 X Y^2 - 200 X^2 Y^3 + X^3 Y^4) = 10000 P_1 P_2 - 200 P_2 P_3 + P_3 P_4$$\n$$S_0 = 211,750,000 - 232,925,000 + 76,632,325 = 55,457,325$$\n\nThe unnormalized sum for $X$ is:\n$$S_1 = \\sum_{X=1}^{10} \\sum_{Y=1}^{10} X (10000 X Y^2 - 200 X^2 Y^3 + X^3 Y^4) = 10000 P_2^2 - 200 P_3^2 + P_4^2$$\n$$S_1 = 1,482,250,000 - 1,830,125,000 + 641,760,889 = 293,885,889$$\n\nThus, the posterior expectation of $X$ is:\n$$E[X \\mid D] = \\frac{S_1}{S_0} = \\frac{293,885,889}{55,457,325} \\approx 5.299316$$\n\nFinally, since $cp = 1 - \\frac{X}{10}$:\n$$E[cp \\mid D] = 1 - \\frac{5.299316}{10} \\approx 0.470068$$\n\nFINAL ANSWER: 0.47007",
+ "usage": {
+  "completion_tokens": 1001,
+  "prompt_tokens": 516,
+  "total_tokens": 6052
+ },
+ "latency_s": 18.85,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:14-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.47007,
+  "abs_error": 2e-06
+ }
+}

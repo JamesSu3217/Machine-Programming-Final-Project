@@ -1,0 +1,145 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S37-2",
+ "level": 3,
+ "category": "nested: Loyal to the chocolate arm",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a quiet seaside arcade, a traveler named Marlow sits down at a prize machine with two levers, lever 0 and lever 1. Marlow will pull a lever 4 times in a row, and before each pull Marlow decides which lever to use.\n\nEach lever always delivers the same prize. Lever 0 always drops out a chocolate bar, and Marlow knows this. Lever 1 always delivers a small bottle of champagne, though what Marlow believes about lever 1 is described below.\n\nMarlow's tastes come in one of two kinds. If Marlow is a champagne lover, a champagne prize is worth 5 to Marlow and a chocolate prize is worth 3. If Marlow is a chocolate lover, a chocolate prize is worth 5 and a champagne prize is worth 3. In both cases, getting nothing is worth 0. Before watching Marlow, we consider it 0.9 likely that Marlow is a champagne lover, and otherwise a chocolate lover.\n\nMarlow's knowledge about lever 1 also comes in one of two kinds. An informed Marlow knows for certain that lever 1 gives champagne. A misinformed Marlow believes that, with probability 0.25, lever 1 gives champagne on every pull, and that otherwise lever 1 gives nothing on every pull. Before watching Marlow, we consider it 0.05 likely that Marlow is informed, and this is independent of Marlow's tastes.\n\nIf Marlow pulls lever 1, Marlow sees the prize that comes out and so learns for certain what lever 1 gives. Pulling lever 0 teaches Marlow nothing about lever 1. Only the worth of the prizes from all 4 pulls matters to Marlow; nothing else counts.\n\nMarlow plans ahead. The expected worth of a pull is the expected total worth of all prizes still to be received, including this pull's prize and those of the later pulls. This expectation averages over Marlow's current belief about lever 1 and over Marlow's own later choices, which Marlow will make using whatever belief Marlow holds at that time. At each pull, Marlow picks a lever with probability proportional to exp(1 times that lever's expected worth), and Marlow knows that it will choose in this same way on later pulls too.\n\nWe watch Marlow and see that Marlow pulls lever 0 on all 4 pulls.\n\nGiven these observations, what is the probability that Marlow is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Marlow is a chocolate lover (false if Marlow is a champagne lover), isInformed is true if Marlow's belief about lever 1 before the first pull is the informed one (false if misinformed).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a quiet seaside arcade, a traveler named Marlow sits down at a prize machine with two levers, lever 0 and lever 1. Marlow will pull a lever 4 times in a row, and before each pull Marlow decides which lever to use.\n\nEach lever always delivers the same prize. Lever 0 always drops out a chocolate bar, and Marlow knows this. Lever 1 always delivers a small bottle of champagne, though what Marlow believes about lever 1 is described below.\n\nMarlow's tastes come in one of two kinds. If Marlow is a champagne lover, a champagne prize is worth 5 to Marlow and a chocolate prize is worth 3. If Marlow is a chocolate lover, a chocolate prize is worth 5 and a champagne prize is worth 3. In both cases, getting nothing is worth 0. Before watching Marlow, we consider it 0.9 likely that Marlow is a champagne lover, and otherwise a chocolate lover.\n\nMarlow's knowledge about lever 1 also comes in one of two kinds. An informed Marlow knows for certain that lever 1 gives champagne. A misinformed Marlow believes that, with probability 0.25, lever 1 gives champagne on every pull, and that otherwise lever 1 gives nothing on every pull. Before watching Marlow, we consider it 0.05 likely that Marlow is informed, and this is independent of Marlow's tastes.\n\nIf Marlow pulls lever 1, Marlow sees the prize that comes out and so learns for certain what lever 1 gives. Pulling lever 0 teaches Marlow nothing about lever 1. Only the worth of the prizes from all 4 pulls matters to Marlow; nothing else counts.\n\nMarlow plans ahead. The expected worth of a pull is the expected total worth of all prizes still to be received, including this pull's prize and those of the later pulls. This expectation averages over Marlow's current belief about lever 1 and over Marlow's own later choices, which Marlow will make using whatever belief Marlow holds at that time. At each pull, Marlow picks a lever with probability proportional to exp(1 times that lever's expected worth), and Marlow knows that it will choose in this same way on later pulls too.\n\nWe watch Marlow and see that Marlow pulls lever 0 on all 4 pulls.\n\nGiven these observations, what is the probability that Marlow is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Marlow is a chocolate lover (false if Marlow is a champagne lover), isInformed is true if Marlow's belief about lever 1 before the first pull is the informed one (false if misinformed).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to model:\n1. Marlow's type (chocolate/champagne lover) and knowledge (informed/misinformed)\n2. Marlow's recursive expected worth computation accounting for future softmax choices\n3. Marlow's softmax action selection at each of 4 pulls\n4. The observation that all 4 pulls were lever 0\n\n**Key modeling decisions:**\n- Marlow's belief states: `'champagne'` (knows lever 1 gives champagne), `'nothing'` (knows lever 1 gives nothing), `'misinformed'` (0.25 all-champagne, 0.75 all-nothing)\n- `expectedValue` computes Marlow's subjective expected total future worth, recursively accounting for future softmax choices and belief updates\n- When misinformed, Marlow averages over his belief: 0.25 chance of discovering champagne (worth + future value with 'champagne' belief), 0.75 chance of discovering nothing\n- Since we condition on all lever 0, belief never actually updates in surviving branches\n\n```javascript\nvar worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\nvar worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\nvar expectedValue = mem(function(belief, likesChoc, n) {\n  if (n === 0) return 0;\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n  var valueLever1;\n  if (belief === 'champagne') {\n    valueLever1 = wp + expectedValue('champagne', likesChoc, n - 1);\n  } else if (belief === 'nothing') {\n    valueLever1 = expectedValue('nothing', likesChoc, n - 1);\n  } else {\n    var ifChampagne = wp + expectedValue('champagne', likesChoc, n - 1);\n    var ifNothing = expectedValue('nothing', likesChoc, n - 1);\n    valueLever1 = 0.25 * ifChampagne + 0.75 * ifNothing;\n  }\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n  var p0 = 1 - p1;\n\n  return p0 * valueLever0 + p1 * valueLever1;\n});\n\nvar sampleAction = function(belief, likesChoc, pullsRemaining) {\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n  var valueLever1;\n  if (belief === 'champagne') {\n    valueLever1 = wp + expectedValue('champagne', likesChoc, pullsRemaining - 1);\n  } else if (belief === 'nothing') {\n    valueLever1 = expectedValue('nothing', likesChoc, pullsRemaining - 1);\n  } else {\n    var ifChampagne = wp + expectedValue('champagne', likesChoc, pullsRemaining - 1);\n    var ifNothing = expectedValue('nothing', likesChoc, pullsRemaining - 1);\n    valueLever1 = 0.25 * ifChampagne + 0.75 * ifNothing;\n  }\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n\n  return flip(p1) ? 1 : 0;\n};\n\nvar model = function() {\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};\n```",
+   "usage": {
+    "completion_tokens": 14968,
+    "completion_tokens_details": {
+     "reasoning_tokens": 14022
+    },
+    "prompt_tokens": 979,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 15947
+   },
+   "latency_s": 113.86,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T16:57:59-05:00",
+   "code": "var worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\nvar worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\nvar expectedValue = mem(function(belief, likesChoc, n) {\n  if (n === 0) return 0;\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n  var valueLever1;\n  if (belief === 'champagne') {\n    valueLever1 = wp + expectedValue('champagne', likesChoc, n - 1);\n  } else if (belief === 'nothing') {\n    valueLever1 = expectedValue('nothing', likesChoc, n - 1);\n  } else {\n    var ifChampagne = wp + expectedValue('champagne', likesChoc, n - 1);\n    var ifNothing = expectedValue('nothing', likesChoc, n - 1);\n    valueLever1 = 0.25 * ifChampagne + 0.75 * ifNothing;\n  }\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n  var p0 = 1 - p1;\n\n  return p0 * valueLever0 + p1 * valueLever1;\n});\n\nvar sampleAction = function(belief, likesChoc, pullsRemaining) {\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n  var valueLever1;\n  if (belief === 'champagne') {\n    valueLever1 = wp + expectedValue('champagne', likesChoc, pullsRemaining - 1);\n  } else if (belief === 'nothing') {\n    valueLever1 = expectedValue('nothing', likesChoc, pullsRemaining - 1);\n  } else {\n    var ifChampagne = wp + expectedValue('champagne', likesChoc, pullsRemaining - 1);\n    var ifNothing = expectedValue('nothing', likesChoc, pullsRemaining - 1);\n    valueLever1 = 0.25 * ifChampagne + 0.75 * ifNothing;\n  }\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n\n  return flip(p1) ? 1 : 0;\n};\n\nvar model = function() {\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};",
+   "grade": {
+    "status": "syntax_error",
+    "tv": null,
+    "detail": "Error: Line 37: Did you mean var valueLever1 = ?",
+    "seconds": 0.12
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: Line 37: Did you mean var valueLever1 = ?\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The error is because WebPPL doesn't allow variable reassignment. I was declaring `var valueLever1;` and then assigning to it in if/else blocks. I need to use a single ternary expression instead.\n\n```javascript\nvar worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\nvar worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\nvar expectedValue = mem(function(belief, likesChoc, n) {\n  if (n === 0) return 0;\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n  var valueLever1 =\n    (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, n - 1) :\n    (belief === 'nothing') ? expectedValue('nothing', likesChoc, n - 1) :\n    0.25 * (wp + expectedValue('champagne', likesChoc, n - 1)) + 0.75 * expectedValue('nothing', likesChoc, n - 1);\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n  var p0 = 1 - p1;\n\n  return p0 * valueLever0 + p1 * valueLever1;\n});\n\nvar sampleAction = function(belief, likesChoc, pullsRemaining) {\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n  var valueLever1 =\n    (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, pullsRemaining - 1) :\n    (belief === 'nothing') ? expectedValue('nothing', likesChoc, pullsRemaining - 1) :\n    0.25 * (wp + expectedValue('champagne', likesChoc, pullsRemaining - 1)) + 0.75 * expectedValue('nothing', likesChoc, pullsRemaining - 1);\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n\n  return flip(p1) ? 1 : 0;\n};\n\nvar model = function() {\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};\n```",
+   "usage": {
+    "completion_tokens": 3128,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2448
+    },
+    "prompt_tokens": 1997,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 5125
+   },
+   "latency_s": 19.59,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T16:59:53-05:00",
+   "code": "var worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\nvar worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\nvar expectedValue = mem(function(belief, likesChoc, n) {\n  if (n === 0) return 0;\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n  var valueLever1 =\n    (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, n - 1) :\n    (belief === 'nothing') ? expectedValue('nothing', likesChoc, n - 1) :\n    0.25 * (wp + expectedValue('champagne', likesChoc, n - 1)) + 0.75 * expectedValue('nothing', likesChoc, n - 1);\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n  var p0 = 1 - p1;\n\n  return p0 * valueLever0 + p1 * valueLever1;\n});\n\nvar sampleAction = function(belief, likesChoc, pullsRemaining) {\n  var wc = worthChoc(likesChoc);\n  var wp = worthChamp(likesChoc);\n\n  var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n  var valueLever1 =\n    (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, pullsRemaining - 1) :\n    (belief === 'nothing') ? expectedValue('nothing', likesChoc, pullsRemaining - 1) :\n    0.25 * (wp + expectedValue('champagne', likesChoc, pullsRemaining - 1)) + 0.75 * expectedValue('nothing', likesChoc, pullsRemaining - 1);\n\n  var diff = valueLever0 - valueLever1;\n  var p1 = 1 / (1 + Math.exp(diff));\n\n  return flip(p1) ? 1 : 0;\n};\n\nvar model = function() {\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: expectedValue is not defined (line 27)",
+    "seconds": 0.22
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: expectedValue is not defined (line 27)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The error occurs because `mem` with a recursive function reference causes scoping issues in WebPPL. The fix is to remove `mem` and define all helper functions inside `model` to ensure proper closure scoping.\n\n```javascript\nvar model = function() {\n  var worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\n  var worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\n  var expectedValue = function(belief, likesChoc, n) {\n    if (n === 0) return 0;\n    var wc = worthChoc(likesChoc);\n    var wp = worthChamp(likesChoc);\n\n    var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n    var valueLever1 =\n      (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, n - 1) :\n      (belief === 'nothing') ? expectedValue('nothing', likesChoc, n - 1) :\n      0.25 * (wp + expectedValue('champagne', likesChoc, n - 1)) + 0.75 * expectedValue('nothing', likesChoc, n - 1);\n\n    var diff = valueLever0 - valueLever1;\n    var p1 = 1 / (1 + Math.exp(diff));\n    var p0 = 1 - p1;\n\n    return p0 * valueLever0 + p1 * valueLever1;\n  };\n\n  var sampleAction = function(belief, likesChoc, pullsRemaining) {\n    var wc = worthChoc(likesChoc);\n    var wp = worthChamp(likesChoc);\n\n    var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n    var valueLever1 =\n      (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, pullsRemaining - 1) :\n      (belief === 'nothing') ? expectedValue('nothing', likesChoc, pullsRemaining - 1) :\n      0.25 * (wp + expectedValue('champagne', likesChoc, pullsRemaining - 1)) + 0.75 * expectedValue('nothing', likesChoc, pullsRemaining - 1);\n\n    var diff = valueLever0 - valueLever1;\n    var p1 = 1 / (1 + Math.exp(diff));\n\n    return flip(p1) ? 1 : 0;\n  };\n\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};\n```",
+   "usage": {
+    "completion_tokens": 10638,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9955
+    },
+    "prompt_tokens": 2746,
+    "prompt_tokens_details": {
+     "cached_tokens": 1792
+    },
+    "total_tokens": 13384
+   },
+   "latency_s": 87.06,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:00:13-05:00",
+   "code": "var model = function() {\n  var worthChoc = function(likesChoc) { return likesChoc ? 5 : 3; };\n  var worthChamp = function(likesChoc) { return likesChoc ? 3 : 5; };\n\n  var expectedValue = function(belief, likesChoc, n) {\n    if (n === 0) return 0;\n    var wc = worthChoc(likesChoc);\n    var wp = worthChamp(likesChoc);\n\n    var valueLever0 = wc + expectedValue(belief, likesChoc, n - 1);\n\n    var valueLever1 =\n      (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, n - 1) :\n      (belief === 'nothing') ? expectedValue('nothing', likesChoc, n - 1) :\n      0.25 * (wp + expectedValue('champagne', likesChoc, n - 1)) + 0.75 * expectedValue('nothing', likesChoc, n - 1);\n\n    var diff = valueLever0 - valueLever1;\n    var p1 = 1 / (1 + Math.exp(diff));\n    var p0 = 1 - p1;\n\n    return p0 * valueLever0 + p1 * valueLever1;\n  };\n\n  var sampleAction = function(belief, likesChoc, pullsRemaining) {\n    var wc = worthChoc(likesChoc);\n    var wp = worthChamp(likesChoc);\n\n    var valueLever0 = wc + expectedValue(belief, likesChoc, pullsRemaining - 1);\n\n    var valueLever1 =\n      (belief === 'champagne') ? wp + expectedValue('champagne', likesChoc, pullsRemaining - 1) :\n      (belief === 'nothing') ? expectedValue('nothing', likesChoc, pullsRemaining - 1) :\n      0.25 * (wp + expectedValue('champagne', likesChoc, pullsRemaining - 1)) + 0.75 * expectedValue('nothing', likesChoc, pullsRemaining - 1);\n\n    var diff = valueLever0 - valueLever1;\n    var p1 = 1 / (1 + Math.exp(diff));\n\n    return flip(p1) ? 1 : 0;\n  };\n\n  var likesChoc = flip(0.1);\n  var informed = flip(0.05);\n  var belief = informed ? 'champagne' : 'misinformed';\n\n  var run = function(pullsRemaining) {\n    if (pullsRemaining === 0) return;\n    var action = sampleAction(belief, likesChoc, pullsRemaining);\n    condition(action === 0);\n    run(pullsRemaining - 1);\n  };\n\n  run(4);\n\n  return {likesChocolate: likesChoc, isInformed: informed};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.22,
+    "candidate_top": [
+     [
+      "{\"isInformed\":false,\"likesChocolate\":false}",
+      0.655129
+     ],
+     [
+      "{\"isInformed\":false,\"likesChocolate\":true}",
+      0.333674
+     ],
+     [
+      "{\"isInformed\":true,\"likesChocolate\":true}",
+      0.011163
+     ],
+     [
+      "{\"isInformed\":true,\"likesChocolate\":false}",
+      3.4e-05
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.34483682237694413,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.22,
+  "candidate_top": [
+   [
+    "{\"isInformed\":false,\"likesChocolate\":false}",
+    0.655129
+   ],
+   [
+    "{\"isInformed\":false,\"likesChocolate\":true}",
+    0.333674
+   ],
+   [
+    "{\"isInformed\":true,\"likesChocolate\":true}",
+    0.011163
+   ],
+   [
+    "{\"isInformed\":true,\"likesChocolate\":false}",
+    3.4e-05
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.34483682237694413,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3
+}

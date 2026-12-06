@@ -1,0 +1,114 @@
+{
+  "seed": "S05",
+  "title": "Bags of marbles that share a prototype",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "q1": {
+      "kind": "probability",
+      "original": null,
+      "value": 0.7
+    },
+    "q2": {
+      "kind": "probability",
+      "original": null,
+      "value": 0.75
+    },
+    "q3": {
+      "kind": "probability",
+      "original": null,
+      "value": 0.9
+    },
+    "w": {
+      "kind": "probability",
+      "original": null,
+      "value": 0.55
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "q1 > 0.2",
+      "q1 < q2",
+      "q2 < q3",
+      "w > 0.2"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Marbles come in five colors: black, blue, green, orange and red. Marbles are drawn from bags called bag1, bag2, bag3 and bagN; every marble drawn is put back, so a bag's mix of colors never changes."
+    },
+    {
+      "id": "F2",
+      "text": "The bags share a prototype: a typical color, which is one of the five colors, each equally likely."
+    },
+    {
+      "id": "F3",
+      "text": "How strongly the bags follow the prototype is unknown: the strength is one of three numbers, {q1}, {q2} or {q3}, each equally likely, and it is the same for all bags. Each bag has a main color. With probability equal to the strength it is the typical color; otherwise it is one of the other four colors, each equally likely. Given the strength and the typical color, the bags' main colors are independent of each other."
+    },
+    {
+      "id": "F4",
+      "text": "Each draw from a bag gives the bag's main color with probability {w}; the remaining probability is split equally among the other four colors. Given the bag's main color, draws are independent of each other."
+    },
+    {
+      "id": "F5",
+      "text": "Six draws from bag1 gave blue, blue, black, blue, blue, blue. Six draws from bag2 gave blue, green, blue, blue, blue, red. Two draws from bag3 gave blue, orange. Nothing has been drawn from bagN."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the next marble drawn from bag1 is blue?"
+  },
+  "return_spec": "an object {bag1: ..., bag2: ..., bag3: ..., bagN: ..., strength: ...}: the color of one new draw from each bag, each one of \"black\", \"blue\", \"green\", \"orange\", \"red\", and the strength (one of the three numbers of F3)",
+  "query": "function(v) { return v.bag1 === \"blue\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "the global prototype (a Dirichlet sample scaled to 5) becomes one typical color out of five, and each bag's mixture (a Dirichlet draw around the prototype) becomes a main color that matches the typical color with probability equal to the strength, with draws giving the main color with probability {w}",
+      "why": "the seed's note replaces the Dirichlet prototype with a few discrete prototypes; the bag level is discretized the same way so that the model can be enumerated exactly; the two levels keep the source's sharing of strength between bags"
+    },
+    {
+      "kind": "renumber",
+      "what": "{q1}, {q2}, {q3} and {w} are new numbers of the discrete model (no source numbers); all are above 0.2 so that the typical and main colors stand out, and q1 < q2 < q3",
+      "why": "drawn by the number rules (CONSTRUCTION_PLAN.md section 5, step 3); at 0.2 or below the 'main' color would be no more likely than the others"
+    },
+    {
+      "kind": "other",
+      "what": "Exercise 1 (Dirichlet pseudocounts) is left out; the observed draws are those of the chapter's shared-prototype example",
+      "why": "pseudocounts are a property of the Dirichlet distribution, which the discrete model replaces; the chapter's model is the complete model of the group"
+    },
+    {
+      "kind": "other",
+      "what": "the question is bag1's next draw being blue; the next draws from bag2, bag3 and bagN are returned with it",
+      "why": "the source returns one new draw from each bag in the order bag1, bag2, bag3, bagN; all are about the same situation and the first is the key question (Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "scale",
+      "what": "the strength of the prototype is learned, as in the chapter's later overhypothesis version (which draws its strength alpha from gamma(2, 2) and returns it): here the strength is one of three equally likely numbers and is returned as 'strength'; that version's bag4 and changed data are left out",
+      "why": "this seed is scaled up toward tier T4 (CONSTRUCTION_PLAN.md section 3, T4 line 300 set on 2026-11-24): the first version, with a known strength, had 21 normalizations and 105 table cells; with three strengths it has one table of 15 (strength, typical color) pairs and 15 x 4 tables of 5 main colors, 315 cells in all; adding bags instead would make exact enumeration of the natural program far too large"
+    }
+  ],
+  "knobs": {
+    "normalizations": 61,
+    "table_cells": 5.163934
+  },
+  "features": {
+    "mem": true,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (315 in 61 normalizations: one table of 15 strength and typical color pairs, and for each pair one table of 5 main colors per bag), written as normalizations times the average table size",
+  "numbers_log": {
+    "time": "2026-11-24 21:35:21",
+    "draws": 22,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "constraint failed": 21
+    }
+  }
+}

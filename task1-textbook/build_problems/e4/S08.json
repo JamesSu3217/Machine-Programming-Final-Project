@@ -1,0 +1,80 @@
+{
+ "seed": "S08",
+ "source": "probmods2/solutions/conditioning.md, lines 327-359 (Exercise 4 c: the exercise text and the solution's code)",
+ "source_file": "probmods2/solutions/conditioning.md",
+ "original": "### c)\n\n> Suppose you've seen Bob five times this week and each time, he was not smiling. But today, you see Bob and he *is* smiling. Use this `extendedSmilesModel` model to compute the posterior belief that Bob wants something from you today.\n\n> *Hint:* How will you represent the same person (Bob) smiling *multiple times*? What features of Bob will stay the same each time he smiles (or doesn't) and what features will change?\n\n~~~~\nvar extendedSmilesModel = function() {\n  var nice = mem(function(person) { flip(.7) });\n  \n  var wantsSomething = function(person) {\n    return flip(nice(person) ? .2 : .5);\n  }\n\n  var smiles = function(person, wants) {\n    return (wants ? flip(.8) : flip(.5))\n            || (nice(person) ? flip(.8) : flip(.5));\n  }\n\n  var wantsToday = wantsSomething('bob');\n  \n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 1\n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 2\n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 3\n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 4\n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 5\n  condition(smiles('bob', wantsToday));             // smiles today!\n  \n  return wantsToday;\n}\n\nviz.table(Infer({method: \"enumerate\"}, extendedSmilesModel));\n~~~~",
+ "question": "In the model defined by the code above, what is the posterior probability that Bob wants something from you today (wantsToday is true)? Give the exact value under the model.",
+ "replacements": [
+  {
+   "old": "Suppose you've seen Bob five times this week",
+   "new": "Suppose you've seen Bob six times this week",
+   "param": "days",
+   "why": "the source writes 5 as 'five'; the first instance has 6 earlier days"
+  },
+  {
+   "old": "  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 5\n",
+   "new": "  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 5\n  condition(!smiles('bob', wantsSomething('bob'))); // no smile on day 6\n",
+   "param": "days",
+   "why": "the code has one line per earlier day; the first instance has 6 earlier days, so one line is added in the same form"
+  },
+  {
+   "old": "var nice = mem(function(person) { flip(.7) });",
+   "new": "var nice = mem(function(person) { flip(.6) });",
+   "param": "pNice"
+  },
+  {
+   "old": "return flip(nice(person) ? .2 : .5);",
+   "new": "return flip(nice(person) ? .1 : .2);",
+   "param": "wantNice, wantNotNice"
+  },
+  {
+   "old": "return (wants ? flip(.8) : flip(.5))",
+   "new": "return (wants ? flip(.9) : flip(.6))",
+   "param": "smileWant, smileNoWant"
+  },
+  {
+   "old": "|| (nice(person) ? flip(.8) : flip(.5));",
+   "new": "|| (nice(person) ? flip(.65) : flip(.2));",
+   "param": "smileNice, smileNotNice"
+  }
+ ],
+ "unmapped": {
+  "wantNice": "in the replacement named 'wantNice, wantNotNice'",
+  "wantNotNice": "same",
+  "smileWant": "in 'smileWant, smileNoWant'",
+  "smileNoWant": "same",
+  "smileNice": "in 'smileNice, smileNotNice'",
+  "smileNotNice": "same"
+ },
+ "answer": [
+  {
+   "method": "code",
+   "model": "extendedSmilesModel()",
+   "query": "function(v) { return v ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "pNice": 0.7,
+    "wantNice": 0.2,
+    "wantNotNice": 0.5,
+    "smileWant": 0.8,
+    "smileNoWant": 0.5,
+    "smileNice": 0.8,
+    "smileNotNice": 0.5,
+    "days": 5
+   },
+   "numbers": {
+    "pNice": 0.6,
+    "wantNice": 0.1,
+    "wantNotNice": 0.2,
+    "smileWant": 0.9,
+    "smileNoWant": 0.6,
+    "smileNice": 0.65,
+    "smileNotNice": 0.2,
+    "days": 6
+   }
+  }
+ ],
+ "notes": "The seed is the solution's code for part c; the text is the exercise's part c (quoted in the solutions file) and that code. The explanation after the code is left out. Same model as the first instance."
+}

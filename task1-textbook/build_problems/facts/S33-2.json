@@ -1,0 +1,99 @@
+{
+  "seed": "S33",
+  "instance": "S33-2",
+  "title": "No apples for the yellow shirt",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T4",
+  "params": {
+    "truthProb": {
+      "kind": "probability",
+      "original": 0.999,
+      "value": 0.6
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 4
+    },
+    "costWord": {
+      "kind": "fixed",
+      "original": 1
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Fifteen people are present. The person in the red shirt has apples; the people in the blue, green, purple, pink, brown, black, white, gray, teal, navy, beige, maroon and violet shirts have no fruit; and the target person, in the yellow shirt, has no fruit either."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker who wants to describe the target person says one of nineteen utterances: \"apples\" (has apples), \"oranges\" (has oranges), \"no apples\" (has no apples), \"no oranges\" (has no oranges), and \"red shirt\", \"blue shirt\", \"green shirt\", \"yellow shirt\", \"purple shirt\", \"pink shirt\", \"brown shirt\", \"black shirt\", \"white shirt\", \"gray shirt\", \"teal shirt\", \"navy shirt\", \"beige shirt\", \"maroon shirt\" and \"violet shirt\" (wears a shirt of that color). The one-word utterances \"apples\" and \"oranges\" cost 0; each of the seventeen two-word utterances costs {costWord}. Before the speaker thinks about the listener, each utterance has a prior weight exp(-c), where c is its cost."
+    },
+    {
+      "id": "F3",
+      "text": "Noisy semantics: an utterance has the value {truthProb} for a person it is true of and 1 - {truthProb} for a person it is false of."
+    },
+    {
+      "id": "F4",
+      "text": "The question under discussion is \"apples?\": whether a person has apples."
+    },
+    {
+      "id": "F5",
+      "text": "Literal listener: on hearing an utterance, it picks one of the fifteen people with probability proportional to the utterance's value for that person (the fifteen people are equally likely beforehand); its result is the answer to \"apples?\" for the person picked (yes or no)."
+    },
+    {
+      "id": "F6",
+      "text": "Speaker: it chooses an utterance with probability proportional to its prior weight (F2), times its value for the target person (F3), times P raised to the power {alpha}, where P is the probability that the literal listener gives the target person's true answer to \"apples?\" (no) on hearing the utterance."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the speaker says \"no apples\"?"
+  },
+  "return_spec": "a string: \"apples\", \"oranges\", \"no apples\", \"no oranges\", \"red shirt\", \"blue shirt\", \"green shirt\", \"yellow shirt\", \"purple shirt\", \"pink shirt\", \"brown shirt\", \"black shirt\", \"white shirt\", \"gray shirt\", \"teal shirt\", \"navy shirt\", \"beige shirt\", \"maroon shirt\" or \"violet shirt\", the utterance the speaker chooses for the target person",
+  "query": "function(v) { return v === \"no apples\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the noisy semantic value of a true utterance is {truthProb} instead of 0.999 (and of a false one 1 - {truthProb} instead of 0.001), and the speaker's exponent alpha is {alpha} instead of 1; the cost of a second word (1) is kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); costs fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the problem is the page's first quadrant (nonexistence context, a target with no fruit, question under discussion \"apples?\") in the context where one of the other people has apples; the other three quadrants and the other three contexts are left out",
+      "why": "each quadrant and each context is a different situation, for which only one is kept (Yibo, 2026-11-23); the first context (no other person has apples) is degenerate, because every person then gives the same answer to \"apples?\" and the listener learns nothing from any utterance, so the next context is used"
+    },
+    {
+      "kind": "other",
+      "what": "the context is other people in shirts of different colors plus the target in the yellow shirt, the first i of the other people having apples, as the code's labels say (\"i out of 3 with apples\"; here i = 1, and fourteen other people, see the scale entry); the code itself calls makeSingleContext with its last two arguments swapped, so its context number i holds only i people (for i = 1, a single person in a red shirt with apples)",
+      "why": "the swapped arguments contradict the code's own labels and its four shirt colors (three for the others, yellow for the target); the fact list follows the labels, the evident design"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's hard-looking condition(flip(meaning)) and the literal listener's condition(flip(meaning)) are stated as weights proportional to the utterance's value; the extra cost of negation (0) is left out",
+      "why": "conditioning on a flip with probability m is the same as weighting by m; a zero cost changes nothing"
+    },
+    {
+      "kind": "scale",
+      "what": "number of other people in the context: 3 in the first instance (and in the source's labels), 14 here, so fifteen people with the target and nineteen utterances; the first three keep the first instance's people (red shirt with apples, blue and green shirts with no fruit); the eleven added people are made by the source's own method makeSingleContext (the first n_with_apples people have apples, the rest the context's alternative fruit, none here), with n_with_apples = 1 kept, so they all have no fruit; each wears a shirt of an added color (purple, pink, brown, black, white, gray, teal, navy, beige, maroon, violet, picked by Claude in this order, since the source's list has only four colors; orange is avoided because of the fruit), and, as in the source, the utterances include one shirt utterance for every person's shirt color",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 304; thirteen other people would give 270); numbers the two instances share are kept; the context size is the knob the source's makeSingleContext takes as an argument (n_total); the new size differs from the source's"
+    }
+  ],
+  "knobs": {
+    "normalizations": 20,
+    "table_cells": 15.2
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (304 in 20 normalizations: 19 literal-listener tables of 15 people and the speaker's table of 19 utterances), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "min_relative_change": null
+  }
+}

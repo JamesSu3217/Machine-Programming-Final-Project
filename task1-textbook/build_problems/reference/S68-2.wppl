@@ -1,0 +1,40 @@
+// S68-2 X-bar theory: a language's overall head direction and each category's direction (probmods2 chapters/
+// hierarchical-models, 'Example: X-Bar Theory'), with discrete directions and the grammar's chain D -> N -> A.
+// Numbers come from PARAMS.
+var categories = ['D', 'N', 'A'];
+var headToComp = function(head) {
+  return (head === 'D' ? 'N' :
+          head === 'N' ? 'A' :
+          'none');
+};
+var data = [['D', 'N'], ['N', 'D'], ['N', 'D']];
+var prod = function(f, lo, hi) { return lo > hi ? 1 : f(lo) * prod(f, lo + 1, hi); };
+var choose = function(n, k) { return k === 0 ? 1 : choose(n, k - 1) * (n - k + 1) / k; };
+var factorial = function(n) { return n === 0 ? 1 : n * factorial(n - 1); };
+// the head-first probability of a category given the language's direction L: beta-binomial on k / trials
+var directionPrior = dp.cache(function(L) {
+  var n = PARAMS.trials;
+  var ps = map(function(k) {
+    return choose(n, k) * prod(function(i) { return L + i; }, 0, k - 1) *
+        prod(function(j) { return j - L; }, 1, n - k) / factorial(n);
+  }, _.range(0, n + 1));
+  return Categorical({vs: map(function(k) { return k / n; }, _.range(0, n + 1)), ps: ps});
+});
+var makePhraseDist = dp.cache(function(headFirst) {
+  return Infer({method: 'enumerate'}, function() {
+    var head = uniformDraw(categories);
+    if (headToComp(head) === 'none') {
+      return [head];
+    } else {
+      return flip(headFirst[head]) ? [head, headToComp(head)] : [headToComp(head), head];
+    }
+  });
+});
+var model = function() {
+  var L = uniformDraw(PARAMS.grid);
+  var prior = directionPrior(L);
+  var headFirst = {D: sample(prior), N: sample(prior)};
+  var phraseDist = makePhraseDist(headFirst);
+  map(function(phrase) { observe(phraseDist, phrase); }, data);
+  return flip(headFirst.N) ? 'N first' : 'N second';
+};

@@ -1,0 +1,95 @@
+{
+ "mode": "repair",
+ "model": "deepseek-think",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S35-2",
+ "level": 1,
+ "category": "compute: How many voters support candidate A?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the city of Riverport, a large population of voters is split between two mayoral candidates: Maria Chen and David Fox. An unknown fraction p of the voters back Maria, while everyone else backs David.\n\nBefore any polling begins, political analysts believe p must be exactly one of eleven possible values: 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1. They consider each of these eleven values equally likely.\n\nTo learn about p, a survey team interviews 20 randomly selected voters. For any fixed value of p, each interviewed voter supports Maria with probability p, independently of all the others interviewed. The survey results come back: exactly 9 of the 20 respondents say they back Maria, and the remaining 11 say they back David.\n\nAfter seeing these results, the team plans to question 20 different voters. Again, for any fixed value of p, each of these new voters supports Maria with probability p, independently of one another and independently of everyone in the first survey.\n\nGiven the survey's result, what is the expected value of the proportion p?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {p: ..., nextSupporters: ...}: p is the proportion of voters who support Maria Chen (one of the eleven values 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1), and nextSupporters is the number of the 20 new people who will support Maria Chen (a whole number from 0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the city of Riverport, a large population of voters is split between two mayoral candidates: Maria Chen and David Fox. An unknown fraction p of the voters back Maria, while everyone else backs David.\n\nBefore any polling begins, political analysts believe p must be exactly one of eleven possible values: 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1. They consider each of these eleven values equally likely.\n\nTo learn about p, a survey team interviews 20 randomly selected voters. For any fixed value of p, each interviewed voter supports Maria with probability p, independently of all the others interviewed. The survey results come back: exactly 9 of the 20 respondents say they back Maria, and the remaining 11 say they back David.\n\nAfter seeing these results, the team plans to question 20 different voters. Again, for any fixed value of p, each of these new voters supports Maria with probability p, independently of one another and independently of everyone in the first survey.\n\nGiven the survey's result, what is the expected value of the proportion p?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {p: ..., nextSupporters: ...}: p is the proportion of voters who support Maria Chen (one of the eleven values 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1), and nextSupporters is the number of the 20 new people who will support Maria Chen (a whole number from 0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var p = uniformDraw([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);\n\n  observe(Binomial({p: p, n: 20}), 9);\n\n  var nextSupporters = sample(Binomial({p: p, n: 20}));\n\n  return {p: p, nextSupporters: nextSupporters};\n};\n```",
+   "usage": {
+    "prompt_tokens": 796,
+    "completion_tokens": 975,
+    "total_tokens": 1771,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 854
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 796
+   },
+   "latency_s": 5.34,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:18:36-05:00",
+   "code": "var model = function() {\n  var p = uniformDraw([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);\n\n  observe(Binomial({p: p, n: 20}), 9);\n\n  var nextSupporters = sample(Binomial({p: p, n: 20}));\n\n  return {p: p, nextSupporters: nextSupporters};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.65,
+    "candidate_top": [
+     [
+      "{\"nextSupporters\":8,\"p\":0.4}",
+      0.060282
+     ],
+     [
+      "{\"nextSupporters\":10,\"p\":0.5}",
+      0.059268
+     ],
+     [
+      "{\"nextSupporters\":7,\"p\":0.4}",
+      0.055645
+     ],
+     [
+      "{\"nextSupporters\":11,\"p\":0.5}",
+      0.05388
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.4545447944141154,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.65,
+  "candidate_top": [
+   [
+    "{\"nextSupporters\":8,\"p\":0.4}",
+    0.060282
+   ],
+   [
+    "{\"nextSupporters\":10,\"p\":0.5}",
+    0.059268
+   ],
+   [
+    "{\"nextSupporters\":7,\"p\":0.4}",
+    0.055645
+   ],
+   [
+    "{\"nextSupporters\":11,\"p\":0.5}",
+    0.05388
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.4545447944141154,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

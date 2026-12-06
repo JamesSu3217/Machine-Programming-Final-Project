@@ -1,0 +1,172 @@
+{
+  "seed": "S32",
+  "title": "Dropping the extra word",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "rounds": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "vals": {
+      "kind": "fixed",
+      "original": [
+        0.01,
+        0.25,
+        0.5,
+        0.75,
+        0.99
+      ]
+    },
+    "ps": {
+      "kind": "simplex",
+      "original": [
+        0.3,
+        0.25,
+        0.2,
+        0.15,
+        0.1
+      ],
+      "value": [
+        0.4,
+        0.25,
+        0.2,
+        0.1,
+        0.05
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 5,
+      "min": 2,
+      "max": 8,
+      "value": 6
+    },
+    "beta": {
+      "kind": "fixed",
+      "original": 1
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "ps[0]",
+        ">",
+        "ps[1]"
+      ],
+      [
+        "ps[1]",
+        ">",
+        "ps[2]"
+      ],
+      [
+        "ps[2]",
+        ">",
+        "ps[3]"
+      ],
+      [
+        "ps[3]",
+        ">",
+        "ps[4]"
+      ]
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A speaker and a listener play a reference game for {rounds} rounds. There are two objects: object 0, whose type and color are both 0, and object 1, whose type and color are both 1. In every round the speaker wants the listener to pick object 0."
+    },
+    {
+      "id": "F2",
+      "text": "There are four words: \"type_a\", \"type_b\", \"color_a\" and \"color_b\". The speaker can say six utterances: each of the four words alone, and the two-word utterances \"type_a color_a\" and \"type_b color_b\". The cost of an utterance is {beta} times its number of words."
+    },
+    {
+      "id": "F3",
+      "text": "A lexicon gives each word w a value v(w), one of {vals[0]}, {vals[1]}, {vals[2]}, {vals[3]} and {vals[4]}: the word fits object 1 to the degree v(w) and object 0 to the degree 1 - v(w). The players do not know the lexicon. Beforehand, the four words' values are independent; for each of the a-words (\"type_a\" and \"color_a\") the values {vals[0]}, {vals[1]}, {vals[2]}, {vals[3]} and {vals[4]} have probabilities {ps[0]}, {ps[1]}, {ps[2]}, {ps[3]} and {ps[4]}, and for each of the b-words (\"type_b\" and \"color_b\") they have the same probabilities in reverse order: {ps[4]}, {ps[3]}, {ps[2]}, {ps[1]} and {ps[0]}."
+    },
+    {
+      "id": "F4",
+      "text": "Literal listener with a given lexicon: on hearing an utterance, it picks each object with probability proportional to the product, over the utterance's words, of how well the word fits that object (the two objects are equally likely beforehand)."
+    },
+    {
+      "id": "F5",
+      "text": "Literal speaker with a given lexicon: wanting a given object, it chooses an utterance, each of the six equally likely beforehand, with probability proportional to exp({alpha} ln P - c), where c is the utterance's cost and P is the probability that the literal listener with the same lexicon picks the wanted object on hearing it."
+    },
+    {
+      "id": "F6",
+      "text": "Pragmatic listener with a given lexicon: on hearing an utterance, it picks each object, the two equally likely beforehand, with probability proportional to the probability that the literal speaker with the same lexicon (F5) chooses that utterance when wanting that object."
+    },
+    {
+      "id": "F7",
+      "text": "The history is the list of the rounds played so far, each recorded as the utterance said and the object the listener picked; both players see it. In the first round the history is empty."
+    },
+    {
+      "id": "F8",
+      "text": "At the start of each round, each player updates the prior of F3 by Bayes' rule on the whole history. The speaker treats each record as the pragmatic listener (F6) with that lexicon having picked the recorded object on hearing the recorded utterance. The listener treats each record as the literal speaker (F5) with that lexicon having chosen the recorded utterance when wanting the recorded object (the object the listener picked)."
+    },
+    {
+      "id": "F9",
+      "text": "In each round the speaker, wanting object 0, chooses an utterance, each of the six equally likely beforehand, with probability proportional to exp({alpha} ln P - c), where c is the utterance's cost and P is the probability that the pragmatic listener (F6) picks object 0 on hearing it, averaged over the speaker's current belief about the lexicon (F8)."
+    },
+    {
+      "id": "F10",
+      "text": "In each round the listener, on hearing the speaker's utterance, picks each object with probability equal to the probability that the pragmatic listener (F6) picks it on hearing that utterance, averaged over the listener's current belief about the lexicon (F8). The round's record is then added to the history."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the utterance the speaker says in round {rounds} (the last round) has two words?"
+  },
+  "return_spec": "a list of {rounds} objects {utt: ..., response: ...}, one per round in order: utt is the utterance the speaker says (\"type_a\", \"type_b\", \"color_a\", \"color_b\", \"type_a color_a\" or \"type_b color_b\") and response is the number of the object the listener picks (0 or 1)",
+  "query": "function(v) { return v[{rounds} - 1].utt.split(' ').length === 2 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "the game has {rounds} rounds instead of 7, and the speaker's utterances are the four words and the two conjunctions \"type_a color_a\" and \"type_b color_b\"; the four mixed conjunctions (\"type_a type_b\", \"type_a color_b\", \"type_b color_a\", \"color_a color_b\") are left out",
+      "why": "the seed's note asks for fewer utterances and rounds; exact enumeration of the game branches on the utterance and the listener's pick in every round, and with all ten utterances three rounds would take about 11 million enumeration paths (two rounds take 0.59 million), above the limit of 2^22; with six utterances three rounds take 2.6 million; three rounds show the page's story (the hedging conjunction first, then a short utterance taking over); the four mixed conjunctions combine words with opposite biases or two words for the same property and each has a probability of about 0.03 in the first round"
+    },
+    {
+      "kind": "renumber",
+      "what": "the prior probabilities of an a-word's values are {ps[0]}, {ps[1]}, {ps[2]}, {ps[3]}, {ps[4]} instead of 0.3, 0.25, 0.2, 0.15, 0.1 (reversed for b-words, as in the source) and the speakers' exponent alpha is {alpha} instead of 5; the five possible values 0.01, 0.25, 0.5, 0.75, 0.99 and the cost weight 1 are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the new probabilities keep the source's decreasing order (number_rules.order), so that the a-words still lean towards object 0, the bias the page's explanation rests on; the five values are the source's discretization of the word meanings (a source's discrete values are kept), and the cost weight fixes the cost structure"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the probability that the last round's utterance has two words, and the program returns the whole game (each round's utterance and pick) as an exact distribution; the source runs the game once by forward sampling and prints the trajectory (its model function does not return it)",
+      "why": "the page's phenomenon is that the conjunction is dropped over the rounds; the exact distribution of the game replaces a single sampled run"
+    },
+    {
+      "kind": "other",
+      "what": "the source's records also store the intended object (always object 0) and whether the pick was right; they are left out of the returned value",
+      "why": "both are fixed by the target and the pick"
+    },
+    {
+      "kind": "other",
+      "what": "the literal listener's factor(log fit) is stated as a probability proportional to the product of the fits",
+      "why": "the same model in plain words"
+    }
+  ],
+  "knobs": {
+    "normalizations": 9219,
+    "table_cells": 23.694761
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (218442 in 9219 normalizations: for each of the 625 lexica, 6 literal-listener tables of 2 objects, 2 literal-speaker tables of 6 utterances and 6 pragmatic-listener tables of 2 objects; for each of the 156 non-empty histories of 1 or 2 rounds, the speaker's and the listener's lexicon beliefs (625 lexica each); and the speaker's table of 6 utterances for each of the 157 histories of 0 to 2 rounds), counted in verify/S32.py; the averages over the lexicon beliefs are sums and are not counted; written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:54:58",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 4,
+    "answer_with_source_numbers": 0.14360847546776354,
+    "answer_with_new_numbers": 0.17560410583617483,
+    "rejected_reasons": {
+      "no room left by the order rules": 1
+    }
+  }
+}

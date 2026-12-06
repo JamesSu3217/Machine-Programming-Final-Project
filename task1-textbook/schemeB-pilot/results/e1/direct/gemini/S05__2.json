@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S05",
+ "level": 4,
+ "category": "nested: Bags of marbles that share a prototype",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nAt a game night, four friends—Maya, Liam, Noah, and Zara—each have a bag of marbles that come in five colors: black, blue, green, orange, and red. Whenever a marble is drawn from any bag, it is always put back afterward, so the mix of colors inside each bag never changes. All four bags were made at a factory that has a single typical color, which is equally likely to be any of the five colors. How strongly the bags follow this typical color is determined by a shared strength value that is the same for all four bags, though this strength is unknown and is equally likely to be 0.7, 0.75, or 0.9. Each bag has its own main color: with probability equal to the strength, a bag's main color is the factory's typical color, and otherwise it is equally likely to be any of the other four colors. Given the strength and the typical color, the main colors of the four bags are independent of each other. When a marble is drawn from a bag, it matches that bag's main color with probability 0.55, while the remaining probability is split equally among the other four colors; given the bag's main color, all draws from that bag are independent of each other. So far, six draws from Maya's bag have produced blue, blue, black, blue, blue, and blue. Six draws from Liam's bag have produced blue, green, blue, blue, blue, and red. Two draws from Noah's bag have produced blue and orange. Nothing has been drawn from Zara's bag yet. What is the probability that the next marble drawn from Maya's bag is blue?\n\nQuestion: What is the probability that the next marble drawn from Maya's bag is blue?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the probability that the next marble drawn from Maya's bag is blue, we use a Bayesian hierarchical model.\n\n### 1. Model Setup\nLet the five colors be black ($K$), blue ($B$), green ($G$), orange ($O$), and red ($R$).\n- The factory's typical color $T \\in \\{K, B, G, O, R\\}$ has a uniform prior $P(T = c) = 1/5$.\n- The shared strength $S \\in \\{0.7, 0.75, 0.9\\}$ has a uniform prior $P(S = s) = 1/3$, independent of $T$.\n- For each bag $i \\in \\{M, L, N, Z\\}$ (Maya, Liam, Noah, Zara), its main color $C_i$ satisfies:\n  $$P(C_i = T \\mid T, S) = S, \\qquad P(C_i = c \\mid T, S) = q = \\frac{1-S}{4} \\quad (c \\neq T)$$\n- Given $C_i$, each draw from bag $i$ matches $C_i$ with probability $0.55$ and any other color with probability $0.45/4 = 0.1125$. The likelihood ratio for a matching color versus a non-matching color is $r = \\frac{0.55}{0.1125} = \\frac{44}{9}$.\n\nSince no marbles were drawn from Zara's bag and $C_Z$ is conditionally independent of the other bags given $(T, S)$, Zara's bag does not affect the posterior.\n\nIf we know $P(C_M = B \\mid D)$ given the observed data $D$, the probability that the next draw from Maya's bag is blue is:\n$$P(\\text{next draw from } M \\text{ is } B \\mid D) = 0.1125 + (0.55 - 0.1125) P(C_M = B \\mid D) = 0.1125 + 0.4375 P(C_M = B \\mid D)$$\n\n### 2. Likelihoods for Each Bag\nDividing by $0.1125^{n_i}$ for each bag $i$ gives relative likelihoods $L_i(c)$ for $C_i = c$:\n- **Maya ($M$):** 5 blue, 1 black\n  $$L_M(B) = r^5 \\approx 2792.8707, \\quad L_M(K) = r \\approx 4.8889, \\quad L_M(G) = L_M(O) = L_M(R) = 1$$\n- **Liam ($L$):** 4 blue, 1 green, 1 red\n  $$L_L(B) = r^4 \\approx 571.2690, \\quad L_L(G) = L_L(R) = r \\approx 4.8889, \\quad L_L(K) = L_L(O) = 1$$\n- **Noah ($N$):** 1 blue, 1 orange\n  $$L_N(B) = L_N(O) = r \\approx 4.8889, \\quad L_N(K) = L_N(G) = L_N(R) = 1$$\n\n### 3. Marginalizing Over $(T, S)$\nFor a fixed $(T, S)$, the marginal likelihood for bag $i$ is $A_i(T, S) = q \\sum_c L_i(c) + (S - q) L_i(T)$, and the joint weight for $(T, S)$ is $W(T, S) = A_M(T, S) A_L(T, S) A_N(T, S)$.\n\n1. **For $S = 0.7$ ($q = 0.075$):**\n   - $\\sum_T W(T, 0.7) \\approx 3,229,569.8$\n   - Contribution to $C_M = B$: $\\approx 3,227,965.0$\n\n2. **For $S = 0.75$ ($q = 0.0625$):**\n   - $\\sum_T W(T, 0.75) \\approx 3,798,243.1$\n   - Contribution to $C_M = B$: $\\approx 3,796,828.3$\n\n3. **For $S = 0.9$ ($q = 0.025$):**\n   - $\\sum_T W(T, 0.9) \\approx 5,954,639.3$\n   - Contribution to $C_M = B$: $\\approx 5,953,965.8$\n\nSumming across all three equally likely values of $S$:\n$$P(C_M = B \\mid D) = \\frac{3,227,965.0 + 3,796,828.3 + 5,953,965.8}{3,229,569.8 + 3,798,243.1 + 5,954,639.3} = \\frac{12,978,759.1}{12,982,452.2} \\approx 0.99971553$$\n\n### 4. Final Probability\n$$P(\\text{next draw from } M \\text{ is } B \\mid D) = 0.1125 + 0.4375 \\times 0.99971553 \\approx 0.5498755$$\n\nFINAL ANSWER: 0.549876",
+ "usage": {
+  "completion_tokens": 1375,
+  "prompt_tokens": 483,
+  "total_tokens": 10398
+ },
+ "latency_s": 32.3,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:03-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.549876,
+  "abs_error": 0.0
+ }
+}

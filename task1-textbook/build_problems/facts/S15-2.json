@@ -1,0 +1,102 @@
+{
+  "seed": "S15",
+  "instance": "S15-2",
+  "title": "The drunkard's walk",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "last": {
+      "kind": "integer",
+      "original": 4,
+      "min": 12,
+      "max": 12,
+      "value": 12
+    },
+    "start": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "maxMoves": {
+      "kind": "integer",
+      "original": null,
+      "min": 24,
+      "max": 24,
+      "value": 24
+    },
+    "pRight": {
+      "kind": "probability",
+      "original": 0.6666666666666666,
+      "value": 0.8
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A man walks along a street whose corners are numbered from 0 to {last}. Corner 0 is his home and corner {last} is a bar."
+    },
+    {
+      "id": "F2",
+      "text": "He starts at corner {start}."
+    },
+    {
+      "id": "F3",
+      "text": "Each move, if he is at a corner strictly between 0 and {last}, he walks one block to the next higher corner with probability {pRight}, and one block to the next lower corner otherwise, independently of his earlier moves."
+    },
+    {
+      "id": "F4",
+      "text": "When he reaches his home or the bar, he stays there and makes no more moves."
+    },
+    {
+      "id": "F5",
+      "text": "He makes at most {maxMoves} moves: if after {maxMoves} moves he has reached neither his home nor the bar, he stops where he is."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that he ends up at the bar?"
+  },
+  "return_spec": "an object {end: ..., moves: ...}: end is the corner (0 to {last}) where he stops, and moves is the number of moves he makes",
+  "query": "function(v) { return v.end === {last} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "truncate",
+      "what": "the walk stops after at most {maxMoves} moves (F5); the source's walk goes on until it reaches home or the bar",
+      "why": "exact enumeration needs a bounded number of moves; on a street with corners 0 to {last} the number of walks grows by almost a factor 2 per move, so {maxMoves} moves give 2,555,671 paths, inside 2^22 (25 moves would give 4,990,637); steps times states is {maxMoves} x 13 = 312"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probability of a step to the right is {pRight} instead of 2/3",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); it stays above 0.5 as in the source"
+    },
+    {
+      "kind": "other",
+      "what": "the exercise's matrices N, Nc and NR become: the probability of ending at the bar (key question), and the corner where he stops and his number of moves (returned with it), starting from corner {start}",
+      "why": "NR holds absorption probabilities and Nc expected times to absorption; the seed's note turns the matrices into probabilities and expectations, and the start is the matrices' first row"
+    },
+    {
+      "kind": "other",
+      "what": "the walk's setting comes from Example 11.13 (Park Avenue, home at corner 0, bar at the far end), which the exercise refers to; here the street has corners 0 to {last} instead of 0 to 4 (see the last entry)",
+      "why": "the exercise only names the example; the fact list states it in full"
+    },
+    {
+      "kind": "scale",
+      "what": "the number of moves (maxMoves): 9 in the first instance (44 before the convergence rule was applied to it on 2026-12-01), {maxMoves} here; and, as a second knob, the street's last corner (last): 4 in the first instance and in the source (Example 11.13), {last} here; the new size is not the source's",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 312); numbers the two instances share are kept (the start and the probability of a step to the right). The first instance's knob alone cannot cross the line: on corners 0 to 4 the convergence rule allows at most 9 moves (hand computation 45; with more moves the answer no longer changes), and 300 would need 60 moves. So the street's length is the second knob (the source itself also runs the walk with 5 blocks): the shortest street on which a number of moves within 2^22 paths reaches 300 has corners 0 to {last}, where {maxMoves} moves give {maxMoves} x 13 = 312 (23 moves give 299, 25 moves pass 2^22); a street to corner 11 allows at most 24 moves (288). On this longer street the answer is still moving at {maxMoves} moves (0.676 at {maxMoves}, 0.704 at 25, limit 0.75), so {maxMoves} moves pass the convergence rule"
+    }
+  ],
+  "knobs": {
+    "steps": 24,
+    "states": 13
+  },
+  "knobs_note": "steps = the largest number of moves, {maxMoves}; states = the corners 0 to {last} (13), all reachable from corner {start} within {maxMoves} moves",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  }
+}

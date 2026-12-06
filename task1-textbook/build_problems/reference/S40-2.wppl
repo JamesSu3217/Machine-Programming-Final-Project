@@ -1,0 +1,25 @@
+// S40-2 generic interpretation (problang chapter 7, "A generalization of the prior model" and "Generic
+// interpretation model"): mixture prior over prevalence and a listener with an unknown threshold, on a grid of
+// nBins bin midpoints with thresholds at the bin boundaries. Returns the number of the prevalence's bin.
+// Numbers come from PARAMS.
+var n = PARAMS.nBins;
+var parts = _.range(1, n + 1);
+var midpoint = function(i) { return (i - 0.5) / n; };
+var thresholds = map(function(k) { return k / n; }, _.range(1, n));
+// discretized Beta with mean g and concentration d: the density at each grid value (categorical normalizes)
+var betaWeights = function(g, d) {
+  var a = g * d, b = (1 - g) * d;
+  return map(function(i) { var x = midpoint(i); return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1); }, parts);
+};
+var stableWeights = betaWeights(PARAMS.stableMean, PARAMS.stableConc);
+var transientWeights = betaWeights(PARAMS.transientMean, PARAMS.transientConc);
+var meaning = function(utterance, prevalence, threshold) {
+  return utterance === "generic" ? prevalence > threshold : true;
+};
+var model = function() {
+  var stable = flip(PARAMS.potential);
+  var part = categorical({vs: parts, ps: stable ? stableWeights : transientWeights});
+  var threshold = uniformDraw(thresholds);
+  condition(meaning("generic", midpoint(part), threshold));
+  return part;
+};

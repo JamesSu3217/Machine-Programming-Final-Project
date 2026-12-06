@@ -1,0 +1,18 @@
+var prior = Categorical({vs: [1, 2, 3, 4], ps: [0.4, 0.3, 0.2, 0.1]});
+var seeker = dp.cache(function(k) {
+  return Infer({method: 'enumerate'}, function() {
+    var box = sample(prior);
+    if (k > 0) { condition(sample(hider(k - 1)) == box); }
+    return box;
+  });
+});
+var hider = dp.cache(function(k) {
+  return Infer({method: 'enumerate'}, function() {
+    var box = sample(prior);
+    condition(sample(seeker(k)) != box);
+    return box;
+  });
+});
+var model = function() {
+  return sample(hider(3));
+};

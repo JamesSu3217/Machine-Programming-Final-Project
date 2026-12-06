@@ -1,0 +1,51 @@
+{
+ "seed": "S12",
+ "source": "probmods2/chapters/150-agents-as-programs.md, lines 263-417 (Agents thinking about agents thinking about agents, up to the end of the full RSA code block)",
+ "source_file": "probmods2/chapters/150-agents-as-programs.md",
+ "original": "## Agents thinking about agents thinking about agents\n\nIn his groundbreaking 1967 William James Lectures, [H. Paul Grice](https://en.wikipedia.org/wiki/Paul_Grice) showed that many phenomena in language could best be explained by a kind of recursive reasoning. In particular, listeners expect speakers to be cooperative and communicate information efficiently. Moreover, speakers know that listeners have this expectation, listeners know that speakers know that listeners have this expectation, and so forth. As we shall see, this results in some interesting behavior.\n\nThe Rational Speech Act (RSA) framework, introduced by Michael Frank and Noah Goodman, provides a computational implementation of Gricean theory. To understand it, we will work through an example. Consider the following state of affairs: there are three objects under consideration: a blue square, a blue circle, and a green square. A speaker says, \"blue\". Which object is he referring to?\n\n<img src=\"../assets/img/rsa_scene.png\" alt=\"Fig. 2: Example referential communication scenario from Frank & Goodman (2012). Speakers choose a single word, $$u$$, to signal an object, $$m$$.\" style=\"width: 400px;\"/>\n\nThe listener infers the probability of utterance $$u$$ having meaning $$m$$ as proportional to the probability the speaker would have uttered $$u$$ to convey $$$m$$ times the prior probability that someone might want to convey $$m$$:\n\n$$P_{L}(m\\mid u) \\propto P_{S}(u\\mid m) \\cdot P(m)$$\n\nThis can be expressed in WebPPL as:\n\n~~~~\n// possible objects of reference\nvar meaningPrior = function() {\n\t...\n}\n\n// possible utterances\nvar utterances = [ ... ]\n\n// pragmatic listener\nvar pragmaticListener = function(utterance){\n  Infer({method:\"enumerate\"}, function(){\n    var meaning = meaningPrior();\n    observe(speaker(meaning), utterance)\n    return meaning\n  })\n}\n~~~~\n\nNotice that we have not yet defined `speaker()`. Doing so requires defining $$P_{S}(u\\mid m)$$. Recall that according to Grice, speakers are cooperative, efficiently transmitting relevant information. Whereas Grice cached out \"cooperative\" using a series of hard-and-fast \"maxims\", RSA defines a utility function for the speaker, $$U_{S}$$: \n\n$$U_{S}(u; m) = log(L(m\\mid u)) - C(u)$$\n\nThus, speaker utility increases the more probability the listener puts on the intended meaning and decreases according to utterance \"cost\". This trade-off between efficacy and efficiency is not trivial: speakers could always use minimal ambiguity, but unambiguous utterances tend toward the unwieldy. The exact cost function varies somewhat from one RSA implementation to another, but usually involves either word frequency (lower frequency words have higher cost) or length (longer sentences have higher cost). One could easily imagine more sophisticated cost functions based on the most up-to-date psycholinguistics. \n\nWith this utility function in mind, $$S$$ computes the probability of an utterance $$u$$ given some meaning $$m$$ in proportion to the speaker’s utility function $$U_{S}$$:\n\n$$P_{S}(u\\mid m) \\propto exp(\\alpha U_{S}(u; m))$$\n\nNotice that the speaker is a soft-max optimizer, with the term $$\\alpha > 0$$ controling just how optimal the speaker is. \n\nThe careful reader will have noticed that so far the definitions of $$P_{L}(m\\mid u)$$ and $$P_S{R}(u\\mid m)$$ recurse on one another. This is what is wanted for Gricean Theory, but as a program it leaves something to be desired: it never terminates. A well-defined recursive program needs a base case. In RSA, this is the `literalListener` $$L_{0}$$, who interprets utterances literally:\n\n~~~~\n///fold:\n// possible objects of reference\nvar meaningPrior = function() {\n  uniformDraw([\n    {shape: \"square\", color: \"blue\"},\n    {shape: \"circle\", color: \"blue\"},\n    {shape: \"square\", color: \"green\"}\n  ])\n}\n\n// possible utterances\nvar utterances = [\"blue\",\"green\",\"square\",\"circle\"]\n///\n\n// meaning function to interpret the utterances\nvar meaning = function(utterance, obj){\n  (utterance === \"blue\" || utterance === \"green\") ? utterance === obj.color :\n  (utterance === \"circle\" || utterance === \"square\") ? utterance === obj.shape :\n  true\n}\n\n// literal listener\nvar literalListener = function(utterance){\n  Infer({model: function(){\n    var sample_meaning = meaningPrior();\n    var uttTruthVal = meaning(utterance, sample_meaning);\n    condition(uttTruthVal == true)\n    return sample_meaning\n  }})\n}\n\nviz.table(literalListener(\"blue\"))\n\n~~~~\n\nFrom here, we can start our recursion. $$L_{1}$$ interprets the utterance $$u$$ made by $$S_{1}$$, who chooses utterance $$u$$ with the literal listener $$L_{0}$$ in mind:\n\n$$P_{L_{1}}(m\\mid u) \\propto P_{S_{1}}(u\\mid m) \\cdot P(m)$$\n\n$$P_{S_{1}}(u\\mid m) \\propto (L_{0}(m\\mid u) - C(u))^\\alpha$$\n\n$$P_{L_{0}}(m\\mid u) \\propto P(u\\mid m) \\cdot P(m)$$\n\nIn principle, we could keep recursing to $$L_{2}$$, $$L_{3}$$, or even higher, but in practice going beyond $$L_{1}$$ does not appear to have much effect on the results. \n\nNow, we can put this all together. It will be helpful to remember that in WebPPL, if $$inferred$$ is the result of inference on some model, $$inferred.score(x)$$ returns to the log probability of $$x$$ after inference. Thus, $$log(L_{0}(s\\mid u))$$ can be accessed via `literalListener(u).score(s)`.\n\n~~~~\n// Here is the code from the Frank and Goodman RSA model\n\n// possible objects of reference\nvar meaningPrior = function() {\n  uniformDraw([\n    {shape: \"square\", color: \"blue\"},\n    {shape: \"circle\", color: \"blue\"},\n    {shape: \"square\", color: \"green\"}\n  ])\n}\n\n// possible one-word utterances\nvar utterances = [\"blue\",\"green\",\"square\",\"circle\"]\n\n// meaning function to interpret the utterances\nvar meaning = function(utterance, obj){\n  (utterance === \"blue\" || utterance === \"green\") ? utterance === obj.color :\n  (utterance === \"circle\" || utterance === \"square\") ? utterance === obj.shape :\n  true\n}\n\n// literal listener\nvar literalListener = function(utterance){\n  Infer({model: function(){\n    var obj = meaningPrior();\n    condition(meaning(utterance, obj))\n    return obj\n  }})\n}\n\n// set speaker optimality\nvar alpha = 1\n\n// pragmatic speaker\nvar speaker = function(obj){\n  Infer({model: function(){\n    var utterance = uniformDraw(utterances)\n    factor(alpha * literalListener(utterance).score(obj))\n    return utterance\n  }})\n}\n\n// pragmatic listener\nvar pragmaticListener = function(utterance){\n  Infer({model: function(){\n    var obj = meaningPrior()\n    observe(speaker(obj),utterance)\n    return obj\n  }})\n}\n\nprint(\"literal listener's interpretation of 'blue':\")\nviz.table(literalListener( \"blue\"))\nprint(\"speaker's utterance distribution for a blue circle:\")\nviz.table(speaker({shape:\"circle\", color: \"blue\"}))\nprint(\"pragmatic listener's interpretation of 'blue':\")\nviz.table(pragmaticListener(\"blue\"))\n\n~~~~",
+ "question": "In the full model above (the code from the Frank and Goodman RSA model), what probability does the pragmatic listener's interpretation of \"blue\" assign to the blue square ({shape: \"square\", color: \"blue\"})?",
+ "replacements": [
+  {
+   "old": "uniformDraw([\n    {shape: \"square\", color: \"blue\"},\n    {shape: \"circle\", color: \"blue\"},\n    {shape: \"square\", color: \"green\"}\n  ])",
+   "count": 2,
+   "new": "categorical({ps: [0.35, 0.3, 0.35], vs: [\n    {shape: \"square\", color: \"blue\"},\n    {shape: \"circle\", color: \"blue\"},\n    {shape: \"square\", color: \"green\"}\n  ]})",
+   "param": "prior",
+   "why": "uniformDraw gives each object 1/3; the first instance's prior probabilities are 0.35, 0.3 and 0.35, written with categorical in both copies of meaningPrior that list the objects"
+  },
+  {
+   "old": "var alpha = 1",
+   "new": "var alpha = 2",
+   "param": "alpha"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "blocks": [
+    -1
+   ],
+   "model": "sample(pragmaticListener(\"blue\"))",
+   "query": "function(v) { return v.shape === 'square' && v.color === 'blue' ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "prior": [
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333334
+    ],
+    "alpha": 1
+   },
+   "numbers": {
+    "prior": [
+     0.35,
+     0.3,
+     0.35
+    ],
+    "alpha": 2
+   }
+  }
+ ],
+ "notes": "The seed's drawn block (line 310, the literal listener) is part of this section; the text runs from the section's start to the end of the full model, whose pragmatic listener the first instance asks about. Only the last code block is run (the first has '...' placeholders). Same model as the first instance."
+}

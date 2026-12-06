@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68-2",
+ "level": 3,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 1,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nOn the island of Veloria, the local language builds its phrases from three kinds of words: Determiners (D), Nouns (N) and Adjectives (A). Every phrase has a head word of one of these kinds. A Determiner head must come with a Noun as its complement, a Noun head must come with an Adjective as its complement, and an Adjective head comes with nothing.\n\nPhrases are produced as follows. First the head kind is chosen, with the three kinds equally likely. If the head is an Adjective, the phrase is just that one word. Otherwise the phrase has two words: either the head comes first and the complement second, or the complement comes first and the head second. So [D, N] is a head-first phrase headed by D, while [N, D] is a complement-first phrase headed by D.\n\nThe language has an overall head direction L, which nobody knows. It is equally likely to be any one of the eleven numbers 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, the Determiner and the Noun each have their own head-first probability x, chosen independently of each other. Each x is one of those same eleven numbers, x = k / 10 for k = 0, 1, ..., 10, and the chance that x = k / 10 is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1 (equal to 1 when k = 0), and Q_k is the product of (j - L) for j from 1 to 10 - k (equal to 1 when k = 10). This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10, and its mean is L. When L = 0 the x of a category is 0 for sure, and when L = 1 it is 1 for sure.\n\nOnce the two head-first probabilities are fixed, every two-word phrase whose head is of category c is head-first with probability equal to the x of c, and complement-first otherwise. Different phrases are produced independently of one another.\n\nMara, a learner who knows all of this, overhears three phrases of the language: [D, N], [N, D] and [N, D].\n\nAccording to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nQuestion: According to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "Mara's probability that a new N-headed phrase is complement-first is **0.5256**.\n\n**Setup.** The head kind is chosen independently of the direction, so it contributes only a constant factor to each phrase's likelihood. The three overheard phrases are all D-headed:\n- [D, N] is head-first for D, with probability x_D.\n- [N, D] twice is complement-first for D, each with probability 1 − x_D.\n\nSo the data likelihood is x_D(1 − x_D)², and it says nothing directly about x_N. The two categories are linked only through L.\n\n**Reduction to the posterior mean of L.** Given L, x_N has mean L. A new N-headed phrase is complement-first with probability 1 − x_N. Averaging over the posterior, the answer is 1 − E[L | data].\n\n**Posterior weight of L.** Since L is uniform, the posterior weight of each L is w(L) ∝ E[x(1 − x)² | L], where x = K/10 and K is beta-binomial(10, L, 1 − L). Write M = 10 − K, so that K·M² = K·M(M − 1) + K·M. The factorial-moment formula for a beta-binomial gives\n\n- E[K·M·(M − 1)] = 720 · E[p(1 − p)²], with p ~ Beta(L, 1 − L), so this equals 720 · L(1 − L)(2 − L)/6.\n- E[K·M] = 90 · E[p(1 − p)] = 90 · L(1 − L)/2.\n\nAdding these gives E[K·M²] = L(1 − L)(285 − 120L). Hence\n\nw(L) ∝ g(L) = L(1 − L)(285 − 120L).\n\nThis is 0 at L = 0 and L = 1, as it should be.\n\n**Values of g at L = 0.1, …, 0.9:**\n\n| L | g(L) |\n|---|---|\n| 0.1 | 24.57 |\n| 0.2 | 41.76 |\n| 0.3 | 52.29 |\n| 0.4 | 56.88 |\n| 0.5 | 56.25 |\n| 0.6 | 51.12 |\n| 0.7 | 42.21 |\n| 0.8 | 30.24 |\n| 0.9 | 15.93 |\n\nThe sum of g(L) is 371.25, and the sum of L·g(L) is 176.121.\n\n**Posterior mean and answer.**\n\nE[L | data] = 176.121 / 371.25 = 0.4744\n\nThe probability that the new phrase is [A, N] is 1 − 0.4744 = 0.5256.\n\nFINAL ANSWER: 0.5256",
+ "usage": {
+  "input_tokens": 902,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 2571,
+  "output_tokens_details": {
+   "thinking_tokens": 1702
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 17.57,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T01:13:32-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.5256,
+  "abs_error": 0.0
+ }
+}

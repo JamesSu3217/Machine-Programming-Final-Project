@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "gpt",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S10-2",
+ "level": 3,
+ "category": "compute: Who came to the party?",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAnne and Bob were invited to a party, and we know that at least one of them attended. The actual attendance is described by one of three possible worlds: \"A\" (only Anne came), \"B\" (only Bob came), or \"AB\" (both came).\n\nA speaker named Clara has a belief state about the party, which is a nonempty set of these worlds that she considers possible. Clara's knowledgeability level is 0, 1, or 2, with each level being equally likely. Given her knowledgeability level k, the probability of any particular belief state is proportional to exp(-k * m), where m is the number of worlds in that belief state.\n\nWhen asked \"Who came to the party?\", Clara answers with exactly one of seven sentences: \"Anne\", \"Bob\", \"both\", \"Anne or Bob\", \"Anne or both\", \"Bob or both\", or \"Anne or Bob or both\".\n\nClara uses one of two lexica, each chosen with equal likelihood. Under the exclusive lexicon, the sentence \"Anne\" is true only in world A, \"Bob\" is true only in world B, and \"Anne or Bob\" is true in worlds A and B. Under the inclusive lexicon, \"Anne\" is true in worlds A and AB, \"Bob\" is true in worlds B and AB, and \"Anne or Bob\" is true in all three worlds. In both lexica, \"both\" is true only in world AB, \"Anne or both\" is true in worlds A and AB, \"Bob or both\" is true in worlds B and AB, and \"Anne or Bob or both\" is true in all three worlds.\n\nEach sentence carries a cost: every occurrence of the word \"or\" adds 0.4 to the cost, and containing the word \"both\" adds 0.2. The sentences \"Anne\" and \"Bob\" have a cost of zero.\n\nA literal listener who hears a sentence and knows Clara's lexicon considers every world where that sentence is true under that lexicon to be equally likely.\n\nClara, holding belief state s and using her lexicon, chooses a sentence with probability proportional to exp(3 * (U - c)), where c is the sentence's cost and U is the average, taken over the worlds in s, of the natural logarithm of the probability that the literal listener using the same lexicon would assign to that world upon hearing the sentence. If a sentence is false in any world within s according to her lexicon, Clara will never choose it.\n\nA pragmatic listener named David hears Clara answer \"Anne\". David knows all the rules described above, but he does not know Clara's knowledgeability level, her lexicon, or her belief state. He uses this information to work out her belief state and her lexicon. What is the probability, according to David, that Clara's belief state contains only the world A, meaning she knows that Anne came and Bob did not?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {beliefState: ..., lexicon: ...}: beliefState is the list of worlds in Clara's belief state (\"A\", \"B\", \"AB\"), sorted alphabetically, and lexicon is \"exclusive\" or \"inclusive\", both according to David\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAnne and Bob were invited to a party, and we know that at least one of them attended. The actual attendance is described by one of three possible worlds: \"A\" (only Anne came), \"B\" (only Bob came), or \"AB\" (both came).\n\nA speaker named Clara has a belief state about the party, which is a nonempty set of these worlds that she considers possible. Clara's knowledgeability level is 0, 1, or 2, with each level being equally likely. Given her knowledgeability level k, the probability of any particular belief state is proportional to exp(-k * m), where m is the number of worlds in that belief state.\n\nWhen asked \"Who came to the party?\", Clara answers with exactly one of seven sentences: \"Anne\", \"Bob\", \"both\", \"Anne or Bob\", \"Anne or both\", \"Bob or both\", or \"Anne or Bob or both\".\n\nClara uses one of two lexica, each chosen with equal likelihood. Under the exclusive lexicon, the sentence \"Anne\" is true only in world A, \"Bob\" is true only in world B, and \"Anne or Bob\" is true in worlds A and B. Under the inclusive lexicon, \"Anne\" is true in worlds A and AB, \"Bob\" is true in worlds B and AB, and \"Anne or Bob\" is true in all three worlds. In both lexica, \"both\" is true only in world AB, \"Anne or both\" is true in worlds A and AB, \"Bob or both\" is true in worlds B and AB, and \"Anne or Bob or both\" is true in all three worlds.\n\nEach sentence carries a cost: every occurrence of the word \"or\" adds 0.4 to the cost, and containing the word \"both\" adds 0.2. The sentences \"Anne\" and \"Bob\" have a cost of zero.\n\nA literal listener who hears a sentence and knows Clara's lexicon considers every world where that sentence is true under that lexicon to be equally likely.\n\nClara, holding belief state s and using her lexicon, chooses a sentence with probability proportional to exp(3 * (U - c)), where c is the sentence's cost and U is the average, taken over the worlds in s, of the natural logarithm of the probability that the literal listener using the same lexicon would assign to that world upon hearing the sentence. If a sentence is false in any world within s according to her lexicon, Clara will never choose it.\n\nA pragmatic listener named David hears Clara answer \"Anne\". David knows all the rules described above, but he does not know Clara's knowledgeability level, her lexicon, or her belief state. He uses this information to work out her belief state and her lexicon. What is the probability, according to David, that Clara's belief state contains only the world A, meaning she knows that Anne came and Bob did not?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {beliefState: ..., lexicon: ...}: beliefState is the list of worlds in Clara's belief state (\"A\", \"B\", \"AB\"), sorted alphabetically, and lexicon is \"exclusive\" or \"inclusive\", both according to David\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var beliefStates = [\n    [\"A\"], [\"AB\"], [\"B\"],\n    [\"A\", \"AB\"], [\"A\", \"B\"], [\"AB\", \"B\"],\n    [\"A\", \"AB\", \"B\"]\n  ];\n\n  var sentences = [\n    \"Anne\", \"Bob\", \"both\", \"Anne or Bob\",\n    \"Anne or both\", \"Bob or both\", \"Anne or Bob or both\"\n  ];\n\n  var costs = [0, 0, 0.2, 0.4, 0.6, 0.6, 1.0];\n\n  var meanings = function(lexicon) {\n    return lexicon === \"exclusive\"\n      ? [[\"A\"], [\"B\"], [\"AB\"], [\"A\", \"B\"],\n         [\"A\", \"AB\"], [\"AB\", \"B\"], [\"A\", \"AB\", \"B\"]]\n      : [[\"A\", \"AB\"], [\"AB\", \"B\"], [\"AB\"], [\"A\", \"AB\", \"B\"],\n         [\"A\", \"AB\"], [\"AB\", \"B\"], [\"A\", \"AB\", \"B\"]];\n  };\n\n  var contains = function(xs, x) {\n    return xs.indexOf(x) !== -1;\n  };\n\n  var allContained = function(xs, ys) {\n    return xs.length === 0 ||\n      (contains(ys, xs[0]) && allContained(xs.slice(1), ys));\n  };\n\n  var k = uniformDraw([0, 1, 2]);\n  var stateWeights = map(function(s) {\n    return Math.exp(-k * s.length);\n  }, beliefStates);\n  var beliefState = categorical({vs: beliefStates, ps: stateWeights});\n  var lexicon = uniformDraw([\"exclusive\", \"inclusive\"]);\n  var truthSets = meanings(lexicon);\n\n  var indices = [0, 1, 2, 3, 4, 5, 6];\n  var sentenceWeights = map(function(i) {\n    var truthSet = truthSets[i];\n    return allContained(beliefState, truthSet)\n      ? Math.exp(3 * (-Math.log(truthSet.length) - costs[i]))\n      : 0;\n  }, indices);\n\n  observe(Categorical({vs: sentences, ps: sentenceWeights}), \"Anne\");\n\n  return {beliefState: beliefState, lexicon: lexicon};\n};\n```",
+   "usage": {
+    "prompt_tokens": 1068,
+    "completion_tokens": 504,
+    "total_tokens": 1572,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 1065,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 6.44,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:10:12-05:00",
+   "code": "var model = function() {\n  var beliefStates = [\n    [\"A\"], [\"AB\"], [\"B\"],\n    [\"A\", \"AB\"], [\"A\", \"B\"], [\"AB\", \"B\"],\n    [\"A\", \"AB\", \"B\"]\n  ];\n\n  var sentences = [\n    \"Anne\", \"Bob\", \"both\", \"Anne or Bob\",\n    \"Anne or both\", \"Bob or both\", \"Anne or Bob or both\"\n  ];\n\n  var costs = [0, 0, 0.2, 0.4, 0.6, 0.6, 1.0];\n\n  var meanings = function(lexicon) {\n    return lexicon === \"exclusive\"\n      ? [[\"A\"], [\"B\"], [\"AB\"], [\"A\", \"B\"],\n         [\"A\", \"AB\"], [\"AB\", \"B\"], [\"A\", \"AB\", \"B\"]]\n      : [[\"A\", \"AB\"], [\"AB\", \"B\"], [\"AB\"], [\"A\", \"AB\", \"B\"],\n         [\"A\", \"AB\"], [\"AB\", \"B\"], [\"A\", \"AB\", \"B\"]];\n  };\n\n  var contains = function(xs, x) {\n    return xs.indexOf(x) !== -1;\n  };\n\n  var allContained = function(xs, ys) {\n    return xs.length === 0 ||\n      (contains(ys, xs[0]) && allContained(xs.slice(1), ys));\n  };\n\n  var k = uniformDraw([0, 1, 2]);\n  var stateWeights = map(function(s) {\n    return Math.exp(-k * s.length);\n  }, beliefStates);\n  var beliefState = categorical({vs: beliefStates, ps: stateWeights});\n  var lexicon = uniformDraw([\"exclusive\", \"inclusive\"]);\n  var truthSets = meanings(lexicon);\n\n  var indices = [0, 1, 2, 3, 4, 5, 6];\n  var sentenceWeights = map(function(i) {\n    var truthSet = truthSets[i];\n    return allContained(beliefState, truthSet)\n      ? Math.exp(3 * (-Math.log(truthSet.length) - costs[i]))\n      : 0;\n  }, indices);\n\n  observe(Categorical({vs: sentences, ps: sentenceWeights}), \"Anne\");\n\n  return {beliefState: beliefState, lexicon: lexicon};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.45,
+    "candidate_top": [
+     [
+      "{\"beliefState\":[\"A\"],\"lexicon\":\"exclusive\"}",
+      0.429976
+     ],
+     [
+      "{\"beliefState\":[\"A\"],\"lexicon\":\"inclusive\"}",
+      0.35913
+     ],
+     [
+      "{\"beliefState\":[\"A\",\"AB\"],\"lexicon\":\"inclusive\"}",
+      0.144105
+     ],
+     [
+      "{\"beliefState\":[\"AB\"],\"lexicon\":\"inclusive\"}",
+      0.066789
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7891054501551449,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.45,
+  "candidate_top": [
+   [
+    "{\"beliefState\":[\"A\"],\"lexicon\":\"exclusive\"}",
+    0.429976
+   ],
+   [
+    "{\"beliefState\":[\"A\"],\"lexicon\":\"inclusive\"}",
+    0.35913
+   ],
+   [
+    "{\"beliefState\":[\"A\",\"AB\"],\"lexicon\":\"inclusive\"}",
+    0.144105
+   ],
+   [
+    "{\"beliefState\":[\"AB\"],\"lexicon\":\"inclusive\"}",
+    0.066789
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7891054501551449,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

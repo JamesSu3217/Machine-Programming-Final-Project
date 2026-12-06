@@ -1,0 +1,19 @@
+var PARAMS = {"grid": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "spins": 20, "heads": 13, "predict": 12, "fair": 0.5, "pSame": 0.1, "pObserver": 0.95, "data": [5, 10, 9, 7, 0, 7, 10, 5, 9, 2, 0, 7, 8, 6, 10, 1, 0, 6, 2, 1]};
+// S28 scientists' models of people (probmods2 chapters/bayesian-data-analysis), discretized and scaled. Numbers come from PARAMS.
+var observerModel = Infer({method: 'enumerate'}, function() {
+  var p = uniformDraw(PARAMS.grid);
+  observe(Binomial({n: PARAMS.spins, p: p}), PARAMS.heads);
+  return binomial(p, PARAMS.predict);
+});
+var skepticalModel = Infer({method: 'enumerate'}, function() {
+  var sameAsFlipping = flip(PARAMS.pSame);
+  var p = sameAsFlipping ? PARAMS.fair : uniformDraw(PARAMS.grid);
+  observe(Binomial({n: PARAMS.spins, p: p}), PARAMS.heads);
+  return binomial(p, PARAMS.predict);
+});
+var model = function() {
+  var name = flip(PARAMS.pObserver) ? "observerModel" : "skepticalModel";
+  var predictive = name === "observerModel" ? observerModel : skepticalModel;
+  map(function(d) { observe(predictive, d); }, PARAMS.data);
+  return name === "observerModel" ? "firstWay" : "secondWay";   // the names the problem text uses; the result must use them (corrected 12/05, see FROZEN.txt)
+};

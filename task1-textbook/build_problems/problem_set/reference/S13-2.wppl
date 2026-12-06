@@ -1,0 +1,27 @@
+var PARAMS = {"die": [0.05, 0.05, 0.1, 0.35, 0.4, 0.05], "faces": [1, 2, 3, 4, 5, 6], "bet": 10, "seven": 7, "eleven": 11, "crapsSums": [2, 3, 12], "points410": [4, 10], "odds410": [2, 1], "points59": [5, 9], "odds59": [3, 2], "points68": [6, 8], "odds68": [6, 5]};
+// S13 the additional bet at craps (Grinstead & Snell 6.1, exercise 9, with the rules of Example 6.12).
+// "Point before seven" is written as a finite model by conditioning the deciding roll on showing the point or
+// seven (the seed's note). Numbers come from PARAMS.
+var roll = function() {
+  var a = categorical({ps: PARAMS.die, vs: PARAMS.faces});
+  var b = categorical({ps: PARAMS.die, vs: PARAMS.faces});
+  return a + b;
+};
+// the deciding roll: the first later roll that shows the point or seven
+var makesPoint = dp.cache(function(point) {
+  return Infer({method: 'enumerate'}, function() {
+    var s = roll();
+    condition(s === point || s === PARAMS.seven);
+    return s === point;
+  });
+});
+var model = function() {
+  var bet = PARAMS.bet;
+  var first = roll();
+  if (first === PARAMS.seven || first === PARAMS.eleven) { return {first: first, winnings: bet}; }
+  if (PARAMS.crapsSums.indexOf(first) >= 0) { return {first: first, winnings: -bet}; }
+  var odds = PARAMS.points410.indexOf(first) >= 0 ? PARAMS.odds410 :
+             (PARAMS.points59.indexOf(first) >= 0 ? PARAMS.odds59 : PARAMS.odds68);
+  var made = sample(makesPoint(first));
+  return {first: first, winnings: made ? bet + bet * odds[0] / odds[1] : -2 * bet};
+};

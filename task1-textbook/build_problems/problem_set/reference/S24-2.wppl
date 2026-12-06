@@ -1,0 +1,46 @@
+var PARAMS = {"win": 1};
+// S24 tic-tac-toe with planning (agentmodels 7-multi-agent). Numbers come from PARAMS. state[x][y]: row x, column y.
+var toBoard = function(flat) { return [flat.slice(0, 3), flat.slice(3, 6), flat.slice(6, 9)]; };
+var isValidMove = function(state, move) { return state[move.x][move.y] === '?'; };
+var movePrior = dp.cache(function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var move = {x: randomInteger(3), y: randomInteger(3)};
+    condition(isValidMove(state, move));
+    return move;
+  });
+});
+var transition = function(state, move, player) {
+  return map(function(r) {
+    return map(function(c) { return (r === move.x && c === move.y) ? player : state[r][c]; }, [0, 1, 2]);
+  }, [0, 1, 2]);
+};
+var lines = [[[0,0],[0,1],[0,2]], [[1,0],[1,1],[1,2]], [[2,0],[2,1],[2,2]], [[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]],
+             [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
+var hasWon = dp.cache(function(state, player) {
+  return any(function(line) { return all(function(p) { return state[p[0]][p[1]] === player; }, line); }, lines);
+});
+var otherPlayer = function(player) { return player === 'x' ? 'o' : 'x'; };
+var utility = function(state, player) {
+  return hasWon(state, player) ? PARAMS.win : (hasWon(state, otherPlayer(player)) ? -PARAMS.win : 0);
+};
+var isTerminal = function(state) {
+  return hasWon(state, 'x') || hasWon(state, 'o') || all(function(v) { return v !== '?'; }, _.flatten(state));
+};
+var act = dp.cache(function(state, player) {
+  return Infer({method: 'enumerate'}, function() {
+    var move = sample(movePrior(state));
+    var eu = expectation(Infer({method: 'enumerate'}, function() {
+      return utility(simulate(state, move, player), player);
+    }));
+    factor(eu);
+    return move;
+  });
+});
+var simulate = function(state, action, player) {
+  var nextState = transition(state, action, player);
+  if (isTerminal(nextState)) { return nextState; }
+  var nextPlayer = otherPlayer(player);
+  return simulate(nextState, sample(act(nextState, nextPlayer)), nextPlayer);
+};
+var startState = [['o', 'o', '?'], ['?', 'x', 'x'], ['?', '?', '?']];
+var model = function() { return sample(act(startState, 'o')); };

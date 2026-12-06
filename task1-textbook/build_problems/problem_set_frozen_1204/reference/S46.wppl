@@ -1,0 +1,69 @@
+var PARAMS = {"weights": [2, 3, 4], "nObjects": 2, "noise": 0.01, "pColl": 0.65, "costHeavy": 1, "costUnamb": 2, "alpha": 15};
+// S46 plural predication (problang chapter 6): ambiguous "heavy" with a distributive and a collective reading,
+// noisy collective threshold, lifted-variable RSA. Numbers come from PARAMS.
+// The error function, computed to double precision (Taylor series below 3, continued fraction above), so that
+// the collective reading uses the exact normal probability that the fact list states.
+var erf = function(x) {
+  var z = Math.abs(x);
+  var series = function() {
+    var step = function(k, acc) {          // acc = [term, sum]; term_k = term_(k-1) * (-z^2) / k
+      var term = acc[0] * (-z * z) / k;
+      return [term, acc[1] + term / (2 * k + 1)];
+    };
+    return 2 / Math.sqrt(Math.PI) * reduce(function(k, acc) { return step(k, acc); }, [z, z], _.range(80, 0, -1))[1];
+  };
+  var erfcFraction = function() {          // erfc(z) = exp(-z^2) / sqrt(pi) / (z + (1/2) / (z + 1 / (z + (3/2) / ...)))
+    var f = reduce(function(k, acc) { return z + (k / 2) / acc; }, z, _.range(1, 80));
+    return Math.exp(-z * z) / Math.sqrt(Math.PI) / f;
+  };
+  var value = z === 0 ? 0 : (z < 3 ? series() : 1 - erfcFraction());
+  return x < 0 ? -value : value;
+};
+var objects = PARAMS.weights;
+var objectPrior = function() { return uniformDraw(objects); };
+var numberObjects = PARAMS.nObjects;
+var statePrior = function() { return repeat(numberObjects, objectPrior); };
+// threshold priors: one less than a possible object weight, and one less than the total of a random state
+var distThetaPrior = function() { return uniformDraw(objects) - 1; };
+var collThetaPrior = function() { return sum(statePrior()) - 1; };
+var utterances = ["null", "heavy", "each-heavy", "together-heavy"];
+var cost = function(utterance) {
+  return utterance === "null" ? 0 : (utterance === "heavy" ? PARAMS.costHeavy : PARAMS.costUnamb);
+};
+// the collective reading: the total perceived with normal noise exceeds the collective threshold
+var collInterpretation = function(state, collTheta) {
+  var weight = 1 - (0.5 * (1 + erf((collTheta - sum(state)) / (PARAMS.noise * Math.sqrt(2)))));
+  return flip(weight);
+};
+var distInterpretation = function(state, distTheta) {
+  return all(function(x) { return x > distTheta; }, state);
+};
+var meaning = function(utt, state, distTheta, collTheta, isCollective) {
+  return utt === "null" ? true :
+         utt === "each-heavy" ? distInterpretation(state, distTheta) :
+         utt === "together-heavy" ? collInterpretation(state, collTheta) :
+         isCollective ? collInterpretation(state, collTheta) :
+         distInterpretation(state, distTheta);
+};
+var literal = dp.cache(function(utterance, distTheta, collTheta, isCollective) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    condition(meaning(utterance, state, distTheta, collTheta, isCollective));
+    return state;
+  });
+});
+var speaker = dp.cache(function(state, distTheta, collTheta, isCollective) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = uniformDraw(utterances);
+    factor(PARAMS.alpha * (literal(utterance, distTheta, collTheta, isCollective).score(state) - cost(utterance)));
+    return utterance;
+  });
+});
+var model = function() {
+  var state = statePrior();
+  var isCollective = flip(PARAMS.pColl);
+  var distTheta = distThetaPrior();
+  var collTheta = collThetaPrior();
+  observe(speaker(state, distTheta, collTheta, isCollective), "heavy");
+  return {coll: isCollective, state: state};
+};

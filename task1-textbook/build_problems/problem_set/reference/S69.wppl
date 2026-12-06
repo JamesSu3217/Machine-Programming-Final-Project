@@ -1,0 +1,15 @@
+var PARAMS = {"cards": 10};
+// S69 Bertrand's box (problang appendix chapter 1, "Bayes rule in WebPPL"), scaled up to four colors and
+// one card for each pair of colors. Numbers come from PARAMS.
+var colors = ["blue", "red", "green", "yellow"];
+var pairsFrom = function(i) {
+  return map(function(j) { return [colors[i], colors[j]]; }, _.range(i, colors.length));
+};
+var cards = reduce(function(i, acc) { return pairsFrom(i).concat(acc); }, [], _.range(colors.length));
+var checked = cards.length === PARAMS.cards ? true : error("the box should hold " + PARAMS.cards + " cards");
+var model = function() {
+  var card = uniformDraw(cards);
+  var color = uniformDraw(card);
+  condition(color === "blue");
+  return card.join("-");
+};

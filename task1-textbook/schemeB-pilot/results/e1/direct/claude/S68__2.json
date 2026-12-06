@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nQuestion: According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "We need to parse the phrases and determine each head and direction.\n\nPhrases:\n1. [determiner, noun]: determiner head, head-first (D first).\n2. [verb, adverb]: verb head, head-first.\n3. same: verb head-first.\n4. [tense, verb]: tense head-first.\n5. [noun, determiner]: determiner head, complement-first.\n6. [tense, verb]: tense head-first.\n7. [noun, determiner]: determiner complement-first.\n8. [verb, tense]: tense head, complement-first (verb is the complement of tense).\n\nCounts per category (head-first, complement-first):\n- Determiner: 1 head-first, 2 comp-first\n- Verb: 2 head-first, 0 comp-first\n- Tense: 2 head-first, 1 comp-first\n- Noun: 0 observations\n\nPosterior over L: weight ∝ prior × Π over categories of E[x^a (1-x)^b | L], where x is beta-binomial/10 with parameters L, 1-L.\n\nDefine for each L the pmf f_L(k), k=0..10. We need:\n- D: E[x(1-x)^2]\n- V: E[x^2]\n- T: E[x^2(1-x)]\n- Noun prediction: E[1-x | L] = 1-L\n\nAnswer = Σ_L w(L)(1-L) / Σ_L w(L), with w(L) = D(L)·V(L)·T(L).\n\nCompute moments using the beta-binomial structure. With a=L, b=1-L, a+b=1, x = k/10 where k is beta-binomial with n=10, so k = Binomial(10,p), p ~ Beta(L,1-L). So x has mean p and E[x^2] = p²+p(1-p)/10, etc. Using the beta moments with a+b=1, E[p^r] = Π_{i<r}(L+i)/(1+i) = Π(L+i)/r!.\n\nm1=L, m2=L(L+1)/2, m3=L(L+1)(L+2)/6.\n\nWith n=10, using Var(x|p)=p(1-p)/10:\n- E[x²|p] = p² + p(1-p)/10 = 0.9p² + 0.1p.\n- E[x²(1-x)|p] = E[x²]−E[x³]. E[x³|p] = p³ + 3p·p(1-p)/10 + p(1-p)(1-2p)/100 = p³ + 0.3p²(1-p) + 0.01p(1-p)(1-2p).\nExpanding: 0.01p(1 - 3p + 2p²) = 0.01p − 0.03p² + 0.02p³.\nE[x³] = 0.72p³ + 0.27p² + 0.01p... check: p³ − 0.3p³ + 0.02p³ = 0.72p³; p²: 0.3 − 0.03 = 0.27; p: 0.01. Yes.\n- E[x(1-x)²] = E[x] − 2E[x²] + E[x³] = p − 1.8p² − 0.2p + 0.72p³ + 0.27p² + 0.01p = 0.81p − 1.53p² + 0.72p³.\n- T = E[x²] − E[x³] = 0.9p²+0.1p − 0.72p³ − 0.27p² − 0.01p = 0.09p + 0.63p² − 0.72p³.\n- V = 0.1p + 0.9p².\n\nNow take expectations over p with m1, m2, m3 and compute for L = 0.1,…,0.9 (L=0 and 1 give zero weight, since D requires both outcomes; D=0 at L=0 or 1).\n\nValues (m1, m2, m3):\n- L=.1: .1, .055, .0385 → V=.01+.0495=.05950; T=.009+.03465−.02772=.01593; D=.081−.08415+.02772=.02457; w=2.329e-5\n- L=.2: .2,.12,.088 → V=.02+.108=.128; T=.018+.0756−.06336=.03024; D=.162−.1836+.06336=.04176; w=1.6164e-4\n- L=.3: .3,.195,.1495 → V=.03+.1755=.2055; T=.027+.12285−.10764=.04221; D=.243−.29835+.10764=.05229; w=4.536e-4\n- L=.4: .4,.28,.2240 → V=.04+.252=.292; T=.036+.1764−.16128=.05112; D=.324−.4284+.16128=.05688; w=8.490e-4\n- L=.5: .5,.375,.3125 → V=.05+.3375=.3875; T=.045+.23625−.225=.05625; D=.405−.57375+.225=.05625; w=1.2261e-3\n- L=.6: .6,.48,.4480 → V=.06+.432=.492; T=.054+.3024−.32256=.03384; D=.486−.7344+.32256=.07416; w=1.2346e-3\n- L=.7: .7,.595,.5865 → V=.07+.5355=.6055; T=.063+.37485−.42228=.01557; D=.567−.91035+.42228=.07893; w=7.441e-4\n- L=.8: .8,.72,.7040 → V=.08+.648=.728; T=.072+.4536−.50688=.01872; D=.648−1.1016+.50688=.05328; w=7.261e-4\n- L=.9: .9,.855,.8265 → V=.09+.7695=.8595; T=.081+.53865−.59508=.02457; D=.729−1.30815+.59508=.01593; w=3.364e-4\n\n(Recheck L=.7: T=.063+.37485−.42228=.01557, D=.07893; fine.)\n\nSum w ≈ 2.329e-5+1.6164e-4+4.536e-4+8.490e-4+1.2261e-3+1.2346e-3+7.441e-4+7.261e-4+3.364e-4 = 5.7535e-3.\n\nΣ w(1−L): .9·2.329e-5=2.096e-5; .8·1.6164e-4=1.2931e-4; .7·4.536e-4=3.175e-4; .6·8.490e-4=5.094e-4; .5·1.2261e-3=6.131e-4; .4·1.2346e-3=4.938e-4; .3·7.441e-4=2.232e-4; .2·7.261e-4=1.452e-4; .1·3.364e-4=3.36e-5. Sum ≈ 2.4863e-3.\n\nRatio ≈ 0.4321.\n\nFINAL ANSWER: 0.432",
+ "usage": {
+  "input_tokens": 946,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 2210,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 16.68,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T00:10:20-05:00",
+ "grade": {
+  "status": "wrong_answer",
+  "value": 0.432,
+  "abs_error": 0.019181
+ }
+}

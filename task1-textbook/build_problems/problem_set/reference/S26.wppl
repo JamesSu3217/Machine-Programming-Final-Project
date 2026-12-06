@@ -1,0 +1,41 @@
+var PARAMS = {"prices": [50, 51, 500, 501, 1000, 1001, 5000, 5001, 10000, 10001], "roundTo": 10, "pricePrior": [0.05, 0.05, 0.05, 0.05, 0.15, 0.05, 0.05, 0.4, 0.1, 0.05], "tooHigh": [0.2, 0.7, 0.9, 0.95, 0.95], "goalPrior": [0.05, 0.15, 0.25, 0.4, 0.15], "preciseCost": 2, "alpha": 3};
+// S26 hyperbole with QUDs (problang chapter 3, Kao et al.). Numbers come from PARAMS.
+var prices = PARAMS.prices;
+var approx = function(x) { return PARAMS.roundTo * Math.round(x / PARAMS.roundTo); };
+var levelOf = function(price) { return Math.floor(prices.indexOf(price) / 2); };
+var pricePrior = function() { return categorical({ps: PARAMS.pricePrior, vs: prices}); };
+var valencePrior = function(price) { return flip(PARAMS.tooHigh[levelOf(price)]); };
+var qudFns = {
+  price: function(s) { return {price: s.price}; },
+  valence: function(s) { return {valence: s.valence}; },
+  priceValence: function(s) { return {price: s.price, valence: s.valence}; },
+  approxPrice: function(s) { return {price: approx(s.price)}; },
+  approxPriceValence: function(s) { return {price: approx(s.price), valence: s.valence}; }
+};
+var quds = ["price", "valence", "priceValence", "approxPrice", "approxPriceValence"];
+var qudPrior = function() { return categorical({ps: PARAMS.goalPrior, vs: quds}); };
+var cost = function(utterance) { return utterance === approx(utterance) ? 0 : PARAMS.preciseCost; };
+var literalListener = dp.cache(function(utterance, qud) {
+  return Infer({method: 'enumerate'}, function() {
+    var price = uniformDraw(prices);
+    var valence = valencePrior(price);
+    condition(utterance === price);
+    var qudFn = qudFns[qud];
+    return qudFn({price: price, valence: valence});
+  });
+});
+var speaker = dp.cache(function(fullState, qud) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = uniformDraw(prices);
+    var qudFn = qudFns[qud];
+    factor(PARAMS.alpha * (literalListener(utterance, qud).score(qudFn(fullState)) - cost(utterance)));
+    return utterance;
+  });
+});
+var model = function() {
+  var price = pricePrior();
+  var valence = valencePrior(price);
+  var qud = qudPrior();
+  observe(speaker({price: price, valence: valence}, qud), PARAMS.prices[8]);
+  return {price: price, tooHigh: valence};
+};

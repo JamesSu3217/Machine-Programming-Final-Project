@@ -1,0 +1,30 @@
+var PARAMS = {"apples": 3, "prior": [0.1, 0.35, 0.15, 0.4], "alpha": 3};
+// S21 scalar implicature RSA (problang chapter 2, application 1). Numbers come from PARAMS.
+var states = _.range(0, PARAMS.apples + 1);
+var statePrior = function() { return categorical({ps: PARAMS.prior, vs: states}); };
+var utterances = ['all', 'some', 'none'];
+var literalMeanings = {
+  all: function(state) { return state === PARAMS.apples; },
+  some: function(state) { return state > 0; },
+  none: function(state) { return state === 0; }
+};
+var literalListener = dp.cache(function(utt) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    var meaning = literalMeanings[utt];   // obj[key](x) in one expression does not call the function in WebPPL 0.9.15
+    condition(meaning(state));
+    return state;
+  });
+});
+var speaker = dp.cache(function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utt = uniformDraw(utterances);
+    factor(PARAMS.alpha * literalListener(utt).score(state));
+    return utt;
+  });
+});
+var model = function() {
+  var state = statePrior();
+  observe(speaker(state), 'some');
+  return state;
+};

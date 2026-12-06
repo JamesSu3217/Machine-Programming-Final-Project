@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S53-2",
+ "level": 4,
+ "category": "nested: Done on the last useful day",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a task to finish before a deadline, and time is divided into steps numbered 1, 2 and 3. At step 1 the task is not done, and Maya has waited 0 steps.\n\nAt any step where the task is still not done, Maya can either wait, which gives utility 0, or work, which gives utility -1. If she waits at a step before step 3, then at the next step the task is still not done and she has waited one step more. If she works at a step before step 3, then the next step is the reward step.\n\nAt the reward step, Maya has only one action available, to relax. That step has utility R plus w times -0.1, where R is the task's reward and w is the number of steps Maya waited before she worked. The process ends after the reward step.\n\nIf the task is still not done at step 3, Maya again chooses between wait (utility 0) and work (utility -1), but the process ends after step 3 whatever she chooses: working at step 3 is not followed by a reward step.\n\nThe reward R is one of 0.5, 2, 3, 4, 5, 6, 7 and 8, each equally likely beforehand.\n\nMaya has a soft-max exponent alpha, which beforehand is 4 with probability 0.05, 2 with probability 0.05, 5 with probability 0.4, 3 with probability 0.45 and 1 with probability 0.05.\n\nMaya discounts hyperbolically with a rate k: a utility that she expects to receive d steps after the step at which she is deciding counts as that utility times 1 / (1 + k d). The rate k is one of 0, 0.5, 1, 2 and 4, each equally likely beforehand (k = 0 means no discounting). R, alpha and k are independent beforehand.\n\nThe value of an action in a situation (the task not done with a given number of steps waited at a given step, or the reward step) at delay d is the action's utility times 1 / (1 + k d), plus, unless the process ends after this step, the expected value at delay d + 1 of the action Maya expects to take in the next situation.\n\nMaya is naive: she expects her future self to choose with the same delays she uses now, that is, in the next situation she expects to take each available action with probability proportional to exp(alpha times that action's value at delay d + 1), and so on later. When she actually stands in a situation, she takes each available action with probability proportional to exp(alpha times the action's value at delay 0).\n\nWe observe that Maya waits at each of the first 1 step(s) and works at the step right after them.\n\nConsider also a repeat choice: a new choice that the same Maya makes, by the same rule and independently of everything else given R, alpha and k, in the situation in which she was seen to work (task not done, 1 step(s) waited, the step right after the first 1). The repeat choice is not observed.\n\nGiven the observations, what is the expected value of the reward R?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the reward R, the soft-max exponent alpha, the discount rate k, and predictWorkLastMinute true if Maya's repeat choice is work (false if it is wait)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a task to finish before a deadline, and time is divided into steps numbered 1, 2 and 3. At step 1 the task is not done, and Maya has waited 0 steps.\n\nAt any step where the task is still not done, Maya can either wait, which gives utility 0, or work, which gives utility -1. If she waits at a step before step 3, then at the next step the task is still not done and she has waited one step more. If she works at a step before step 3, then the next step is the reward step.\n\nAt the reward step, Maya has only one action available, to relax. That step has utility R plus w times -0.1, where R is the task's reward and w is the number of steps Maya waited before she worked. The process ends after the reward step.\n\nIf the task is still not done at step 3, Maya again chooses between wait (utility 0) and work (utility -1), but the process ends after step 3 whatever she chooses: working at step 3 is not followed by a reward step.\n\nThe reward R is one of 0.5, 2, 3, 4, 5, 6, 7 and 8, each equally likely beforehand.\n\nMaya has a soft-max exponent alpha, which beforehand is 4 with probability 0.05, 2 with probability 0.05, 5 with probability 0.4, 3 with probability 0.45 and 1 with probability 0.05.\n\nMaya discounts hyperbolically with a rate k: a utility that she expects to receive d steps after the step at which she is deciding counts as that utility times 1 / (1 + k d). The rate k is one of 0, 0.5, 1, 2 and 4, each equally likely beforehand (k = 0 means no discounting). R, alpha and k are independent beforehand.\n\nThe value of an action in a situation (the task not done with a given number of steps waited at a given step, or the reward step) at delay d is the action's utility times 1 / (1 + k d), plus, unless the process ends after this step, the expected value at delay d + 1 of the action Maya expects to take in the next situation.\n\nMaya is naive: she expects her future self to choose with the same delays she uses now, that is, in the next situation she expects to take each available action with probability proportional to exp(alpha times that action's value at delay d + 1), and so on later. When she actually stands in a situation, she takes each available action with probability proportional to exp(alpha times the action's value at delay 0).\n\nWe observe that Maya waits at each of the first 1 step(s) and works at the step right after them.\n\nConsider also a repeat choice: a new choice that the same Maya makes, by the same rule and independently of everything else given R, alpha and k, in the situation in which she was seen to work (task not done, 1 step(s) waited, the step right after the first 1). The repeat choice is not observed.\n\nGiven the observations, what is the expected value of the reward R?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the reward R, the soft-max exponent alpha, the discount rate k, and predictWorkLastMinute true if Maya's repeat choice is work (false if it is wait)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to:\n\n1. Set up priors for R, alpha, and k\n2. Compute action values at each situation with hyperbolic discounting, accounting for Maya's naive expectations about her future self\n3. Use softmax (with the actual chosen alpha) to get action probabilities at delay 0\n4. Observe: wait at step 1, work at step 2\n5. Sample a repeat choice in the step-2-with-w=1 situation\n\n**Situations:**\n- Step 1, w=0 (not done): wait→step 2 (w=1); work→reward step (step 2, w=0, util R)\n- Step 2, w=1 (not done): wait→step 3 (w=2); work→reward step (step 3, w=1, util R-0.1)\n- Step 3, w=2 (not done): wait or work, both end process (work has no reward)\n\n**Value recursion** (naive): V(a,d) = util(a)/(1+kd) + E[V(a',d+1)] where a' is chosen by softmax(alpha·V(·,d+1)) in the next situation.\n\nThe repeat choice is in the same situation as the observed work: step 2, w=1, delay 0.\n\n```javascript\nvar model = function() {\n  var R = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({vs: [4, 2, 5, 3, 1], ps: [0.05, 0.05, 0.4, 0.45, 0.05]});\n  var k = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var disc = function(d) { return 1 / (1 + k * d); };\n\n  var softmax = function(vW, vK) {\n    var eW = Math.exp(alpha * vW);\n    var eK = Math.exp(alpha * vK);\n    return {pW: eW / (eW + eK), pK: eK / (eW + eK)};\n  };\n\n  // Step 3, w=2 (task not done): both actions end the process.\n  var s3_wait = function(d) { return 0; };\n  var s3_work = function(d) { return -1 * disc(d); };\n  var s3_expval = function(d) {\n    var s = softmax(s3_wait(d), s3_work(d));\n    return s.pW * s3_wait(d) + s.pK * s3_work(d);\n  };\n\n  // Step 2, w=1 (task not done): wait -> step 3; work -> reward step (util R - 0.1).\n  var s2_wait = function(d) { return 0 + s3_expval(d + 1); };\n  var s2_work = function(d) {\n    return -1 * disc(d) + (R - 0.1) * disc(d + 1);\n  };\n  var s2_expval = function(d) {\n    var s = softmax(s2_wait(d), s2_work(d));\n    return s.pW * s2_wait(d) + s.pK * s2_work(d);\n  };\n\n  // Step 1, w=0 (task not done): wait -> step 2; work -> reward step (util R).\n  var s1_wait = function(d) { return 0 + s2_expval(d + 1); };\n  var s1_work = function(d) {\n    return -1 * disc(d) + R * disc(d + 1);\n  };\n\n  // Observations at delay 0.\n  var s1 = softmax(s1_wait(0), s1_work(0));\n  observe(Bernoulli({p: s1.pW}), true); // observed: wait at step 1\n\n  var s2 = softmax(s2_wait(0), s2_work(0));\n  observe(Bernoulli({p: s2.pK}), true); // observed: work at step 2\n\n  // Repeat choice in situation: task not done, w=1, step right after the first waited step.\n  // Same situation as the observed step-2; fresh independent sample at delay 0.\n  var repeatWork = flip(s2.pK);\n\n  return {\n    reward: R,\n    alpha: alpha,\n    discount: k,\n    predictWorkLastMinute: repeatWork\n  };\n};\n```",
+   "usage": {
+    "completion_tokens": 8109,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7113
+    },
+    "prompt_tokens": 1154,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 9263
+   },
+   "latency_s": 83.79,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:01:56-05:00",
+   "code": "var model = function() {\n  var R = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({vs: [4, 2, 5, 3, 1], ps: [0.05, 0.05, 0.4, 0.45, 0.05]});\n  var k = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var disc = function(d) { return 1 / (1 + k * d); };\n\n  var softmax = function(vW, vK) {\n    var eW = Math.exp(alpha * vW);\n    var eK = Math.exp(alpha * vK);\n    return {pW: eW / (eW + eK), pK: eK / (eW + eK)};\n  };\n\n  // Step 3, w=2 (task not done): both actions end the process.\n  var s3_wait = function(d) { return 0; };\n  var s3_work = function(d) { return -1 * disc(d); };\n  var s3_expval = function(d) {\n    var s = softmax(s3_wait(d), s3_work(d));\n    return s.pW * s3_wait(d) + s.pK * s3_work(d);\n  };\n\n  // Step 2, w=1 (task not done): wait -> step 3; work -> reward step (util R - 0.1).\n  var s2_wait = function(d) { return 0 + s3_expval(d + 1); };\n  var s2_work = function(d) {\n    return -1 * disc(d) + (R - 0.1) * disc(d + 1);\n  };\n  var s2_expval = function(d) {\n    var s = softmax(s2_wait(d), s2_work(d));\n    return s.pW * s2_wait(d) + s.pK * s2_work(d);\n  };\n\n  // Step 1, w=0 (task not done): wait -> step 2; work -> reward step (util R).\n  var s1_wait = function(d) { return 0 + s2_expval(d + 1); };\n  var s1_work = function(d) {\n    return -1 * disc(d) + R * disc(d + 1);\n  };\n\n  // Observations at delay 0.\n  var s1 = softmax(s1_wait(0), s1_work(0));\n  observe(Bernoulli({p: s1.pW}), true); // observed: wait at step 1\n\n  var s2 = softmax(s2_wait(0), s2_work(0));\n  observe(Bernoulli({p: s2.pK}), true); // observed: work at step 2\n\n  // Repeat choice in situation: task not done, w=1, step right after the first waited step.\n  // Same situation as the observed step-2; fresh independent sample at delay 0.\n  var repeatWork = flip(s2.pK);\n\n  return {\n    reward: R,\n    alpha: alpha,\n    discount: k,\n    predictWorkLastMinute: repeatWork\n  };\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.25,
+    "candidate_top": [
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":7}",
+      0.021226
+     ],
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":8}",
+      0.02084
+     ],
+     [
+      "{\"alpha\":3,\"discount\":0,\"predictWorkLastMinute\":true,\"reward\":8}",
+      0.01892
+     ],
+     [
+      "{\"alpha\":3,\"discount\":0,\"predictWorkLastMinute\":true,\"reward\":7}",
+      0.01892
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 4.743920604387389,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.25,
+  "candidate_top": [
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":7}",
+    0.021226
+   ],
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":8}",
+    0.02084
+   ],
+   [
+    "{\"alpha\":3,\"discount\":0,\"predictWorkLastMinute\":true,\"reward\":8}",
+    0.01892
+   ],
+   [
+    "{\"alpha\":3,\"discount\":0,\"predictWorkLastMinute\":true,\"reward\":7}",
+    0.01892
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 4.743920604387389,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

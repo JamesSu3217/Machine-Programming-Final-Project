@@ -1,0 +1,36 @@
+var PARAMS = {"sizeSem": 0.55, "colorSem": 0.95, "alpha": 35, "copies": 21};
+// S64-2 overinformative referring expressions with a relaxed semantics (forestdb overinf, Degen et al.), second
+// instance: the small blue target with PARAMS.copies big blue and PARAMS.copies big red objects; the speaker who wants
+// to refer to the small blue object. Numbers come from PARAMS.
+var states = [{size: "small", color: "blue"}]
+  .concat(repeat(PARAMS.copies, function() { return {size: "big", color: "blue"}; }))
+  .concat(repeat(PARAMS.copies, function() { return {size: "big", color: "red"}; }));   // all objects equally likely
+var utterances = ["big", "small", "blue", "red", "big_blue", "small_blue", "big_red"];
+var colors = ["red", "blue"];
+var statePrior = function() { return uniformDraw(states); };
+var utterancePrior = function() { return uniformDraw(utterances); };
+var meaning = function(utt, obj) {
+  var w = utt.split('_');
+  if (w.length === 1) {
+    return colors.indexOf(w[0]) > -1 ? (w[0] === obj.color ? PARAMS.colorSem : 1 - PARAMS.colorSem)
+                                     : (w[0] === obj.size ? PARAMS.sizeSem : 1 - PARAMS.sizeSem);
+  }
+  var sizeValue = w[0] === obj.size ? PARAMS.sizeSem : 1 - PARAMS.sizeSem;
+  var colorValue = w[1] === obj.color ? PARAMS.colorSem : 1 - PARAMS.colorSem;
+  return sizeValue * colorValue;
+};
+var literalListener = dp.cache(function(utt) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    factor(meaning(utt, state));          // as in the source: the semantic value itself is the log-weight
+    return state;
+  });
+});
+var speaker = dp.cache(function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utt = utterancePrior();
+    factor(PARAMS.alpha * literalListener(utt).score(state));
+    return utt;
+  });
+});
+var model = function() { return sample(speaker({size: "small", color: "blue"})); };

@@ -1,0 +1,85 @@
+var PARAMS = {"c2": 2, "c3": 3, "c4": 4, "c5": 5, "c6": 6, "c7": 7, "startX": 1, "startY": 2, "T": 16, "timeCost": -0.01, "qualityA": 3, "top": 5, "great": 5, "bad": 0, "trueB": 3, "trueC": 4, "bound": 1, "alpha": 3};
+// S71 restaurant search with an update-myopic POMDP agent (agentmodels 5c-myopic), forward simulation, without
+// webppl-agents. Numbers come from PARAMS. x from west (0) to east, y from south (0) to north.
+// The agent's knowledge: k.B, k.C (a quality, or -1 if unknown) and k.great ("D", "E", or "" if unknown).
+var rows = ["#..#", "C..#", "#.##", "#.B#", "A.##", "#.#D", "#...", "###E"];
+var cell = function(loc) { return rows[7 - loc[1]][loc[0]]; };
+var inGrid = function(loc) { return loc[0] >= 0 && loc[0] < 4 && loc[1] >= 0 && loc[1] < 8; };
+var restaurantAt = function(loc) { var c = cell(loc); return _.includes(["A", "B", "C", "D", "E"], c) ? c : ""; };
+var allowed = function(loc) { return inGrid(loc) && cell(loc) !== "#"; };
+var qualities = _.range(0, PARAMS.top + 1);   // the agent's belief about B and C: uniform
+var delta = {l: [-1, 0], r: [1, 0], u: [0, 1], d: [0, -1]};
+var same = function(a, b) { return a[0] === b[0] && a[1] === b[1]; };
+var neighbours = function(loc) {
+  var ns = [[loc[0] - 1, loc[1]], [loc[0] + 1, loc[1]], [loc[0], loc[1] + 1], [loc[0], loc[1] - 1]];
+  return filter(function(n) { return inGrid(n) && restaurantAt(n) !== ""; }, ns);
+};
+// state: {loc, prev, left (time units left), end}
+var transition = function(s, a) {
+  var left = s.left - 1;
+  var t = [s.loc[0] + delta[a][0], s.loc[1] + delta[a][1]];
+  var loc = allowed(t) ? t : s.loc;
+  return {loc: loc, prev: s.loc, left: left, end: left <= 1 || restaurantAt(loc) !== ""};
+};
+var actionsAt = function(s) {
+  var as = filter(function(a) {
+    var n = transition(s, a).loc;
+    return !same(n, s.loc) && !(s.prev && same(n, s.prev));
+  }, ['l', 'r', 'u', 'd']);
+  return as.length > 0 ? as : ['l'];
+};
+// what the agent learns by standing at loc: the qualities of the neighbouring restaurants
+var seeTrue = function(loc, k) {
+  var names = map(restaurantAt, neighbours(loc));
+  return {B: _.includes(names, "B") ? PARAMS.trueB : k.B,
+          C: _.includes(names, "C") ? PARAMS.trueC : k.C,
+          great: (_.includes(names, "D") || _.includes(names, "E")) ? "D" : k.great};
+};
+// the same, as the agent imagines it while planning: unknown qualities drawn from its belief
+var seeImagined = function(loc, k) {
+  var names = map(restaurantAt, neighbours(loc));
+  return {B: (_.includes(names, "B") && k.B < 0) ? uniformDraw(qualities) : k.B,
+          C: (_.includes(names, "C") && k.C < 0) ? uniformDraw(qualities) : k.C,
+          great: ((_.includes(names, "D") || _.includes(names, "E")) && k.great === "") ? uniformDraw(["D", "E"])
+                 : k.great};
+};
+// utility of standing at s, averaged over the agent's belief (drawn inside an enumerated Infer)
+var utilityAt = function(s, k) {
+  var r = restaurantAt(s.loc);
+  if (r === "") { return PARAMS.timeCost; }
+  if (r === "A") { return PARAMS.qualityA; }
+  if (r === "B") { return k.B >= 0 ? k.B : uniformDraw(qualities); }
+  if (r === "C") { return k.C >= 0 ? k.C : uniformDraw(qualities); }
+  var great = k.great !== "" ? k.great : uniformDraw(["D", "E"]);
+  return r === great ? PARAMS.great : PARAMS.bad;
+};
+// depth: how far into its plan; the agent expects to learn from what it sees only while depth < bound
+var act = dp.cache(function(s, k, depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var a = uniformDraw(actionsAt(s));
+    factor(PARAMS.alpha * expectedUtility(s, k, a, depth));
+    return a;
+  });
+});
+var expectedUtility = dp.cache(function(s, k, a, depth) {
+  return expectation(Infer({method: 'enumerate'}, function() {
+    var u = utilityAt(s, k);
+    if (s.end) { return u; }
+    var next = transition(s, a);
+    var learns = depth < PARAMS.bound;
+    var k2 = learns ? seeImagined(next.loc, k) : k;
+    var depth2 = learns ? depth + 1 : depth;      // beyond the bound every depth behaves the same
+    var a2 = sample(act(next, k2, depth2));
+    return u + expectedUtility(next, k2, a2, depth2);
+  }));
+});
+var NAMES = {"A": "Apple Inn", "B": "Harbor House", "C": "Bella Vista", "D": "Dragon Gate", "E": "East Pier"};   // the names the problem text uses; the result must use them (corrected 12/05, see FROZEN.txt)
+var model = function() {
+  var walk = function(s, k) {
+    var known = seeTrue(s.loc, k);
+    if (s.end) { return restaurantAt(s.loc) !== "" ? NAMES[restaurantAt(s.loc)] : "none"; }
+    var a = sample(act(s, known, 0));
+    return walk(transition(s, a), known);
+  };
+  return walk({loc: [PARAMS.startX, PARAMS.startY], prev: null, left: PARAMS.T, end: false}, {B: -1, C: -1, great: ""});
+};

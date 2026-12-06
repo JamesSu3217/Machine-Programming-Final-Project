@@ -1,0 +1,91 @@
+{
+ "mode": "repair",
+ "model": "qwen",
+ "model_id": "qwen3.8-max",
+ "problem_set": "bench",
+ "problem": "S49-2",
+ "level": 2,
+ "category": "nested: An expensive book",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a bookshop, Maya knows the price of a book. Before she speaks, the book’s possible prices in dollars and their probabilities are 2 with probability 0.05, 6 with probability 0.1, 10 with probability 0.4, 14 with probability 0.1, 18 with probability 0.05, 22 with probability 0.15, 26 with probability 0.1, and 30 with probability 0.05.\n\nMaya can either say “The book is expensive” or remain silent. Saying “expensive” costs 3, while silence costs 0. The statement is literally true when the book’s price is at least a threshold Maya knows; silence is true for every price. The threshold is equally likely to be any of the possible book prices, independently of the actual price.\n\nA literal listener who knows the threshold assigns probabilities after hearing Maya as follows: each price for which her utterance is literally true receives probability proportional to its prior probability given above, and every other price receives probability 0.\n\nKnowing both the price and the threshold, Maya considers her two possible utterances equally likely beforehand. She then chooses an utterance with probability proportional to exp(4 times (ln L - k)), where L is the probability the literal listener, using the same threshold, would assign to the true price after hearing that utterance, ln is the natural logarithm, and k is the utterance’s cost. Maya never chooses an utterance for which L is 0.\n\nNina, a pragmatic listener, hears Maya say “The book is expensive.” Nina knows neither the price nor the threshold, uses the independent prior probabilities described above, and works out both.\n\nWhat is the expected price of the book, in dollars, according to Nina?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {price: ..., theta: ...}: price is the book’s price in dollars and theta is Maya’s threshold in dollars, each one of the possible book prices, both according to Nina.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a bookshop, Maya knows the price of a book. Before she speaks, the book’s possible prices in dollars and their probabilities are 2 with probability 0.05, 6 with probability 0.1, 10 with probability 0.4, 14 with probability 0.1, 18 with probability 0.05, 22 with probability 0.15, 26 with probability 0.1, and 30 with probability 0.05.\n\nMaya can either say “The book is expensive” or remain silent. Saying “expensive” costs 3, while silence costs 0. The statement is literally true when the book’s price is at least a threshold Maya knows; silence is true for every price. The threshold is equally likely to be any of the possible book prices, independently of the actual price.\n\nA literal listener who knows the threshold assigns probabilities after hearing Maya as follows: each price for which her utterance is literally true receives probability proportional to its prior probability given above, and every other price receives probability 0.\n\nKnowing both the price and the threshold, Maya considers her two possible utterances equally likely beforehand. She then chooses an utterance with probability proportional to exp(4 times (ln L - k)), where L is the probability the literal listener, using the same threshold, would assign to the true price after hearing that utterance, ln is the natural logarithm, and k is the utterance’s cost. Maya never chooses an utterance for which L is 0.\n\nNina, a pragmatic listener, hears Maya say “The book is expensive.” Nina knows neither the price nor the threshold, uses the independent prior probabilities described above, and works out both.\n\nWhat is the expected price of the book, in dollars, according to Nina?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {price: ..., theta: ...}: price is the book’s price in dollars and theta is Maya’s threshold in dollars, each one of the possible book prices, both according to Nina.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var prices = [2, 6, 10, 14, 18, 22, 26, 30];\n  var priorProbs = [0.05, 0.1, 0.4, 0.1, 0.05, 0.15, 0.1, 0.05];\n  var priorDist = Categorical({vs: prices, ps: priorProbs});\n\n  // Nina's priors over price and threshold (independent)\n  var price = sample(priorDist);\n  var theta = sample(priorDist);\n\n  // Literal listener: given an utterance and threshold, returns distribution over prices\n  var literalListener = mem(function(utterance, t) {\n    return Infer({method: 'enumerate'}, function() {\n      var p = sample(priorDist);\n      if (utterance === \"expensive\") {\n        condition(p >= t);\n      }\n      // silence is true for every price, so no condition needed\n      return p;\n    });\n  });\n\n  // Maya's choice of utterance given she knows both price and threshold\n  var mayaUtteranceDist = mem(function(actualPrice, t) {\n    return Infer({method: 'enumerate'}, function() {\n      var utterances = [\"expensive\", \"silence\"];\n      var costs = {\"expensive\": 3, \"silence\": 0};\n\n      var u = uniformDraw(utterances);\n\n      // L is the probability the literal listener assigns to the true price\n      var L = Math.exp(literalListener(u, t).score(actualPrice));\n\n      // Maya never chooses an utterance for which L is 0\n      condition(L > 0);\n\n      // Choose with probability proportional to exp(4 * (ln L - k))\n      factor(4 * (Math.log(L) - costs[u]));\n\n      return u;\n    });\n  });\n\n  // Nina observes that Maya said \"expensive\"\n  observe(mayaUtteranceDist(price, theta), \"expensive\");\n\n  return {price: price, theta: theta};\n};\n```",
+   "usage": {
+    "prompt_tokens": 854,
+    "total_tokens": 1340,
+    "completion_tokens": 486,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "text_tokens": 854
+    }
+   },
+   "latency_s": 10.68,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:25:02-05:00",
+   "code": "var model = function() {\n  var prices = [2, 6, 10, 14, 18, 22, 26, 30];\n  var priorProbs = [0.05, 0.1, 0.4, 0.1, 0.05, 0.15, 0.1, 0.05];\n  var priorDist = Categorical({vs: prices, ps: priorProbs});\n\n  // Nina's priors over price and threshold (independent)\n  var price = sample(priorDist);\n  var theta = sample(priorDist);\n\n  // Literal listener: given an utterance and threshold, returns distribution over prices\n  var literalListener = mem(function(utterance, t) {\n    return Infer({method: 'enumerate'}, function() {\n      var p = sample(priorDist);\n      if (utterance === \"expensive\") {\n        condition(p >= t);\n      }\n      // silence is true for every price, so no condition needed\n      return p;\n    });\n  });\n\n  // Maya's choice of utterance given she knows both price and threshold\n  var mayaUtteranceDist = mem(function(actualPrice, t) {\n    return Infer({method: 'enumerate'}, function() {\n      var utterances = [\"expensive\", \"silence\"];\n      var costs = {\"expensive\": 3, \"silence\": 0};\n\n      var u = uniformDraw(utterances);\n\n      // L is the probability the literal listener assigns to the true price\n      var L = Math.exp(literalListener(u, t).score(actualPrice));\n\n      // Maya never chooses an utterance for which L is 0\n      condition(L > 0);\n\n      // Choose with probability proportional to exp(4 * (ln L - k))\n      factor(4 * (Math.log(L) - costs[u]));\n\n      return u;\n    });\n  });\n\n  // Nina observes that Maya said \"expensive\"\n  observe(mayaUtteranceDist(price, theta), \"expensive\");\n\n  return {price: price, theta: theta};\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.075088,
+    "detail": null,
+    "seconds": 0.65,
+    "candidate_top": [
+     [
+      "{\"price\":30,\"theta\":30}",
+      0.841801
+     ],
+     [
+      "{\"price\":26,\"theta\":26}",
+      0.081449
+     ],
+     [
+      "{\"price\":30,\"theta\":26}",
+      0.040724
+     ],
+     [
+      "{\"price\":22,\"theta\":22}",
+      0.011584
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 29.433128484381207,
+    "abs_error": 0.277713
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.075088,
+  "detail": null,
+  "seconds": 0.65,
+  "candidate_top": [
+   [
+    "{\"price\":30,\"theta\":30}",
+    0.841801
+   ],
+   [
+    "{\"price\":26,\"theta\":26}",
+    0.081449
+   ],
+   [
+    "{\"price\":30,\"theta\":26}",
+    0.040724
+   ],
+   [
+    "{\"price\":22,\"theta\":22}",
+    0.011584
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 29.433128484381207,
+  "abs_error": 0.277713
+ },
+ "n_attempts": 1
+}

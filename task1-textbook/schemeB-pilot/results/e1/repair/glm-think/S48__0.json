@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S48",
+ "level": 4,
+ "category": "process: Balls between two urns until one urn is empty or full",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMia has two decorative jars on her shelf, the amber jar and the blue jar, holding a total of 16 marbles. At the outset, the amber jar contains just 1 marble, while the blue jar contains all the remaining 15.\n\nEvery round, Mia picks one of the 16 marbles at random, with each marble equally likely to be chosen, and moves it from whichever jar it currently sits in into the other jar. The outcome of each round is completely independent of every other round.\n\nThe moment the amber jar holds no marbles at all or holds all 16 marbles, Mia stops the game immediately and performs no further rounds. In any case, Mia never goes beyond 20 rounds: if after 20 rounds the amber jar still has neither 0 nor 16 marbles, she stops there.\n\nWhat is the probability that the process stops because the amber jar has become empty?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., steps: ...}: end is the number of marbles in the amber jar when the process stops (0 to 16), and steps is the number of rounds made (0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMia has two decorative jars on her shelf, the amber jar and the blue jar, holding a total of 16 marbles. At the outset, the amber jar contains just 1 marble, while the blue jar contains all the remaining 15.\n\nEvery round, Mia picks one of the 16 marbles at random, with each marble equally likely to be chosen, and moves it from whichever jar it currently sits in into the other jar. The outcome of each round is completely independent of every other round.\n\nThe moment the amber jar holds no marbles at all or holds all 16 marbles, Mia stops the game immediately and performs no further rounds. In any case, Mia never goes beyond 20 rounds: if after 20 rounds the amber jar still has neither 0 nor 16 marbles, she stops there.\n\nWhat is the probability that the process stops because the amber jar has become empty?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., steps: ...}: end is the number of marbles in the amber jar when the process stops (0 to 16), and steps is the number of rounds made (0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to model a random walk on the number of marbles in the amber jar:\n\n- **State**: `a` = marbles in amber jar (0 to 16), `n` = rounds so far (0 to 20)\n- **Initial state**: `a = 1`, `n = 0`\n- **Transition**: Pick a marble uniformly from the 16. With probability `a/16` it's in amber (move to blue → `a-1`); with probability `(16-a)/16` it's in blue (move to amber → `a+1`)\n- **Stopping**: When `a ∈ {0, 16}` or `n = 20`\n\nThe process is independent across rounds, so no observations/conditions are needed — the model simply simulates the stochastic process, and exact enumeration over `model` will give the distribution over `{end, steps}`. The desired probability is then `P(end == 0)`.\n\nI'll use recursion since WebPPL has no loops or reassignment.\n\n```javascript\nvar model = function() {\n  // a: marbles in amber jar, n: rounds completed so far\n  var step = function(a, n) {\n    // Stop if amber is empty, amber is full, or we've reached 20 rounds\n    if (a === 0 || a === 16 || n === 20) {\n      return {end: a, steps: n};\n    }\n    // Pick one of 16 marbles uniformly; probability a/16 it's in the amber jar\n    var pickedAmber = flip(a / 16);\n    // Move it to the other jar\n    var newA = pickedAmber ? a - 1 : a + 1;\n    return step(newA, n + 1);\n  };\n  // Initial state: amber has 1 marble, blue has 15, 0 rounds done\n  return step(1, 0);\n};\n```",
+   "usage": {
+    "completion_tokens": 2000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1584
+    },
+    "prompt_tokens": 639,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 2639
+   },
+   "latency_s": 21.88,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:00:01-05:00",
+   "code": "var model = function() {\n  // a: marbles in amber jar, n: rounds completed so far\n  var step = function(a, n) {\n    // Stop if amber is empty, amber is full, or we've reached 20 rounds\n    if (a === 0 || a === 16 || n === 20) {\n      return {end: a, steps: n};\n    }\n    // Pick one of 16 marbles uniformly; probability a/16 it's in the amber jar\n    var pickedAmber = flip(a / 16);\n    // Move it to the other jar\n    var newA = pickedAmber ? a - 1 : a + 1;\n    return step(newA, n + 1);\n  };\n  // Initial state: amber has 1 marble, blue has 15, 0 rounds done\n  return step(1, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.37,
+    "candidate_top": [
+     [
+      "{\"end\":7,\"steps\":20}",
+      0.357076
+     ],
+     [
+      "{\"end\":9,\"steps\":20}",
+      0.281631
+     ],
+     [
+      "{\"end\":5,\"steps\":20}",
+      0.169396
+     ],
+     [
+      "{\"end\":11,\"steps\":20}",
+      0.082798
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.07374354059729399,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.37,
+  "candidate_top": [
+   [
+    "{\"end\":7,\"steps\":20}",
+    0.357076
+   ],
+   [
+    "{\"end\":9,\"steps\":20}",
+    0.281631
+   ],
+   [
+    "{\"end\":5,\"steps\":20}",
+    0.169396
+   ],
+   [
+    "{\"end\":11,\"steps\":20}",
+    0.082798
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.07374354059729399,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

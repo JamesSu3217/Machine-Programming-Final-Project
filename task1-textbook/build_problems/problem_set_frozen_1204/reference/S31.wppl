@@ -1,0 +1,21 @@
+var PARAMS = {"buttonA": [0.55, 0.35, 0.05, 0.05], "buttonB": [0.1, 0.65, 0.1, 0.15], "buttonC": [0.05, 0.05, 0.6, 0.3], "buttonD": [0.05, 0.05, 0.05, 0.85]};
+// S31 inferring Sally's goal from the button she presses (probmods2 chapters/social-cognition, the stochastic vending
+// machine; the group's complete model), scaled to four buttons and four snacks. Numbers come from PARAMS.
+var buttons = ['a', 'b', 'c', 'd'];
+var snacks = ['bagel', 'cookie', 'doughnut', 'muffin'];
+var machine = {a: PARAMS.buttonA, b: PARAMS.buttonB, c: PARAMS.buttonC, d: PARAMS.buttonD};
+var press = function(button) {
+  return categorical({vs: snacks, ps: machine[button]});
+};
+var chooseAction = dp.cache(function(goal) {
+  return Infer({method: 'enumerate'}, function() {
+    var button = uniformDraw(buttons);
+    condition(press(button) === goal);
+    return button;
+  });
+});
+var model = function() {
+  var goal = uniformDraw(snacks);
+  observe(chooseAction(goal), 'b');
+  return goal;
+};

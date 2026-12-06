@@ -1,0 +1,74 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S12",
+ "level": 2,
+ "category": "compute: Which object did the speaker mean by \"blue\"?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn a table sit three tokens: a blue square, a blue circle, and a green square. Maya wants to point out one of these tokens to her friend Leo. The token Maya has in mind is the blue square with probability 0.35, the blue circle with probability 0.3, and the green square with probability 0.35; both Maya and Leo know these odds.\n\nMaya is allowed to say exactly one word, and her vocabulary is limited to four options: blue, green, square, or circle. A word correctly describes a token when it matches that token's color or its shape.\n\nLeo, acting as a literal listener, interprets a word by considering only the tokens the word correctly describes. From among those, he picks one token with probability proportional to the chance from the known odds that Maya had that token in mind.\n\nMaya, for her part, selects which word to say with probability proportional to p raised to the power 2, where p is the probability that Leo would pick the token Maya actually has in mind upon hearing that word. She never says a word that fails to describe the token she has in mind.\n\nLeo, now acting as a pragmatic listener, hears Maya say \"blue.\" Knowing all of the above, he works out which token Maya had in mind. What is the probability that, according to the pragmatic listener, Maya had the blue square in mind?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a token {shape: ..., color: ...}: the token the pragmatic listener concludes Maya had in mind, with shape \"square\" or \"circle\" and color \"blue\" or \"green\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn a table sit three tokens: a blue square, a blue circle, and a green square. Maya wants to point out one of these tokens to her friend Leo. The token Maya has in mind is the blue square with probability 0.35, the blue circle with probability 0.3, and the green square with probability 0.35; both Maya and Leo know these odds.\n\nMaya is allowed to say exactly one word, and her vocabulary is limited to four options: blue, green, square, or circle. A word correctly describes a token when it matches that token's color or its shape.\n\nLeo, acting as a literal listener, interprets a word by considering only the tokens the word correctly describes. From among those, he picks one token with probability proportional to the chance from the known odds that Maya had that token in mind.\n\nMaya, for her part, selects which word to say with probability proportional to p raised to the power 2, where p is the probability that Leo would pick the token Maya actually has in mind upon hearing that word. She never says a word that fails to describe the token she has in mind.\n\nLeo, now acting as a pragmatic listener, hears Maya say \"blue.\" Knowing all of the above, he works out which token Maya had in mind. What is the probability that, according to the pragmatic listener, Maya had the blue square in mind?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a token {shape: ..., color: ...}: the token the pragmatic listener concludes Maya had in mind, with shape \"square\" or \"circle\" and color \"blue\" or \"green\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Define tokens and prior probabilities\n  var tokens = [\n    {shape: 'square', color: 'blue'},\n    {shape: 'circle', color: 'blue'},\n    {shape: 'square', color: 'green'}\n  ];\n  var prior = [0.35, 0.3, 0.35];\n\n  // Maya samples a token from the known odds\n  var mayaToken = categorical({vs: tokens, ps: prior});\n\n  // Vocabulary\n  var vocab = ['blue', 'green', 'square', 'circle'];\n\n  // A word correctly describes a token if it matches color or shape\n  var describes = function(word, token) {\n    return (word === token.color) || (word === token.shape);\n  };\n\n  // Literal listener: picks a token among those the word describes,\n  // proportional to the prior probability\n  var literalListener = function(word) {\n    return Infer({method: 'enumerate'}, function() {\n      var token = categorical({vs: tokens, ps: prior});\n      condition(describes(word, token));\n      return token;\n    });\n  };\n\n  // Maya chooses a word with probability proportional to p^2,\n  // where p is the probability the literal listener picks her token\n  var mayaSpeaker = function(token) {\n    return Infer({method: 'enumerate'}, function() {\n      var word = uniformDraw(vocab);\n      // Never say a word that doesn't describe the token\n      condition(describes(word, token));\n      // Compute p: probability literal listener picks this token\n      var llDist = literalListener(word);\n      var p = llDist.score(token);  // log probability\n      // Weight by p^2 => factor(2 * log p)\n      factor(2 * p);\n      return word;\n    });\n  };\n\n  // Pragmatic listener: hears \"blue\", infers token\n  var pragmaticListener = function(word) {\n    return Infer({method: 'enumerate'}, function() {\n      var token = categorical({vs: tokens, ps: prior});\n      var speakerDist = mayaSpeaker(token);\n      observe(speakerDist, word);\n      return token;\n    });\n  };\n\n  var result = sample(pragmaticListener('blue'));\n  return result;\n};\n```",
+   "usage": {
+    "completion_tokens": 480,
+    "prompt_tokens": 728,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 1208
+   },
+   "latency_s": 4.64,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:22:36-05:00",
+   "code": "var model = function() {\n  // Define tokens and prior probabilities\n  var tokens = [\n    {shape: 'square', color: 'blue'},\n    {shape: 'circle', color: 'blue'},\n    {shape: 'square', color: 'green'}\n  ];\n  var prior = [0.35, 0.3, 0.35];\n\n  // Maya samples a token from the known odds\n  var mayaToken = categorical({vs: tokens, ps: prior});\n\n  // Vocabulary\n  var vocab = ['blue', 'green', 'square', 'circle'];\n\n  // A word correctly describes a token if it matches color or shape\n  var describes = function(word, token) {\n    return (word === token.color) || (word === token.shape);\n  };\n\n  // Literal listener: picks a token among those the word describes,\n  // proportional to the prior probability\n  var literalListener = function(word) {\n    return Infer({method: 'enumerate'}, function() {\n      var token = categorical({vs: tokens, ps: prior});\n      condition(describes(word, token));\n      return token;\n    });\n  };\n\n  // Maya chooses a word with probability proportional to p^2,\n  // where p is the probability the literal listener picks her token\n  var mayaSpeaker = function(token) {\n    return Infer({method: 'enumerate'}, function() {\n      var word = uniformDraw(vocab);\n      // Never say a word that doesn't describe the token\n      condition(describes(word, token));\n      // Compute p: probability literal listener picks this token\n      var llDist = literalListener(word);\n      var p = llDist.score(token);  // log probability\n      // Weight by p^2 => factor(2 * log p)\n      factor(2 * p);\n      return word;\n    });\n  };\n\n  // Pragmatic listener: hears \"blue\", infers token\n  var pragmaticListener = function(word) {\n    return Infer({method: 'enumerate'}, function() {\n      var token = categorical({vs: tokens, ps: prior});\n      var speakerDist = mayaSpeaker(token);\n      observe(speakerDist, word);\n      return token;\n    });\n  };\n\n  var result = sample(pragmaticListener('blue'));\n  return result;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.66,
+    "candidate_top": [
+     [
+      "{\"color\":\"blue\",\"shape\":\"square\"}",
+      0.781061
+     ],
+     [
+      "{\"color\":\"blue\",\"shape\":\"circle\"}",
+      0.218939
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7810608164398778,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.66,
+  "candidate_top": [
+   [
+    "{\"color\":\"blue\",\"shape\":\"square\"}",
+    0.781061
+   ],
+   [
+    "{\"color\":\"blue\",\"shape\":\"circle\"}",
+    0.218939
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7810608164398778,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

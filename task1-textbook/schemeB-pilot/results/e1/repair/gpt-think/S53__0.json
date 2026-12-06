@@ -1,0 +1,160 @@
+{
+ "mode": "repair",
+ "model": "gpt-think",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S53",
+ "level": 4,
+ "category": "nested: Done on the last useful day",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a project to complete before a deadline. Time runs in days numbered from 1 to 10. On day 1, the project is not done and Maya has waited 0 days.\n\nOn any day when the project is not done, Maya chooses between two actions: wait, which has utility 0, and work, which has utility -1. If she waits on a day before day 10, then on the next day the project is still not done and she has waited 1 more day. If she works on a day before day 10, the next day is the reward day. On the reward day, Maya has only one action available, which is to relax; that day has utility equal to the project's reward plus -0.1 times the number of days she waited before working, and the process ends after the reward day. If the project is still not done on day 10, Maya again chooses between wait (utility 0) and work (utility -1), but the process ends after day 10 whatever she chooses, so working on day 10 is not followed by a reward day.\n\nBeforehand, the project's reward is equally likely to be any of 0.5, 2, 3, 4, 5, 6, 7, or 8. Maya has a soft-max exponent that beforehand is 4 with probability 0.05, 2 with probability 0.05, 5 with probability 0.4, 3 with probability 0.45, and 1 with probability 0.05. She also discounts future utilities hyperbolically with a discount rate that beforehand is equally likely to be any of 0, 0.5, 1, 2, or 4 (where a discount rate of 0 means no discounting). The reward, the soft-max exponent, and the discount rate are independent beforehand.\n\nUnder hyperbolic discounting, a utility that Maya expects to receive d days after the day on which she is deciding counts as that utility times 1 / (1 + rate * d), where rate is her discount rate. The value of an action in a situation (either the project not done with a given number of days waited on a given day, or the reward day) at delay d is the action's utility times 1 / (1 + rate * d), plus, unless the process ends after that day, the expected value at delay d + 1 of the action Maya expects to take in the next situation. Maya is naive: she expects her future self to choose with the same delays she uses now, meaning that in the next situation she expects to take each available action with probability proportional to exp(exponent * that action's value at delay d + 1), and so on for later days, where exponent is her soft-max exponent. When she actually stands in a situation, she takes each available action with probability proportional to exp(exponent * the action's value at delay 0).\n\nWe observe that Maya waits on each of the first 8 days and works on the day after them. Consider also a repeat choice: a new choice that Maya makes, by the same decision rule and independently of everything else given the reward, the soft-max exponent, and the discount rate, in the situation in which she was seen to work (the project not done, 8 days waited, on the day after the first 8 days). The repeat choice is not observed.\n\nGiven the observations, what is the expected value of the project's reward?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the project's reward, Maya's soft-max exponent, Maya's discount rate, and predictWorkLastMinute true if the repeat choice is work (false if it is wait)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a project to complete before a deadline. Time runs in days numbered from 1 to 10. On day 1, the project is not done and Maya has waited 0 days.\n\nOn any day when the project is not done, Maya chooses between two actions: wait, which has utility 0, and work, which has utility -1. If she waits on a day before day 10, then on the next day the project is still not done and she has waited 1 more day. If she works on a day before day 10, the next day is the reward day. On the reward day, Maya has only one action available, which is to relax; that day has utility equal to the project's reward plus -0.1 times the number of days she waited before working, and the process ends after the reward day. If the project is still not done on day 10, Maya again chooses between wait (utility 0) and work (utility -1), but the process ends after day 10 whatever she chooses, so working on day 10 is not followed by a reward day.\n\nBeforehand, the project's reward is equally likely to be any of 0.5, 2, 3, 4, 5, 6, 7, or 8. Maya has a soft-max exponent that beforehand is 4 with probability 0.05, 2 with probability 0.05, 5 with probability 0.4, 3 with probability 0.45, and 1 with probability 0.05. She also discounts future utilities hyperbolically with a discount rate that beforehand is equally likely to be any of 0, 0.5, 1, 2, or 4 (where a discount rate of 0 means no discounting). The reward, the soft-max exponent, and the discount rate are independent beforehand.\n\nUnder hyperbolic discounting, a utility that Maya expects to receive d days after the day on which she is deciding counts as that utility times 1 / (1 + rate * d), where rate is her discount rate. The value of an action in a situation (either the project not done with a given number of days waited on a given day, or the reward day) at delay d is the action's utility times 1 / (1 + rate * d), plus, unless the process ends after that day, the expected value at delay d + 1 of the action Maya expects to take in the next situation. Maya is naive: she expects her future self to choose with the same delays she uses now, meaning that in the next situation she expects to take each available action with probability proportional to exp(exponent * that action's value at delay d + 1), and so on for later days, where exponent is her soft-max exponent. When she actually stands in a situation, she takes each available action with probability proportional to exp(exponent * the action's value at delay 0).\n\nWe observe that Maya waits on each of the first 8 days and works on the day after them. Consider also a repeat choice: a new choice that Maya makes, by the same decision rule and independently of everything else given the reward, the soft-max exponent, and the discount rate, in the situation in which she was seen to work (the project not done, 8 days waited, on the day after the first 8 days). The repeat choice is not observed.\n\nGiven the observations, what is the expected value of the project's reward?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the project's reward, Maya's soft-max exponent, Maya's discount rate, and predictWorkLastMinute true if the repeat choice is work (false if it is wait)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var expectedValue = mem(function(day, waited, delay) {\n    var waitValue = actionValue(day, waited, delay, \"wait\");\n    var workValue = actionValue(day, waited, delay, \"work\");\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n    return (1 - pWork) * waitValue + pWork * workValue;\n  });\n\n  var actionValue = mem(function(day, waited, delay, action) {\n    if (action === \"wait\") {\n      return day === 10\n        ? 0\n        : expectedValue(day + 1, waited + 1, delay + 1);\n    } else {\n      var workUtility = -1 / (1 + discount * delay);\n      return day === 10\n        ? workUtility\n        : workUtility + (reward - 0.1 * waited) /\n            (1 + discount * (delay + 1));\n    }\n  });\n\n  var workProbability = function(day, waited) {\n    var waitValue = actionValue(day, waited, 0, \"wait\");\n    var workValue = actionValue(day, waited, 0, \"work\");\n    return 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n  };\n\n  var observeChoices = function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n    return day === 9 ? null : observeChoices(day + 1);\n  };\n\n  observeChoices(1);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};\n```",
+   "usage": {
+    "prompt_tokens": 1184,
+    "completion_tokens": 1107,
+    "total_tokens": 2291,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 1181,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 595,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 13.87,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:14:50-05:00",
+   "code": "var model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var expectedValue = mem(function(day, waited, delay) {\n    var waitValue = actionValue(day, waited, delay, \"wait\");\n    var workValue = actionValue(day, waited, delay, \"work\");\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n    return (1 - pWork) * waitValue + pWork * workValue;\n  });\n\n  var actionValue = mem(function(day, waited, delay, action) {\n    if (action === \"wait\") {\n      return day === 10\n        ? 0\n        : expectedValue(day + 1, waited + 1, delay + 1);\n    } else {\n      var workUtility = -1 / (1 + discount * delay);\n      return day === 10\n        ? workUtility\n        : workUtility + (reward - 0.1 * waited) /\n            (1 + discount * (delay + 1));\n    }\n  });\n\n  var workProbability = function(day, waited) {\n    var waitValue = actionValue(day, waited, 0, \"wait\");\n    var workValue = actionValue(day, waited, 0, \"work\");\n    return 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n  };\n\n  var observeChoices = function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n    return day === 9 ? null : observeChoices(day + 1);\n  };\n\n  observeChoices(1);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: actionValue is not defined (line 20)",
+    "seconds": 1.2
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: actionValue is not defined (line 20)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var values = mem(function(day, waited, delay) {\n    var waitValue = day === 10\n      ? 0\n      : values(day + 1, waited + 1, delay + 1).expected;\n\n    var workValue = -1 / (1 + discount * delay) +\n      (day === 10\n        ? 0\n        : (reward - 0.1 * waited) / (1 + discount * (delay + 1)));\n\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n\n    return {\n      wait: waitValue,\n      work: workValue,\n      expected: (1 - pWork) * waitValue + pWork * workValue\n    };\n  });\n\n  var workProbability = function(day, waited) {\n    var v = values(day, waited, 0);\n    return 1 / (1 + Math.exp(alpha * (v.wait - v.work)));\n  };\n\n  var observeChoices = function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n    return day === 9 ? null : observeChoices(day + 1);\n  };\n\n  observeChoices(1);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};\n```",
+   "usage": {
+    "prompt_tokens": 1757,
+    "completion_tokens": 695,
+    "total_tokens": 2452,
+    "prompt_tokens_details": {
+     "cached_tokens": 1181,
+     "cache_write_tokens": 573,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 258,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 9.67,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:15:43-05:00",
+   "code": "var model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var values = mem(function(day, waited, delay) {\n    var waitValue = day === 10\n      ? 0\n      : values(day + 1, waited + 1, delay + 1).expected;\n\n    var workValue = -1 / (1 + discount * delay) +\n      (day === 10\n        ? 0\n        : (reward - 0.1 * waited) / (1 + discount * (delay + 1)));\n\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n\n    return {\n      wait: waitValue,\n      work: workValue,\n      expected: (1 - pWork) * waitValue + pWork * workValue\n    };\n  });\n\n  var workProbability = function(day, waited) {\n    var v = values(day, waited, 0);\n    return 1 / (1 + Math.exp(alpha * (v.wait - v.work)));\n  };\n\n  var observeChoices = function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n    return day === 9 ? null : observeChoices(day + 1);\n  };\n\n  observeChoices(1);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: values is not defined (line 29)",
+    "seconds": 1.02
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: values is not defined (line 29)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var valueStep = function(self, day, waited, delay) {\n    var waitValue = day === 10\n      ? 0\n      : self(self, day + 1, waited + 1, delay + 1).expected;\n\n    var workValue = -1 / (1 + discount * delay) +\n      (day === 10\n        ? 0\n        : (reward - 0.1 * waited) / (1 + discount * (delay + 1)));\n\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n\n    return {\n      wait: waitValue,\n      work: workValue,\n      expected: (1 - pWork) * waitValue + pWork * workValue\n    };\n  };\n\n  var workProbability = function(day, waited) {\n    var v = valueStep(valueStep, day, waited, 0);\n    return 1 / (1 + Math.exp(alpha * (v.wait - v.work)));\n  };\n\n  map(function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n  }, [1, 2, 3, 4, 5, 6, 7, 8, 9]);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};\n```",
+   "usage": {
+    "prompt_tokens": 2260,
+    "completion_tokens": 671,
+    "total_tokens": 2931,
+    "prompt_tokens_details": {
+     "cached_tokens": 1754,
+     "cache_write_tokens": 503,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 224,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 8.65,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:16:21-05:00",
+   "code": "var model = function() {\n  var reward = uniformDraw([0.5, 2, 3, 4, 5, 6, 7, 8]);\n  var alpha = categorical({\n    vs: [4, 2, 5, 3, 1],\n    ps: [0.05, 0.05, 0.4, 0.45, 0.05]\n  });\n  var discount = uniformDraw([0, 0.5, 1, 2, 4]);\n\n  var valueStep = function(self, day, waited, delay) {\n    var waitValue = day === 10\n      ? 0\n      : self(self, day + 1, waited + 1, delay + 1).expected;\n\n    var workValue = -1 / (1 + discount * delay) +\n      (day === 10\n        ? 0\n        : (reward - 0.1 * waited) / (1 + discount * (delay + 1)));\n\n    var pWork = 1 / (1 + Math.exp(alpha * (waitValue - workValue)));\n\n    return {\n      wait: waitValue,\n      work: workValue,\n      expected: (1 - pWork) * waitValue + pWork * workValue\n    };\n  };\n\n  var workProbability = function(day, waited) {\n    var v = valueStep(valueStep, day, waited, 0);\n    return 1 / (1 + Math.exp(alpha * (v.wait - v.work)));\n  };\n\n  map(function(day) {\n    observe(Bernoulli({p: workProbability(day, day - 1)}), day === 9);\n  }, [1, 2, 3, 4, 5, 6, 7, 8, 9]);\n\n  var predictWorkLastMinute = flip(workProbability(9, 8));\n\n  return {\n    reward: reward,\n    alpha: alpha,\n    discount: discount,\n    predictWorkLastMinute: predictWorkLastMinute\n  };\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.69,
+    "candidate_top": [
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":4}",
+      0.065746
+     ],
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":5}",
+      0.06262
+     ],
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":6}",
+      0.048642
+     ],
+     [
+      "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":3}",
+      0.043538
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 3.676207969406255,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.69,
+  "candidate_top": [
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":4}",
+    0.065746
+   ],
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":5}",
+    0.06262
+   ],
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":true,\"reward\":6}",
+    0.048642
+   ],
+   [
+    "{\"alpha\":5,\"discount\":4,\"predictWorkLastMinute\":false,\"reward\":3}",
+    0.043538
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 3.676207969406255,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3
+}

@@ -1,0 +1,121 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S02-2",
+ "level": 3,
+ "category": "nested: Hiking in the wind",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nClara is hiking across a square grid of terrain. The columns run from west to east and are labeled x = 0, 1, 2, 3, 4, while the rows run from south to north and are labeled y = 0, 1, 2, 3, 4. She begins her hike standing on the square at x = 0, y = 1.\n\nThree squares on the grid are impassable rock walls that Clara cannot enter: the squares at (x = 1, y = 2), (x = 1, y = 3), and (x = 3, y = 2). The square at (x = 2, y = 2) is known as the West peak, and the square at (x = 4, y = 2) is the East peak. The entire bottom row, consisting of the five squares where y = 0, forms a steep hill. Every other square on the grid is ordinary terrain.\n\nAt each step of her journey, Clara considers four possible directions: left (decreasing x by one), right (increasing x by one), up (increasing y by one), and down (decreasing y by one). However, she only considers a direction available if executing it exactly as intended would place her on a different square within the grid; any move that would send her into a rock wall or off the edge of the grid is not available to choose.\n\nWhen Clara picks an available direction, a gusty wind affects her footing. With probability 1 - 0.05, she successfully moves in her chosen direction. Otherwise, she slips and instead moves in one of the two directions perpendicular to her choice, with each perpendicular direction occurring with probability half of 0.05. Whether her movement is the one she intended or a slip, if the resulting destination is a rock wall or off the grid, she does not move and remains on her current square.\n\nWalking across ordinary terrain costs Clara energy: every step taken from an ordinary square gives her a utility of -0.1. If she reaches the West peak, her walk ends immediately and she receives a utility of 1. If she reaches the East peak, her walk ends immediately and she receives a utility of 10. If she steps onto the steep hill, her walk ends immediately and she receives a utility of -10. Clara's hike lasts for a maximum of 8 steps. If she is still standing on an ordinary square after completing 8 - 1 steps, her very next step is her final one, and for this last step only the utility of -0.1 counts toward her total.\n\nClara plans her route carefully. In any given situation—defined by her current square and the number of steps she has remaining—the expected utility of choosing a particular available move is calculated as the immediate utility of that move plus, unless the walk ends upon making it, the expected value of the expected utility of the move she will select in the subsequent situation. This future expectation averages over all the places the wind might push her and over her own probabilistic choice in that next situation.\n\nIn every situation, Clara selects among her available moves with a probability proportional to exp(1 times the move's expected utility), and she knows that she will use this exact same decision rule in all future situations.\n\nQuestion: What is the probability that her first move is up?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: Clara's first chosen move, one of \"left\", \"right\", \"up\", \"down\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nClara is hiking across a square grid of terrain. The columns run from west to east and are labeled x = 0, 1, 2, 3, 4, while the rows run from south to north and are labeled y = 0, 1, 2, 3, 4. She begins her hike standing on the square at x = 0, y = 1.\n\nThree squares on the grid are impassable rock walls that Clara cannot enter: the squares at (x = 1, y = 2), (x = 1, y = 3), and (x = 3, y = 2). The square at (x = 2, y = 2) is known as the West peak, and the square at (x = 4, y = 2) is the East peak. The entire bottom row, consisting of the five squares where y = 0, forms a steep hill. Every other square on the grid is ordinary terrain.\n\nAt each step of her journey, Clara considers four possible directions: left (decreasing x by one), right (increasing x by one), up (increasing y by one), and down (decreasing y by one). However, she only considers a direction available if executing it exactly as intended would place her on a different square within the grid; any move that would send her into a rock wall or off the edge of the grid is not available to choose.\n\nWhen Clara picks an available direction, a gusty wind affects her footing. With probability 1 - 0.05, she successfully moves in her chosen direction. Otherwise, she slips and instead moves in one of the two directions perpendicular to her choice, with each perpendicular direction occurring with probability half of 0.05. Whether her movement is the one she intended or a slip, if the resulting destination is a rock wall or off the grid, she does not move and remains on her current square.\n\nWalking across ordinary terrain costs Clara energy: every step taken from an ordinary square gives her a utility of -0.1. If she reaches the West peak, her walk ends immediately and she receives a utility of 1. If she reaches the East peak, her walk ends immediately and she receives a utility of 10. If she steps onto the steep hill, her walk ends immediately and she receives a utility of -10. Clara's hike lasts for a maximum of 8 steps. If she is still standing on an ordinary square after completing 8 - 1 steps, her very next step is her final one, and for this last step only the utility of -0.1 counts toward her total.\n\nClara plans her route carefully. In any given situation—defined by her current square and the number of steps she has remaining—the expected utility of choosing a particular available move is calculated as the immediate utility of that move plus, unless the walk ends upon making it, the expected value of the expected utility of the move she will select in the subsequent situation. This future expectation averages over all the places the wind might push her and over her own probabilistic choice in that next situation.\n\nIn every situation, Clara selects among her available moves with a probability proportional to exp(1 times the move's expected utility), and she knows that she will use this exact same decision rule in all future situations.\n\nQuestion: What is the probability that her first move is up?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: Clara's first chosen move, one of \"left\", \"right\", \"up\", \"down\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The agent is a softmax planner with recursive expected utility over (state, steps remaining). I'll compute it with memoized recursion on exact enumeration.\n\nSetup:\n- Grid 5x5. Walls: (1,2), (1,3), (3,2). West peak (2,2) gives terminal reward 1, East peak (4,2) gives 10, and y=0 squares give -10, all terminal.\n- Start at (0,1), which is ordinary, with 8 steps.\n- Actions are available if the intended move lands on a different square inside the grid and not a wall.\n- Slip: with probability 0.05 she moves in one of the two perpendicular directions (0.025 each). A blocked move leaves her in place.\n- Utility of a move from an ordinary square is -0.1 plus, if the destination is terminal, the terminal reward. \"Reaches the West peak, walk ends and she receives 1\": I model the step's utility as the destination's reward when the destination is terminal, since the step utility is defined by the square she steps from (ordinary, -0.1), and the destination utility is received on arrival. So I count -0.1 for the step plus the terminal reward on arrival.\n- If it is the last step (remaining = 1), only -0.1 counts, with no future.\n\nDefine EU(state, n) for an action as the sum over outcomes of prob * (-0.1 + (terminal ? reward : (n > 1 ? V(next, n-1) : 0))), where V(s, n) is the expectation over softmax-chosen actions of EU. The peaks are terminal, so V is only computed for ordinary squares.\n\nThe first move is sampled from softmax over EU(start, 8). I implement it with `mem` over (x, y, n) and return the action via `categorical`.\n\n```javascript\nvar walls = [[1,2],[1,3],[3,2]];\nvar isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\nvar V = mem(function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){ return EU(x,y,n,a); }, acts);\n  var ps = map(function(e){ return Math.exp(e); }, eus);\n  var Z = sum(ps);\n  return sum(map2(function(p,e){ return p/Z*e; }, ps, eus));\n});\n\nvar EU = mem(function(x,y,n,a){\n  var ps = perp(a);\n  var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n  return sum(map(function(o){\n    var pos = moveTo(x,y,o[0]);\n    var t = termReward(pos[0],pos[1]);\n    var fut = (t!==null) ? t : (n>1 ? V(pos[0],pos[1],n-1) : 0);\n    return o[1]*(-0.1 + fut);\n  }, outcomes));\n});\n\nvar model = function(){\n  var acts = available(0,1);\n  var eus = map(function(a){ return EU(0,1,8,a); }, acts);\n  var ps = map(function(e){ return Math.exp(e); }, eus);\n  return categorical({vs: acts, ps: ps});\n};\n```",
+   "usage": {
+    "input_tokens": 1596,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1435,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 9.44,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:10:27-05:00",
+   "code": "var walls = [[1,2],[1,3],[3,2]];\nvar isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\nvar V = mem(function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){ return EU(x,y,n,a); }, acts);\n  var ps = map(function(e){ return Math.exp(e); }, eus);\n  var Z = sum(ps);\n  return sum(map2(function(p,e){ return p/Z*e; }, ps, eus));\n});\n\nvar EU = mem(function(x,y,n,a){\n  var ps = perp(a);\n  var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n  return sum(map(function(o){\n    var pos = moveTo(x,y,o[0]);\n    var t = termReward(pos[0],pos[1]);\n    var fut = (t!==null) ? t : (n>1 ? V(pos[0],pos[1],n-1) : 0);\n    return o[1]*(-0.1 + fut);\n  }, outcomes));\n});\n\nvar model = function(){\n  var acts = available(0,1);\n  var eus = map(function(a){ return EU(0,1,8,a); }, acts);\n  var ps = map(function(e){ return Math.exp(e); }, eus);\n  return categorical({vs: acts, ps: ps});\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: EU is not defined (line 29)",
+    "seconds": 0.54
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: EU is not defined (line 29)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The error comes from `V` referencing `EU` before it is defined (`var` bindings are not hoisted as callable values in WebPPL's transformed code). Since `V` and `EU` are mutually recursive, I merge them into a single memoized function `EU` that computes the expectation inline, with no separate `V`.\n\n```javascript\nvar isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\n// EU of action a at (x,y) with n steps remaining; V computed inline\nvar EU = function(x,y,n,a){\n  var ps = perp(a);\n  var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n  return sum(map(function(o){\n    var pos = moveTo(x,y,o[0]);\n    var t = termReward(pos[0],pos[1]);\n    var fut = (t!==null) ? t : (n>1 ? Vfun(pos[0],pos[1],n-1) : 0);\n    return o[1]*(-0.1 + fut);\n  }, outcomes));\n};\n\nvar Vfun = function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){ return EU(x,y,n,a); }, acts);\n  var ps = map(function(e){ return Math.exp(e); }, eus);\n  var Z = sum(ps);\n  return sum(map2(function(p,e){ return p/Z*e; }, ps, eus));\n};\n```\n\nThat still has the same ordering problem, so here is the fully fixed version, using a single recursive function that returns both pieces:\n\n```javascript\nvar isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\n// returns {acts, eus} for state (x,y) with n steps remaining\nvar analyze = function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){\n    var ps = perp(a);\n    var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n    return sum(map(function(o){\n      var pos = moveTo(x,y,o[0]);\n      var t = termReward(pos[0],pos[1]);\n      var fut = (t!==null) ? t :\n        (n>1 ? value(pos[0],pos[1],n-1) : 0);\n      return o[1]*(-0.1 + fut);\n    }, outcomes));\n  }, acts);\n  return {acts: acts, eus: eus};\n};\n\nvar value = function(x,y,n){\n  var r = analyze(x,y,n);\n  var ps = map(function(e){ return Math.exp(e); }, r.eus);\n  var Z = sum(ps);\n  return sum(map2(function(p,e){ return p/Z*e; }, ps, r.eus));\n};\n```\n\nThe `value`/`analyze` pair is still mutually recursive, so I use one self-referential function to avoid the forward reference:\n\n```javascript\nvar isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\n// Single self-recursive function: returns {acts, eus, v}\nvar solve = function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){\n    var ps = perp(a);\n    var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n    return sum(map(function(o){\n      var pos = moveTo(x,y,o[0]);\n      var t = termReward(pos[0],pos[1]);\n      var fut = (t!==null) ? t :\n        (n>1 ? solve(pos[0],pos[1],n-1).v : 0);\n      return o[1]*(-0.1 + fut);\n    }, outcomes));\n  }, acts);\n  var ws = map(function(e){ return Math.exp(e); }, eus);\n  var Z = sum(ws);\n  var v = sum(map2(function(w,e){ return w/Z*e; }, ws, eus));\n  return {acts: acts, eus: eus, v: v};\n};\n\nvar model = function(){\n  var r = solve(0,1,8);\n  var ws = map(function(e){ return Math.exp(e); }, r.eus);\n  return categorical({vs: r.acts, ps: ws});\n};\n```",
+   "usage": {
+    "input_tokens": 3137,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2577,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 13.41,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:11:47-05:00",
+   "code": "var isWall = function(x,y){\n  return (x==1&&y==2)||(x==1&&y==3)||(x==3&&y==2);\n};\nvar inGrid = function(x,y){ return x>=0&&x<=4&&y>=0&&y<=4; };\nvar blocked = function(x,y){ return !inGrid(x,y) || isWall(x,y); };\nvar dirs = {left:[-1,0], right:[1,0], up:[0,1], down:[0,-1]};\nvar names = [\"left\",\"right\",\"up\",\"down\"];\nvar perp = function(a){\n  return (a==\"left\"||a==\"right\") ? [\"up\",\"down\"] : [\"left\",\"right\"];\n};\nvar termReward = function(x,y){\n  return (x==2&&y==2) ? 1 : (x==4&&y==2) ? 10 : (y==0) ? -10 : null;\n};\nvar available = function(x,y){\n  return filter(function(a){\n    var d = dirs[a];\n    return !blocked(x+d[0], y+d[1]);\n  }, names);\n};\nvar moveTo = function(x,y,a){\n  var d = dirs[a];\n  var nx = x+d[0]; var ny = y+d[1];\n  return blocked(nx,ny) ? [x,y] : [nx,ny];\n};\n\n// Single self-recursive function: returns {acts, eus, v}\nvar solve = function(x,y,n){\n  var acts = available(x,y);\n  var eus = map(function(a){\n    var ps = perp(a);\n    var outcomes = [[a,0.95],[ps[0],0.025],[ps[1],0.025]];\n    return sum(map(function(o){\n      var pos = moveTo(x,y,o[0]);\n      var t = termReward(pos[0],pos[1]);\n      var fut = (t!==null) ? t :\n        (n>1 ? solve(pos[0],pos[1],n-1).v : 0);\n      return o[1]*(-0.1 + fut);\n    }, outcomes));\n  }, acts);\n  var ws = map(function(e){ return Math.exp(e); }, eus);\n  var Z = sum(ws);\n  var v = sum(map2(function(w,e){ return w/Z*e; }, ws, eus));\n  return {acts: acts, eus: eus, v: v};\n};\n\nvar model = function(){\n  var r = solve(0,1,8);\n  var ws = map(function(e){ return Math.exp(e); }, r.eus);\n  return categorical({vs: r.acts, ps: ws});\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.194523,
+    "detail": null,
+    "seconds": 10.3,
+    "candidate_top": [
+     [
+      "\"up\"",
+      0.569566
+     ],
+     [
+      "\"right\"",
+      0.430434
+     ],
+     [
+      "\"down\"",
+      0.0
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.5695662696584608,
+    "abs_error": 0.194523
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.194523,
+  "detail": null,
+  "seconds": 10.3,
+  "candidate_top": [
+   [
+    "\"up\"",
+    0.569566
+   ],
+   [
+    "\"right\"",
+    0.430434
+   ],
+   [
+    "\"down\"",
+    0.0
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.5695662696584608,
+  "abs_error": 0.194523
+ },
+ "n_attempts": 2
+}

@@ -1,0 +1,67 @@
+// S77 posterior sampling reinforcement learning (agentmodels 3d-reinforcement-learning) on a small grid with slips,
+// two episodes, without webppl-agents. Numbers come from PARAMS. x from west (0) to east, y from south (0) to north.
+var n = PARAMS.size;
+var cells = _.flatten(map(function(x) { return map(function(y) { return [x, y]; }, _.range(n)); }, _.range(n)));
+var start = [0, 0];
+var trueGoal = [n - 1, n - 1];
+var delta = {l: [-1, 0], r: [1, 0], u: [0, 1], d: [0, -1]};
+var sideways = {l: ['u', 'd'], r: ['u', 'd'], u: ['l', 'r'], d: ['l', 'r']};
+var same = function(a, b) { return a[0] === b[0] && a[1] === b[1]; };
+var move = function(loc, a) {
+  var t = [loc[0] + delta[a][0], loc[1] + delta[a][1]];
+  return (t[0] >= 0 && t[0] < n && t[1] >= 0 && t[1] < n) ? t : loc;
+};
+// where a chosen move actually takes the agent: as chosen, or a slip to one of the two sideways moves
+var slipMove = function(loc, a) {
+  return flip(1 - PARAMS.slip) ? move(loc, a) : move(loc, uniformDraw(sideways[a]));
+};
+var rewardAt = function(goal, loc) { return same(goal, loc) ? 1 : 0; };
+// the MDP agent that acts as if the reward were at goal (left = squares still to stand on, this one included)
+var act = dp.cache(function(goal, loc, left) {
+  return Infer({method: 'enumerate'}, function() {
+    var a = uniformDraw(['l', 'r', 'u', 'd']);
+    factor(PARAMS.alpha * expectedUtility(goal, loc, left, a));
+    return a;
+  });
+});
+var expectedUtility = dp.cache(function(goal, loc, left, a) {
+  return expectation(Infer({method: 'enumerate'}, function() {
+    var u = rewardAt(goal, loc);
+    if (left === 1) { return u; }
+    var next = slipMove(loc, a);
+    var b = sample(act(goal, next, left - 1));
+    return u + expectedUtility(goal, next, left - 1, b);
+  }));
+});
+// belief over {loc, goal}; updated on the reward seen after a move and the chosen move, not on the square reached
+var updateBelief = dp.cache(function(belief, reward, a) {
+  return Infer({method: 'enumerate'}, function() {
+    var s = sample(belief);
+    var next = slipMove(s.loc, a);
+    condition(rewardAt(s.goal, next) === reward);
+    return {loc: next, goal: s.goal};
+  });
+});
+var goalBelief = dp.cache(function(belief) {
+  return Infer({method: 'enumerate'}, function() { return sample(belief).goal; });
+});
+var prior = Infer({method: 'enumerate'}, function() { return {loc: start, goal: uniformDraw(cells)}; });
+// one episode acting for a sampled goal; returns the reward collected and the belief at its end
+var episode = function(goal, belief) {
+  var walk = function(loc, left, reward, belief) {
+    var r = reward + rewardAt(trueGoal, loc);
+    if (left === 1) { return {reward: r, belief: belief}; }
+    var a = sample(act(goal, loc, left));
+    var next = slipMove(loc, a);
+    var nb = belief === null ? null : updateBelief(belief, rewardAt(trueGoal, next), a);
+    return walk(next, left - 1, r, nb);
+  };
+  return walk(start, PARAMS.T, 0, belief);
+};
+var model = function() {
+  var goal1 = sample(goalBelief(prior));
+  var e1 = episode(goal1, prior);
+  var goal2 = sample(goalBelief(e1.belief));      // the belief about the reward square, back at the start square
+  var e2 = episode(goal2, null);                  // its updates in the second episode do not matter here
+  return {reward1: e1.reward, reward2: e2.reward};
+};

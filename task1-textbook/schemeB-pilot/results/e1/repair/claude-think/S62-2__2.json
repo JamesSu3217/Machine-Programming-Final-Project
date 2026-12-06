@@ -1,0 +1,74 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S62-2",
+ "level": 3,
+ "category": "process: Tossing a coin until heads, tails, heads",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya repeatedly tosses a coin that lands heads (H) with probability 0.75 and tails (T) otherwise. Each toss is independent of the others. She watches for the pattern HTH: heads, tails, and then heads on three consecutive tosses. The pattern first occurs after n tosses if those are the outcomes of the last three tosses and no earlier set of three consecutive tosses has those outcomes. For example, in the sequence HHTTHTH, it first occurs after 7 tosses.\n\nMaya stops as soon as HTH appears. If it has not appeared after 23 tosses, she stops then instead. What is the expected number of tosses Maya makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {tosses: ..., found: ...}, where tosses is the number of tosses Maya makes (at most 23), and found is true if HTH occurred and false otherwise.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya repeatedly tosses a coin that lands heads (H) with probability 0.75 and tails (T) otherwise. Each toss is independent of the others. She watches for the pattern HTH: heads, tails, and then heads on three consecutive tosses. The pattern first occurs after n tosses if those are the outcomes of the last three tosses and no earlier set of three consecutive tosses has those outcomes. For example, in the sequence HHTTHTH, it first occurs after 7 tosses.\n\nMaya stops as soon as HTH appears. If it has not appeared after 23 tosses, she stops then instead. What is the expected number of tosses Maya makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {tosses: ..., found: ...}, where tosses is the number of tosses Maya makes (at most 23), and found is true if HTH occurred and false otherwise.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model simulates tosses recursively. It tracks the last two outcomes and the number of tosses so far. It stops as soon as the last three tosses are H, T, H, or when 23 tosses have been made.\n\nThe exact-enumeration state space is small, but the path count could grow as 2^23 if every sequence is enumerated separately. Most paths stop early, but enumeration still branches over all non-terminated sequences, which is about 8 million. To stay tractable I track only the last two tosses as state, though the recursion still branches on every toss. A cleaner alternative is to compute the distribution of the stopping time with an inner `Infer`, but the same branching problem appears there.\n\nInstead, I make the state compact by using `flip` inside a recursion that enumeration can cache. Enumeration does not merge paths, so I use a dynamic-programming approach that is deterministic and keeps the model's random part to a single `categorical` draw. I compute the exact distribution over (tosses, found) by DP over the state (last two tosses), then sample from it in `model`.\n\nState: the pattern-progress, which is the longest suffix matching a prefix of HTH: 0 (none), 1 (H), 2 (HT). Transitions:\n- State 0: H → 1, T → 0.\n- State 1: H → 1, T → 2.\n- State 2: H → found, T → 0.\n\nDP: `alive` is an array of 3 probabilities after t tosses without having found the pattern. At each step, the probability of newly finding it is `alive[2]*0.75`. The final step at t=23 gives found=false with the remaining alive mass.\n\n```javascript\nvar p = 0.75;\nvar q = 1 - p;\n\nvar step = function(alive) {\n  // alive: [a0, a1, a2]\n  var a0 = alive[0], a1 = alive[1], a2 = alive[2];\n  var found = a2 * p;\n  var n0 = a0 * q + a2 * q;\n  var n1 = a0 * p + a1 * p;\n  var n2 = a1 * q;\n  return {found: found, alive: [n0, n1, n2]};\n};\n\n// build distribution: returns {vs, ps}\nvar build = function(t, alive, vs, ps) {\n  // t = number of tosses to be made in this step\n  if (t > 23) {\n    return {vs: vs, ps: ps};\n  } else {\n    var r = step(alive);\n    if (t < 23) {\n      // found at toss t\n      var vs2 = vs.concat([{tosses: t, found: true}]);\n      var ps2 = ps.concat([r.found]);\n      return build(t + 1, r.alive, vs2, ps2);\n    } else {\n      // t == 23: found at 23 or not found\n      var notFound = r.alive[0] + r.alive[1] + r.alive[2];\n      var vs3 = vs.concat([{tosses: 23, found: true}, {tosses: 23, found: false}]);\n      var ps3 = ps.concat([r.found, notFound]);\n      return build(t + 1, r.alive, vs3, ps3);\n    }\n  }\n};\n\n// Before toss 1, state is 0 with probability 1. Pattern cannot be found at tosses 1 and 2;\n// the DP handles that naturally since alive[2] is 0 early on.\nvar dist = build(1, [1, 0, 0], [], []);\n\nvar model = function() {\n  var idx = categorical({vs: dist.vs.map(function(v, i) { return i; }), ps: dist.ps});\n  return dist.vs[idx];\n};\n```",
+   "usage": {
+    "input_tokens": 894,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1162,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 8.7,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:18:43-05:00",
+   "code": "var p = 0.75;\nvar q = 1 - p;\n\nvar step = function(alive) {\n  // alive: [a0, a1, a2]\n  var a0 = alive[0], a1 = alive[1], a2 = alive[2];\n  var found = a2 * p;\n  var n0 = a0 * q + a2 * q;\n  var n1 = a0 * p + a1 * p;\n  var n2 = a1 * q;\n  return {found: found, alive: [n0, n1, n2]};\n};\n\n// build distribution: returns {vs, ps}\nvar build = function(t, alive, vs, ps) {\n  // t = number of tosses to be made in this step\n  if (t > 23) {\n    return {vs: vs, ps: ps};\n  } else {\n    var r = step(alive);\n    if (t < 23) {\n      // found at toss t\n      var vs2 = vs.concat([{tosses: t, found: true}]);\n      var ps2 = ps.concat([r.found]);\n      return build(t + 1, r.alive, vs2, ps2);\n    } else {\n      // t == 23: found at 23 or not found\n      var notFound = r.alive[0] + r.alive[1] + r.alive[2];\n      var vs3 = vs.concat([{tosses: 23, found: true}, {tosses: 23, found: false}]);\n      var ps3 = ps.concat([r.found, notFound]);\n      return build(t + 1, r.alive, vs3, ps3);\n    }\n  }\n};\n\n// Before toss 1, state is 0 with probability 1. Pattern cannot be found at tosses 1 and 2;\n// the DP handles that naturally since alive[2] is 0 early on.\nvar dist = build(1, [1, 0, 0], [], []);\n\nvar model = function() {\n  var idx = categorical({vs: dist.vs.map(function(v, i) { return i; }), ps: dist.ps});\n  return dist.vs[idx];\n};",
+   "grade": {
+    "status": "format_mismatch",
+    "tv": 1.0,
+    "detail": null,
+    "seconds": 0.75,
+    "candidate_top": [
+     [
+      null,
+      1.0
+     ]
+    ]
+   },
+   "key": {
+    "status": "no_answer",
+    "value": null,
+    "abs_error": null
+   }
+  }
+ ],
+ "grade": {
+  "status": "format_mismatch",
+  "tv": 1.0,
+  "detail": null,
+  "seconds": 0.75,
+  "candidate_top": [
+   [
+    null,
+    1.0
+   ]
+  ]
+ },
+ "key": {
+  "status": "no_answer",
+  "value": null,
+  "abs_error": null
+ },
+ "n_attempts": 1
+}

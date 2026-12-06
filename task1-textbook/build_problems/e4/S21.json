@@ -1,0 +1,56 @@
+{
+ "seed": "S21",
+ "source": "materials/problang/chapters/02-pragmatics.md, lines 14-215 (Application 1: Scalar implicature, up to the end of the complete model's code block)",
+ "source_file": "materials/problang/chapters/02-pragmatics.md",
+ "original": "#### Application 1: Scalar implicature\n\nScalar implicature stands as the poster child of pragmatic inference. Utterances are strengthened---via implicature---from a relatively weak literal interpretation to a pragmatic interpretation that goes beyond the literal semantics: \"Some of the apples are red,\" an utterance compatible with all of the apples being red, gets strengthened to \"Some but not all of the apples are red.\"  The mechanisms underlying this process have been discussed at length. reft:goodmanstuhlmuller2013 apply an RSA treatment to the phenomenon and formally articulate the model by which scalar implicatures get calculated.\n\nAssume a world with three apples; zero, one, two, or three of those apples may be red:\n\n~~~~\n// possible states of the world\nvar states = [0, 1, 2, 3]\nvar statePrior = function() {\n  return uniformDraw(states)\n}\nstatePrior() // sample a state\n~~~~\n\n> **Exercises:**\n> 1. Try visualizing `statePrior()` by drawing many samples and plotting the output (hint: you'll need to use the `repeat()` function, which has a strange syntax that is documented [here](http://webppl.readthedocs.io/en/master/functions/arrays.html#repeat)).\n> 2. Try visualizing `statePrior()` by wrapping it in `Infer` (à la our $$L_0$$ model).\n\nNext, assume that speakers may describe the current state of the world in one of three ways:\n\n~~~~\n// possible utterances\nvar utterancePrior = function() {\n  return uniformDraw(['all', 'some', 'none'])\n}\n\n// meaning function to interpret the utterances\nvar literalMeanings = {\n  all: function(state) { return state === 3; },\n  some: function(state) { return state > 0; },\n  none: function(state) { return state === 0; }\n}\n\nvar utt = utterancePrior() // sample an utterance\nvar meaning = literalMeanings[utt] // get its meaning\ndisplay([utt, meaning(3)]) // apply meaning to state = 3\n~~~~\n\n> **Exercise:** Interpret the output of the above code box. (Run several times.)\n\nPutting state priors and semantics together, we can implement the behavior of the literal listener. The literal listener will interpret messages by assigning probability 0 to each state where the observed message is false, and the same uniform probability to each true state.\n\n~~~~\n// code for state prior and semantics as before\n///fold:\n// possible states of the world\nvar states = [0, 1, 2, 3]\nvar statePrior = function() {\n  return uniformDraw(states)\n};\n\n// possible utterances\nvar utterancePrior = function() {\n  return uniformDraw(['all', 'some', 'none']);\n};\n\n// meaning function to interpret the utterances\nvar literalMeanings = {\n  all: function(state) { return state === 3; },\n  some: function(state) { return state > 0; },\n  none: function(state) { return state === 0; }\n};\n///\n\n// literal listener\nvar literalListener = function(utt) {\n  return Infer({model: function(){\n    var state = uniformDraw(states)\n    var meaning = literalMeanings[utt]\n    condition(meaning(state))\n    return state\n  }}\n)}\n\ndisplay(\"literal listener's interpretation of 'some':\")\nviz(literalListener(\"some\"))\n~~~~\n\nNext, let's have a look at the speaker's behavior. Intuitively put, in the vanilla RSA model, the speaker will never choose a false message; the speaker chooses among the true utterances by prioritizing those with the strongest meaning (see [Appendix Chapter 2](app-02-utilities.html)). You can verify this behavior with the following code.\n\n~~~~\n// code for state prior, semantics and literal listener as before\n///fold:\n// possible states of the world\nvar states = [0, 1, 2, 3]\nvar statePrior = function() {\n  return uniformDraw(states)\n}\n\n// possible utterances\nvar utterancePrior = function() {\n  return uniformDraw(['all', 'some', 'none'])\n}\n\n// cost function for utterances\nvar cost = function(utterance){\n  utterance == \"all\" ? 1 :\n  utterance == \"some\" ? 1 :\n  utterance == \"none\" ? 1 :\n  0\n}\n\n// meaning function to interpret the utterances\nvar literalMeanings = {\n  all: function(state) { return state === 3; },\n  some: function(state) { return state > 0; },\n  none: function(state) { return state === 0; }\n}\n\n// literal listener\nvar literalListener = function(utt) {\n  return Infer({model: function(){\n    var state = uniformDraw(states)\n    var meaning = literalMeanings[utt]\n    condition(meaning(state))\n    return state\n  }}\n)}\n///\n\n// set speaker optimality\nvar alpha = 1\n\n// pragmatic speaker\nvar speaker = function(state) {\n  return Infer({model: function(){\n    var utt = utterancePrior()\n    factor(alpha * (literalListener(utt).score(state) - cost(utt)))\n    return utt\n  }})\n}\n\ndisplay(\"speaker's production probabilities for state 3:\")\nviz(speaker(3))\n\n~~~~\n\nWith this knowledge about the communication scenario---crucially, the availability of the \"all\" alternative utterance---a pragmatic listener is able to infer from the \"some\" utterance that a state in which the speaker would not have used the \"all\" utterance is more likely than one in which she would. The following code---a complete vanilla RSA model for scalar implicatures---implements the pragmatic listener. (Technical note: Below, `cache` is used to save the results of the various Bayesian inferences being performed, which increases computational efficiency when dealing with nested inferences.)\n\n~~~~\n// possible states of the world\nvar states = [0, 1, 2, 3]\nvar statePrior = function() {\n  return uniformDraw(states)\n}\n\n// possible utterances\nvar utterancePrior = function() {\n  return uniformDraw(['all', 'some', 'none'])\n}\n\n// cost function for utterances\nvar cost = function(utterance){\n  utterance == \"all\" ? 1 :\n  utterance == \"some\" ? 1 :\n  utterance == \"none\" ? 1 :\n  0\n}\n\n// meaning function to interpret the utterances\nvar literalMeanings = {\n  all: function(state) { return state === 3; },\n  some: function(state) { return state > 0; },\n  none: function(state) { return state === 0; }\n}\n\n// literal listener\nvar literalListener = cache(function(utt) {\n  return Infer({model: function(){\n    var state = uniformDraw(states)\n    var meaning = literalMeanings[utt]\n    condition(meaning(state))\n    return state\n  }})\n})\n\n// set speaker optimality\nvar alpha = 1\n\n// pragmatic speaker\nvar speaker = cache(function(state) {\n  return Infer({model: function(){\n    var utt = utterancePrior()\n    factor(alpha * (literalListener(utt).score(state) - cost(utt)))\n    return utt\n  }})\n})\n\n// pragmatic listener\nvar pragmaticListener = cache(function(utt) {\n  return Infer({model: function(){\n    var state = statePrior()\n    observe(speaker(state),utt)\n    return state\n  }})\n})\n\ndisplay(\"pragmatic listener's interpretation of 'some':\")\nviz(pragmaticListener('some'))\n\n~~~~",
+ "question": "In the complete vanilla RSA model above (the last code block), what probability does the pragmatic listener's interpretation of 'some' assign to state 3, that is, to all three apples being red?",
+ "replacements": [
+  {
+   "old": "uniformDraw(states)",
+   "count": 7,
+   "param": "prior",
+   "new": "categorical({ps: [0.1, 0.35, 0.15, 0.4], vs: states})",
+   "why": "uniformDraw(states) gives each state 1/4; the first instance's prior over 0, 1, 2 and 3 red apples is 0.1, 0.35, 0.15, 0.4, written with categorical wherever the code draws a state (the state prior and the literal listener, as in the first instance's F4)"
+  },
+  {
+   "old": "var alpha = 1",
+   "new": "var alpha = 3",
+   "count": 2,
+   "param": "alpha"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "blocks": [
+    -1
+   ],
+   "model": "sample(pragmaticListener('some'))",
+   "query": "function(v) { return v === 3 ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "apples": 3,
+    "prior": [
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ],
+    "alpha": 1
+   },
+   "numbers": {
+    "apples": 3,
+    "prior": [
+     0.1,
+     0.35,
+     0.15,
+     0.4
+    ],
+    "alpha": 3
+   }
+  }
+ ],
+ "notes": "The seed's drawn block (line 57, the literal listener) is part of this section; the text runs from the section's start to the end of the complete model, whose pragmatic listener the first instance asks about. Only the last code block is run. The cost of 1 for every utterance is kept in the code (it cancels out); the first instance leaves it out. Same model as the first instance."
+}

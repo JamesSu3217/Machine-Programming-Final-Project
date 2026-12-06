@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S13-2",
+ "level": 2,
+ "category": "compute: The additional bet at craps",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMarcus sits down at a craps table in the Golden Nugget casino to play a single game using a pair of dice. Each die has faces numbered 1, 2, 3, 4, 5, and 6. Both dice are weighted identically: the chance of rolling a 1 is 0.05, a 2 is 0.05, a 3 is 0.1, a 4 is 0.35, a 5 is 0.4, and a 6 is 0.05. Whenever Marcus rolls, he tosses both dice together, and only their combined total matters. The two dice land independently of one another, and every roll is independent of all previous rolls.\n\nTo begin, Marcus puts down an initial wager of 10 dollars and makes his first roll. If that opening roll totals 7 or 11, which is called a natural, Marcus wins his wager and the game is over. If it totals 2, 3, or 12, known as craps, he loses his wager and the game is over.\n\nIf the first roll results in any other total, that number becomes Marcus's point. He then places a second wager, exactly matching his original 10 dollars, betting that he will roll his point again before a 7 appears. From then on, Marcus continues rolling until either his point or a 7 shows up; any other totals rolled during this phase are ignored. If his point comes up first, he wins both his initial wager and his second wager. If a 7 comes up first, he loses both wagers. The game then ends.\n\nWinning the initial wager earns Marcus 10 dollars, while losing it costs him the 10 dollars. The payout for the second wager depends on what his point is: it pays at odds of 2 : 1 if the point is 4 or 10, at 3 : 2 if the point is 5 or 9, and at 6 : 5 if the point is 6 or 8. Odds of a : b mean that when Marcus wins the second wager, he gains a dollars for every b dollars of that wager, and when he loses it, he forfeits the full amount of the wager.\n\nMarcus's winnings are defined as his net gain from the entire game: everything he gains on his wagers minus everything he loses on them, counting both the initial and the second wager (a loss of money counts as negative winnings). What are Marcus's expected winnings, in dollars, from one game?\n\nQuestion: What are Marcus's expected winnings, in dollars, from one game?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "Single die probabilities: p1=.05, p2=.05, p3=.1, p4=.35, p5=.4, p6=.05.\n\nSum distribution:\nP(2)=.0025\nP(3)=2(.05)(.05)=.005\nP(4)=2(.05)(.1)+.05²=.01+.0025=.0125\nP(5)=2(.05)(.35)+2(.05)(.1)=.035+.01=.045\nP(6)=2(.05)(.4)+2(.05)(.35)+.1²=.04+.035+.01=.085\nP(7)=2(.05)(.05)+2(.05)(.4)+2(.1)(.35)=.005+.04+.07=.115\nP(8)=2(.05)(.05)+2(.1)(.4)+.35²=.005+.08+.1225=.2075\nP(9)=2(.1)(.05)+2(.35)(.4)=.01+.28=.29\nP(10)=2(.35)(.05)+.4²=.035+.16=.195\nP(11)=2(.4)(.05)=.04\nP(12)=.0025\nSum check: .0025+.005+.0125+.045+.085+.115+.2075+.29+.195+.04+.0025=1.0 ✓.\n\nNatural: P=.155 → +10. Craps: P=.01 → -10.\n\nFor a point n with probability p, the win probability is p/(p+.115). With the second wager of 10 and odds a:b, the gain is 10a/b on a win and -10 on a loss. The total is ±10 from the first wager (the first wager is placed and kept: the original wager is not resolved at the point stage, and the problem says winning the initial wager earns 10) plus the second wager, so the initial wager is won exactly when the point is made. Total on a win = 10 + 10a/b, on a loss = -10 - 10.\n\nPoint 4 (and 10 likewise), odds 2:1: win total 30, loss -20, so EV = (30p - 20·.115)/(p+.115) times P(point).\nContribution = P(n)·[30p − 2.3]/(p+.115) where p=P(n).\n\nn=4: p=.0125: (0.375−2.3)/0.1275 = −15.098; times .0125 = −0.18873.\nn=10: p=.195: (5.85−2.3)/0.31 = 11.4516; times .195 = 2.23306.\n\nPoint 5 (and 9), odds 3:2: win 10+15=25, loss −20. Contribution = p(25p − 2.3)/(p+.115).\nn=5: p=.045: (1.125−2.3)=−1.175; ×.045 = −0.052875; /0.16 = −0.33047.\nn=9: p=.29: 25×.29=7.25; −2.3 → 4.95; ×.29=1.4355; /0.405 = 3.54444.\n\nPoint 6 (and 8), odds 6:5: win 10+12=22, loss −20. Contribution = p(22p − 2.3)/(p+.115).\nn=6: p=.085: 1.87−2.3=−0.43; ×.085=−0.03655; /0.2 = −0.18275.\nn=8: p=.2075: 4.565−2.3=2.265; ×.2075=0.4699875; /0.3225 = 1.45736.\n\nSum of points: −0.18873+2.23306 = 2.04433; −0.33047+3.54444 = 3.21397; −0.18275+1.45736 = 1.27461. Total = 6.53291.\n\nNaturals/craps: 1.55 − 0.1 = 1.45.\n\nTotal EV = 7.98291.\n\nMore precisely: n=4: 1.925/0.1275=15.09804, ×.0125=0.188725. n=10: 3.55/.31=11.451613, ×.195=2.233065. n=5: 0.052875/0.16=0.330469. n=9: 1.4355/.405=3.544444. n=6: 0.182750. n=8: 0.4699875/.3225=1.457364.\nSum: −0.188725+2.233065=2.04434; −0.330469+3.544444=3.213975; −0.18275+1.457364=1.274614. Total 6.532929 +1.45 = 7.982929.\n\nFINAL ANSWER: 7.9829",
+ "usage": {
+  "input_tokens": 846,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1420,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 10.27,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T00:10:03-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 7.9829,
+  "abs_error": 1e-05
+ }
+}

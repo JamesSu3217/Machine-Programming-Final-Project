@@ -1,0 +1,96 @@
+{
+  "seed": "S15",
+  "title": "The drunkard's walk",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "last": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "start": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "maxMoves": {
+      "kind": "fixed",
+      "original": 9
+    },
+    "pRight": {
+      "kind": "probability",
+      "original": 0.6666666666666666,
+      "value": 0.8
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A man walks along a street whose corners are numbered from 0 to {last}. Corner 0 is his home and corner {last} is a bar."
+    },
+    {
+      "id": "F2",
+      "text": "He starts at corner {start}."
+    },
+    {
+      "id": "F3",
+      "text": "Each move, if he is at a corner strictly between 0 and {last}, he walks one block to the next higher corner with probability {pRight}, and one block to the next lower corner otherwise, independently of his earlier moves."
+    },
+    {
+      "id": "F4",
+      "text": "When he reaches his home or the bar, he stays there and makes no more moves."
+    },
+    {
+      "id": "F5",
+      "text": "He makes at most {maxMoves} moves: if after {maxMoves} moves he has reached neither his home nor the bar, he stops where he is."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that he ends up at the bar?"
+  },
+  "return_spec": "an object {end: ..., moves: ...}: end is the corner (0 to {last}) where he stops, and moves is the number of moves he makes",
+  "query": "function(v) { return v.end === {last} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "truncate",
+      "what": "the walk stops after at most {maxMoves} moves (F5); the source's walk goes on until it reaches home or the bar",
+      "why": "exact enumeration needs a bounded number of moves; the number of moves is {maxMoves}, the largest value at which one unit less changes the key answer by more than 2% (convergence rule, applied to every first instance on 2026-12-01): with more moves the probability of ending at the bar has settled within 2% of its limit (the earlier 44 moves gave the same answer as 43, because the bar is reached only after an odd number of moves); steps times states is {maxMoves} x 5 = 45"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probability of a step to the right is {pRight} instead of 2/3",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); it stays above 0.5 as in the source"
+    },
+    {
+      "kind": "other",
+      "what": "the exercise's matrices N, Nc and NR become: the probability of ending at the bar (key question), and the corner where he stops and his number of moves (returned with it), starting from corner {start}",
+      "why": "NR holds absorption probabilities and Nc expected times to absorption; the seed's note turns the matrices into probabilities and expectations, and the start is the matrices' first row"
+    },
+    {
+      "kind": "other",
+      "what": "the walk's setting comes from Example 11.13 (Park Avenue, home at corner 0, bar at corner 4), which the exercise refers to",
+      "why": "the exercise only names the example; the fact list states it in full"
+    }
+  ],
+  "knobs": {
+    "steps": 9,
+    "states": 5
+  },
+  "knobs_note": "steps = the largest number of moves, {maxMoves}; states = the corners 0 to {last} (5), all reachable from corner {start} within {maxMoves} moves",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:01",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {}
+  }
+}

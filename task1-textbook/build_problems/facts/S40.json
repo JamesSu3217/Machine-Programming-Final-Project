@@ -1,0 +1,151 @@
+{
+  "seed": "S40",
+  "title": "Wugs lay eggs",
+  "category": "compute",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "bins": {
+      "kind": "fixed",
+      "original": [
+        0.05,
+        0.15,
+        0.25,
+        0.35,
+        0.45,
+        0.55,
+        0.65,
+        0.75,
+        0.85,
+        0.95
+      ]
+    },
+    "thresholds": {
+      "kind": "fixed",
+      "original": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9
+      ]
+    },
+    "potential": {
+      "kind": "probability",
+      "original": 0.3,
+      "value": 0.15
+    },
+    "stableMean": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.9
+    },
+    "stableConc": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "transientMean": {
+      "kind": "fixed",
+      "original": 0.01
+    },
+    "transientConc": {
+      "kind": "fixed",
+      "original": 100
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A listener learns about wugs, an animal kind she has never met, and the property of laying eggs. The prevalence of the property is the fraction of wugs that lay eggs. It takes one of ten values: {bins[0]}, {bins[1]}, {bins[2]}, {bins[3]}, {bins[4]}, {bins[5]}, {bins[6]}, {bins[7]}, {bins[8]} and {bins[9]}."
+    },
+    {
+      "id": "F2",
+      "text": "Before hearing anything, the listener thinks the kind has a stable cause for the property with probability {potential}, and otherwise only a transient cause."
+    },
+    {
+      "id": "F3",
+      "text": "Given a stable cause, each of the ten prevalence values x has probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = {stableMean} times {stableConc} and b = (1 - {stableMean}) times {stableConc}; that is, a Beta distribution with mean {stableMean} and concentration {stableConc}, evaluated only at the ten values and normalized over them."
+    },
+    {
+      "id": "F4",
+      "text": "Given a transient cause, each of the ten prevalence values x has probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = {transientMean} times {transientConc} and b = (1 - {transientMean}) times {transientConc} (a Beta distribution with mean {transientMean} and concentration {transientConc}, evaluated only at the ten values and normalized over them)."
+    },
+    {
+      "id": "F5",
+      "text": "The listener hears the generic sentence \"Wugs lay eggs.\" Literally, the sentence is true when the prevalence is greater than a threshold. The threshold is unknown to the listener: it is equally likely to be each of the nine values {thresholds[0]}, {thresholds[1]}, {thresholds[2]}, {thresholds[3]}, {thresholds[4]}, {thresholds[5]}, {thresholds[6]}, {thresholds[7]} and {thresholds[8]} (halfway between neighboring prevalence values), independently of the cause and the prevalence."
+    },
+    {
+      "id": "F6",
+      "text": "The listener takes the sentence to be literally true: she keeps only the combinations of cause, prevalence and threshold for which the prevalence is greater than the threshold, each with probability proportional to its probability under F2 to F5, and from them works out the prevalence."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the expected prevalence of laying eggs among wugs, according to the listener after hearing the sentence?"
+  },
+  "return_spec": "a number: the prevalence of the property (one of the ten values in F1) according to the listener",
+  "query": "function(v) { return v; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "the prevalence takes the ten values {bins[0]} to {bins[9]} in steps of 0.1, and the threshold the nine values {thresholds[0]} to {thresholds[8]} halfway between them, instead of the fifty values 0.01, 0.03, ..., 0.99 and the forty-nine thresholds 0.02, 0.04, ..., 0.98 of the source's listener (the drawn prior block uses yet another grid, 0.01, 0.035, 0.06, ...)",
+      "why": "this seed's target tier is T3, so its hand computation must stay below 300 (CONSTRUCTION_PLAN.md section 3); with the source's grid the listener sums over 2 causes x 50 prevalences x 49 thresholds = 4900 combinations. Ten bins built the same way as the source's grid (values at bin midpoints, thresholds halfway between neighboring values, so that no value sits at 0 or 1 where a Beta density may be infinite) give 2 x 10 x 9 = 180"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probability of a stable cause is {potential} instead of 0.3 and the stable cause's mean prevalence is {stableMean} instead of 0.5; the stable cause's concentration {stableConc} and the transient cause's Beta distribution (mean {transientMean}, concentration {transientConc}) are kept",
+      "why": "probabilities are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); a concentration is not a probability, and the transient distribution is fixed by the model itself (the chapter: \"We fix the distribution for the transient cause\"), with a mean of 0.01 that lies outside the 0.05-0.95 grid of new numbers"
+    },
+    {
+      "kind": "other",
+      "what": "the model is the chapter's prior model (a mixture of a stable and a transient cause) together with the listener of its section \"Generic interpretation model\", who hears the generic and infers the prevalence with an unknown threshold; the speaker (endorsement) model of the following code box, which uses another prior (\"carries malaria\") and asks about a speaker, is left out",
+      "why": "the seed's note takes the complete model of the prior with the threshold-semantics listener; the drawn block's prior (potential 0.3, mean 0.5, concentration 10, \"lays eggs\") is the one this listener uses, and the speaker's endorsement is a different situation (only the first is kept, Yibo 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the prior's mixture is written as an explicit choice between a stable and a transient cause, and the source's discretized Beta (the density x^(a-1) (1-x)^(b-1) at each grid value, normalized) is spelled out",
+      "why": "the same model in plain words, with every hidden quantity named"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the listener's expected prevalence; the source displays the listener's whole posterior over the prevalence",
+      "why": "one number that summarizes the source's output; expected values may be key answers (CONSTRUCTION_PLAN.md section 5)"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 180,
+    "evidence": 1
+  },
+  "knobs_note": "hidden combinations = 2 causes x 10 prevalence values x 9 thresholds that the listener sums over; one observation (the generic sentence)",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "materials/problang/chapters/07-generics.md",
+      "lines": [
+        269,
+        347
+      ],
+      "why": "the section \"Generic interpretation model\": the listener with an unknown threshold that the seed's note takes as the complete model, with the same prior as the drawn block"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:44:06",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "equals the source's number": 1
+    }
+  }
+}

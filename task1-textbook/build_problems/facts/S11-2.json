@@ -1,0 +1,126 @@
+{
+  "seed": "S11",
+  "instance": "S11-2",
+  "title": "Why did the student fail?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "pFair": {
+      "kind": "probability",
+      "original": 0.8,
+      "value": 0.75
+    },
+    "pHomework": {
+      "kind": "probability",
+      "original": 0.8,
+      "value": 0.55
+    },
+    "passFairHw": {
+      "kind": "probability",
+      "original": 0.9,
+      "value": 0.95
+    },
+    "passFairNoHw": {
+      "kind": "probability",
+      "original": 0.4,
+      "value": 0.3
+    },
+    "passUnfairHw": {
+      "kind": "probability",
+      "original": 0.6,
+      "value": 0.8
+    },
+    "passUnfairNoHw": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.05
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An exam is fair with probability {pFair}."
+    },
+    {
+      "id": "F2",
+      "text": "Independently of whether the exam is fair, a student does the homework with probability {pHomework}."
+    },
+    {
+      "id": "F3",
+      "text": "The student passes the exam with probability {passFairHw} if the exam is fair and the student did the homework, {passFairNoHw} if the exam is fair and the student did not do the homework, {passUnfairHw} if the exam is unfair and the student did the homework, and {passUnfairNoHw} if the exam is unfair and the student did not do the homework."
+    },
+    {
+      "id": "F4",
+      "text": "The student did not pass the exam."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the student did the homework?"
+  },
+  "return_spec": "an object {doesHomework: ..., examFair: ...}: doesHomework is true if the student did the homework, and examFair is true if the exam is fair",
+  "query": "function(v) { return v.doesHomework ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "every probability is replaced",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "the source's open question (what can you say about why the student failed?) becomes the probability that the student did the homework; whether the exam is fair is returned with it",
+      "why": "the source's model returns both; both are about the same situation, and the first of them is the key question (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the single-student version of the model is used; the later version with mem for many students and exams has only one student and one exam in the seed, which is the same model",
+      "why": "with one student and one exam both versions give the same distribution"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 4,
+    "evidence": 1
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "number_rules": {
+    "order": [
+      [
+        "passFairNoHw",
+        "<",
+        "passFairHw"
+      ],
+      [
+        "passUnfairNoHw",
+        "<",
+        "passUnfairHw"
+      ],
+      [
+        "passUnfairHw",
+        "<",
+        "passFairHw"
+      ],
+      [
+        "passUnfairNoHw",
+        "<",
+        "passFairNoHw"
+      ]
+    ],
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:42:59",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 4,
+    "answer_with_source_numbers": 0.4999999999999999,
+    "answer_with_new_numbers": 0.12300319488817892,
+    "answer_of_first_instance": 0.8368153585544886,
+    "rejected_reasons": {}
+  }
+}

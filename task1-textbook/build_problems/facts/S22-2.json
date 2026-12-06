@@ -1,0 +1,134 @@
+{
+  "seed": "S22",
+  "instance": "S22-2",
+  "title": "One block or two?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "xSize": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "ySize": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "tallHeight": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "pOne": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.45
+    },
+    "pTall": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.05
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A scene of blocks is seen as an image of {xSize} columns and {ySize} rows of pixels. The columns are numbered from left to right starting at 0 (column 0, column 1, and so on), and the rows are row 0 (top) and row 1 (bottom)."
+    },
+    {
+      "id": "F2",
+      "text": "The scene contains exactly one block with probability {pOne}, and exactly two blocks otherwise."
+    },
+    {
+      "id": "F3",
+      "text": "Each block is one pixel wide. It is {tallHeight} pixels tall with probability {pTall}, and one pixel tall otherwise. Its top pixel is in one of the {xSize} columns, each equally likely, and in one of the {ySize} rows, each equally likely. A block's height, column and row are independent of each other."
+    },
+    {
+      "id": "F4",
+      "text": "A block covers its top pixel and, if it is {tallHeight} pixels tall, also the pixel directly below it. A tall block whose top pixel is in row 1 sticks out below the image, so only its pixel in row 1 is seen."
+    },
+    {
+      "id": "F5",
+      "text": "If there are two blocks, each is drawn by F3 independently of the other. They may overlap, and may even cover exactly the same pixels."
+    },
+    {
+      "id": "F6",
+      "text": "All blocks have the same color, which differs from the background color. In the image, a pixel shows the block color if at least one block covers it, and the background color otherwise."
+    },
+    {
+      "id": "F7",
+      "text": "In the observed image, the two pixels of column 1 (in row 0 and in row 1) show the block color, and every other pixel shows the background color."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the scene contains exactly one block?"
+  },
+  "return_spec": "a number: the number of blocks in the scene (1 or 2)",
+  "query": "function(v) { return v === 1 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the scene has one block with probability {pOne} instead of 0.5, and a block is tall with probability {pTall} instead of 0.5; the block's column and row stay uniform, as in the source",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the source's two fair flips are the model's probabilities, and its uniform choice of position is kept like any uniform choice among named options"
+    },
+    {
+      "kind": "other",
+      "what": "the second example of the section, in which the blocks drift left or right between two frames of a movie, is left out",
+      "why": "it observes a second frame with a motion model, a new situation; only the first situation is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the text's suggested variation (blocks that can take more colors) is left out",
+      "why": "it asks the reader to change the model; the problem keeps the model as written"
+    },
+    {
+      "kind": "other",
+      "what": "the source's 'objects' are called blocks, and its numeric colors (0 for the background, 1 for every object) are stated as one block color that differs from the background",
+      "why": "the same model in plain words; the chapter's text speaks of blocks"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list states that a tall block in the bottom row sticks out of the image and is seen only in row 1, that two blocks may overlap, and that a pixel covered by any block shows the block color",
+      "why": "the source's layer function colors only the image's own pixels that a block covers, and the second block is drawn over the first in the same color; the story must state every edge case so that there is only one reading"
+    },
+    {
+      "kind": "other",
+      "what": "with one block, only that block is described; the source also draws a second block's properties but does not render it",
+      "why": "an object that is not rendered does not change the image, so the answer is the same"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 272,
+    "evidence": 8
+  },
+  "knobs_note": "hidden combinations = 16 placements of a single block (4 columns x 2 rows x 2 heights) + 16 x 16 placements of two blocks; evidence = the 8 observed pixels",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/occams-razor.md",
+      "lines": [
+        425,
+        486
+      ],
+      "why": "the chapter's text around the drawn code: a patch that is one 1x2 block or two 1x1 blocks, and the result (a slight preference for one object)"
+    }
+  ],
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:03",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.5925925925925926,
+    "answer_with_new_numbers": 0.1349704752085481,
+    "answer_of_first_instance": 0.19061907073203022,
+    "rejected_reasons": {}
+  }
+}

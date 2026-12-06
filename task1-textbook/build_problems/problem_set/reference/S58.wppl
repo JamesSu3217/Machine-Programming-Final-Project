@@ -1,0 +1,15 @@
+var PARAMS = {"start": 3, "bail": 22, "half": 11, "maxBets": 8, "pWin": 0.45};
+// S58 Smith's mixed strategy (Grinstead & Snell 11.2, exercise 14, with the situation of exercise 13), scaled to a
+// larger bail and at most maxBets bets. Numbers come from PARAMS.
+var stake = function(i) {
+  return i < PARAMS.half ? Math.min(i, PARAMS.half - i) : Math.min(i, PARAMS.bail - i);
+};
+var model = function() {
+  var play = function(i, bets) {
+    if (i === 0 || i === PARAMS.bail || bets === PARAMS.maxBets) { return {fortune: i, bets: bets}; }
+    var a = stake(i);
+    var win = flip(PARAMS.pWin);
+    return play(win ? i + a : i - a, bets + 1);
+  };
+  return play(PARAMS.start, 0);
+};

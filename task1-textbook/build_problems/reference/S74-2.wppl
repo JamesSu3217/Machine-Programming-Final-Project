@@ -1,0 +1,13 @@
+// S74 medical school (Grinstead & Snell 11.2, exercise 18), second instance: a programme of studyYears years of
+// study (instead of the source's 4), followed for at most maxYears years. Numbers come from PARAMS.
+var model = function() {
+  var go = function(year, spent, second) {
+    if (spent === PARAMS.maxYears) { return {outcome: "in school", years: spent, second: second}; }
+    var sec = year === 2 ? second + 1 : second;
+    var what = categorical({ps: PARAMS.rates, vs: ["flunk", "repeat", "move"]});
+    if (what === "flunk") { return {outcome: "flunked", years: spent + 1, second: sec}; }
+    if (what === "move" && year === PARAMS.studyYears) { return {outcome: "graduated", years: spent + 1, second: sec}; }
+    return go(what === "move" ? year + 1 : year, spent + 1, sec);
+  };
+  return go(1, 0, 0);
+};

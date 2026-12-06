@@ -1,0 +1,125 @@
+{
+  "seed": "S51",
+  "instance": "S51-2",
+  "title": "Blickets and backward blocking",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "pBlicket": {
+      "kind": "probability",
+      "original": 0.4,
+      "value": 0.1
+    },
+    "powerBlicket": {
+      "kind": "probability",
+      "original": 0.9,
+      "value": 0.65
+    },
+    "powerNonBlicket": {
+      "kind": "probability",
+      "original": 0.05,
+      "value": 0.25
+    },
+    "background": {
+      "kind": "probability",
+      "original": 0.05,
+      "value": 0.25
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are two blocks, A and B, and a detector. Each block is a 'blicket' with probability {pBlicket}, independently of the other block. Whether a block is a blicket is a fixed property of the block: it is the same on every trial."
+    },
+    {
+      "id": "F2",
+      "text": "On each trial, some blocks are put on the detector together. Each block on the detector makes it go off with probability {powerBlicket} if the block is a blicket and with probability {powerNonBlicket} if it is not."
+    },
+    {
+      "id": "F3",
+      "text": "In addition, on each trial the detector goes off by itself (with or without blocks on it) with probability {background}."
+    },
+    {
+      "id": "F4",
+      "text": "The detector goes off on a trial if at least one of these chances (one per block on it, plus the chance of F3) makes it go off. Given which blocks are blickets, all these chances are independent of each other, within a trial and across trials."
+    },
+    {
+      "id": "F5",
+      "text": "On the first trial, blocks A and B are put on the detector together, and it goes off."
+    },
+    {
+      "id": "F6",
+      "text": "On the second trial, block B alone is put on the detector, and it goes off."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that block A is a blicket?"
+  },
+  "return_spec": "a boolean: true if block A is a blicket, false otherwise",
+  "query": "function(v) { return v ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "every probability is replaced: a block is a blicket with probability {pBlicket}, a blicket makes the detector go off with probability {powerBlicket} and a non-blicket with {powerNonBlicket}, and the detector goes off by itself with probability {background}",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "both trials are observed: A and B together, then B alone (the backward-blocking scenario)",
+      "why": "the seed's note asks for the blicket detector with backward blocking; the chapter's text describes this two-trial scenario and asks the reader to try it by uncommenting the code's second condition, so that line is used"
+    },
+    {
+      "kind": "other",
+      "what": "the source's recursive machine function (the first block's chance, else the rest of the blocks, and with no blocks left the background chance) is stated as 'goes off if at least one of the independent chances makes it go off'",
+      "why": "the same model in plain words: the detector stays off only if every chance fails"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list states that the background chance applies on every trial, also when blocks are on the detector, and that all chances are independent within and across trials",
+      "why": "in the source's code every call of the machine function ends with the background flip when no block has set it off, and every trial draws new flips; the story must state every assumption so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 4,
+    "evidence": 2
+  },
+  "knobs_note": "hidden combinations = 2 x 2 blicket values of A and B; evidence = 2 trials; the chances inside a trial are combined by the noisy-or of each trial (counted as in pilot H01, where only the hidden causes are counted)",
+  "features": {
+    "mem": true,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "number_rules": {
+    "order": [
+      [
+        "powerNonBlicket",
+        "<",
+        "powerBlicket"
+      ]
+    ],
+    "differ_from_first": true
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/conditional-dependence.md",
+      "lines": [
+        416,
+        446
+      ],
+      "why": "the chapter's text around the code: the backward-blocking scenario (A and B together, then B alone) and the instruction to try it"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-30 22:55:59",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 1,
+    "answer_with_source_numbers": 0.44842145791820953,
+    "answer_with_new_numbers": 0.12924231900615832,
+    "answer_of_first_instance": 0.3091604975932632,
+    "rejected_reasons": {}
+  }
+}

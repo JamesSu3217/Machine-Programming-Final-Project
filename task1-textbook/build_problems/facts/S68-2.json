@@ -1,0 +1,123 @@
+{
+  "seed": "S68",
+  "instance": "S68-2",
+  "title": "Learning the head direction of a language",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "grid": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1
+      ]
+    },
+    "trials": {
+      "kind": "fixed",
+      "original": 10
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A simple grammar has three phrase categories: D, N and A. Every phrase has a head of one category. A head of category D takes a complement of category N, and a head N takes a complement A; a head A takes no complement."
+    },
+    {
+      "id": "F2",
+      "text": "A phrase is produced like this: its head category is one of the three, each equally likely. A head that takes no complement forms a one-word phrase [head]. A head that takes a complement forms a two-word phrase, either head-first, [head, complement], or complement-first, [complement, head]. For example, [D, N] is a head-first phrase with head D, and [N, D] is a complement-first phrase with head D."
+    },
+    {
+      "id": "F3",
+      "text": "The language has an overall head direction L, which is unknown: one of the eleven numbers {grid[0]}, {grid[1]}, {grid[2]}, {grid[3]}, {grid[4]}, {grid[5]}, {grid[6]}, {grid[7]}, {grid[8]}, {grid[9]} and {grid[10]}, each equally likely."
+    },
+    {
+      "id": "F4",
+      "text": "Given L, each of the two categories D and N has its own head-first probability x, independently of the other. Each x is one of the same eleven numbers, x = k / {trials} for k = 0, 1, ..., {trials}, with probability C({trials}, k) times P_k times Q_k divided by {trials}! (the factorial of {trials}), where C({trials}, k) is the binomial coefficient, P_k is the product of (L + i) over i from 0 to k - 1 (P_k = 1 when k = 0), and Q_k is the product of (j - L) over j from 1 to {trials} - k (Q_k = 1 when k = {trials}). This is a beta-binomial distribution with {trials} trials and parameters L and 1 - L, divided by {trials}; its mean is L. When L = 0 the category's x is 0 for sure, and when L = 1 it is 1 for sure."
+    },
+    {
+      "id": "F5",
+      "text": "Given the two head-first probabilities, each two-word phrase whose head has category c is head-first with probability x of c and complement-first otherwise. Different phrases are produced independently of each other."
+    },
+    {
+      "id": "F6",
+      "text": "A learner who knows F1 to F5 hears three phrases of the language: [D, N], [N, D] and [N, D]."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "According to the learner, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?"
+  },
+  "return_spec": "a string: \"N second\" if a new phrase with head N is complement-first ([A, N]) and \"N first\" if it is head-first ([N, A]), as the learner infers it",
+  "query": "function(v) { return v === \"N second\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "the language's direction L takes the eleven values {grid[0]}, {grid[1]}, ..., {grid[10]} with equal probability instead of beta(1, 1)",
+      "why": "the discretization rule for continuous parameters on 0 to 1 (CONSTRUCTION_PLAN.md section 3, 2026-11-22); beta(1, 1) is uniform"
+    },
+    {
+      "kind": "discretize",
+      "what": "each category's direction, in the source a draw from dirichlet([L, 1 - L]) (a beta distribution with parameters L and 1 - L for the head-first probability), takes the eleven values k / {trials} with the beta-binomial probabilities of F4 (the share of head-first phrases among {trials} phrases of the category under the source's beta distribution)",
+      "why": "the seed's note asks for discrete direction values; the rule's 'shape of the original distribution on the eleven values' cannot be used as it stands, because this beta density (total concentration 1) is infinite at 0 and 1; the beta-binomial with 10 trials lies on the same eleven values, has the source's mean L and U shape, gives x = 0 or 1 for sure at L = 0 or 1 as the source's distribution does, and has rational probabilities"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list uses each category's head-first probability x; the source stores the complement-first probability (component 1 of the Dirichlet draw, 'N second' when the flip is true), which is 1 - x",
+      "why": "the same model; head-first probabilities make L the mean of x"
+    },
+    {
+      "kind": "other",
+      "what": "category A gets no direction value",
+      "why": "in the source the direction values of A and Adv are drawn but never used, because heads A and Adv take no complement; leaving A's out does not change any probability and keeps the program small enough for exact enumeration"
+    },
+    {
+      "kind": "scale",
+      "what": "the learner hears three phrases: the source's [D, N] and the two phrases with head D among the seven that the first instance drew from the model (six categories) with a fixed random seed, in their order: L is (h mod 11) / 10 with h the sha256 of \"20261123:S68:language\" read as an integer; each of D, N, T and V gets x from F4 given that L by the inverse of its cumulative distribution at u = (h mod 10^12) / 10^12, h the sha256 of \"20261123:S68:direction:<category>\"; phrase i (i = 1 to 7) has head D, N, T or V by h mod 4 (in that order) and is head-first when ((h div 4) mod 10^12) / 10^12 < x of that head, h the sha256 of \"20261123:S68:phrase:i\"; phrases 4 and 6 have head D (both [N, D]), the other five have head T or V, categories this grammar does not have (see the shrink entry)",
+      "why": "more data is this model's natural knob, and the section itself suggests adding phrases; the kept phrases include no phrase with head N, so, as in the source, the learner predicts N's order from another category; the number of phrases does not change the hand computation (see knobs_note)"
+    },
+    {
+      "kind": "other",
+      "what": "the section's follow-up suggestions (more copies of [D, N]; the data [D, N], [T, V], [V, Adv]; adding [V, Adv] or [Adv, V]) are left out; the MCMC of the source becomes exact enumeration",
+      "why": "each suggestion is a different set of observations, a different situation, and only the first is kept (Yibo, 2026-11-23); the added phrases are drawn by rule instead of chosen; the answer is computed exactly"
+    },
+    {
+      "kind": "shrink",
+      "what": "phrase categories that take a complement: four (D, N, T and V, in the source's grammar of six categories D, N, T, V, A and Adv) in the first instance, two here (D and N, in a grammar of the three categories D, N and A); the phrases with heads T or V are dropped with them",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 253 = the table of 11 values of L + 11 x 2 tables of 11 head-first probabilities; three categories with a complement would give 374). The first instance's knob, the number of phrases heard, cannot cross the line because the hand computation does not depend on it, so a second knob is used: the number of categories with a complement, the only one that crosses without changing the eleven-value grids of the discretization rule. The kept categories are the source's chain D -> N -> A: D heads the source's observed phrase [D, N] and N is the category asked about; T, V and Adv go with the five phrases headed by T or V, so the data are the first instance's phrases with head D, nothing new is drawn. The two instances share every number (the grid and the {trials} trials); the new size is not the source's (four categories with a complement)"
+    }
+  ],
+  "knobs": {
+    "normalizations": 23,
+    "table_cells": 11
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (253 in 23 normalizations: the learner's table of 11 values of L, and for each value of L one table of 11 head-first probabilities for each of D and N), written as normalizations times the average table size; the phrase distribution for given directions needs no normalization (its probabilities are 1/3 times x or 1 - x) and is not counted, so the number of phrases heard does not change it",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/hierarchical-models.md",
+      "lines": [
+        507,
+        575
+      ],
+      "why": "the chapter's X-bar example: the model, its single observed phrase [D, N] and the follow-up suggestions about other data"
+    }
+  ],
+  "number_rules": {
+    "min_relative_change": null
+  }
+}

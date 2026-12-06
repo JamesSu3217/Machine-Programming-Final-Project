@@ -1,0 +1,18 @@
+// S28 scientists' models of people (probmods2 chapters/bayesian-data-analysis), discretized and scaled. Numbers come from PARAMS.
+var observerModel = Infer({method: 'enumerate'}, function() {
+  var p = uniformDraw(PARAMS.grid);
+  observe(Binomial({n: PARAMS.spins, p: p}), PARAMS.heads);
+  return binomial(p, PARAMS.predict);
+});
+var skepticalModel = Infer({method: 'enumerate'}, function() {
+  var sameAsFlipping = flip(PARAMS.pSame);
+  var p = sameAsFlipping ? PARAMS.fair : uniformDraw(PARAMS.grid);
+  observe(Binomial({n: PARAMS.spins, p: p}), PARAMS.heads);
+  return binomial(p, PARAMS.predict);
+});
+var model = function() {
+  var name = flip(PARAMS.pObserver) ? "observerModel" : "skepticalModel";
+  var predictive = name === "observerModel" ? observerModel : skepticalModel;
+  map(function(d) { observe(predictive, d); }, PARAMS.data);
+  return name;
+};

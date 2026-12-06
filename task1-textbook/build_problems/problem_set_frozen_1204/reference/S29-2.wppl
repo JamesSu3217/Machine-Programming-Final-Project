@@ -1,0 +1,67 @@
+var PARAMS = {"c2": 2, "c3": 3, "c4": 4, "c5": 5, "c6": 6, "c7": 7, "T": 8, "stay": 2, "timeCost": -0.01, "values": [-10, 0, 10, 20], "noodle": [-10, -10], "k": 4, "alpha": 2};
+// S29 inferring naive or sophisticated hyperbolic discounting from a route (agentmodels 5e-joint-inference), without
+// webppl-agents. Numbers come from PARAMS. x from west (0) to east, y from south (0) to north.
+var rows = ["####V#", "###...", "##D.#.", "###.#.", "###...", "###.#N", "....##", "S##.##"];
+var cell = function(loc) { return rows[7 - loc[1]][loc[0]]; };
+var names = {V: "Veg", D: "Donut N", N: "Noodle", S: "Donut S"};
+var featureAt = function(loc) { var c = cell(loc); return _.has(names, c) ? names[c] : null; };
+var allowed = function(loc) { return loc[0] >= 0 && loc[0] < 6 && loc[1] >= 0 && loc[1] < 8 && cell(loc) !== "#"; };
+var delta = {l: [-1, 0], r: [1, 0], u: [0, 1], d: [0, -1]};
+var same = function(a, b) { return a[0] === b[0] && a[1] === b[1]; };
+var transition = function(s, a) {
+  if (featureAt(s.loc)) {
+    var tar = s.tar + 1;
+    return {loc: s.loc, prev: s.loc, left: s.left, tar: tar, end: tar >= PARAMS.stay - 1};
+  }
+  var left = s.left - 1;
+  var t = [s.loc[0] + delta[a][0], s.loc[1] + delta[a][1]];
+  var loc = allowed(t) ? t : s.loc;
+  var end = left > 1 ? s.end : true;
+  return featureAt(loc) ? {loc: loc, prev: s.loc, left: left, tar: 0, end: end || PARAMS.stay - 1 <= 0}
+                        : {loc: loc, prev: s.loc, left: left, tar: -1, end: end};
+};
+var actionsAt = function(s) {
+  var as = filter(function(a) {
+    var n = transition(s, a).loc;
+    return !same(n, s.loc) && !(s.prev && same(n, s.prev));
+  }, ['l', 'r', 'u', 'd']);
+  return as.length > 0 ? as : ['l'];
+};
+var makeAgent = function(table, naive) {
+  var utility = function(s) { var f = featureAt(s.loc); return f ? table[f][s.tar] : PARAMS.timeCost; };
+  var discount = function(delay) { return 1 / (1 + PARAMS.k * delay); };
+  var act = dp.cache(function(s, delay) {
+    return Infer({method: 'enumerate'}, function() {
+      var a = uniformDraw(actionsAt(s));
+      factor(PARAMS.alpha * expectedUtility(s, a, delay));
+      return a;
+    });
+  });
+  var expectedUtility = dp.cache(function(s, a, delay) {
+    var u = discount(delay) * utility(s);
+    if (s.end) { return u; }
+    var next = transition(s, a);
+    return u + expectation(Infer({method: 'enumerate'}, function() {
+      return expectedUtility(next, sample(act(next, naive ? delay + 1 : 0)), delay + 1);
+    }));
+  });
+  return act;
+};
+// the observed route; the time units left count down from PARAMS.T
+var observed = [
+  [{loc: [3, 1], prev: null, left: PARAMS.T, tar: -1, end: false}, 'u'],
+  [{loc: [3, 2], prev: [3, 1], left: PARAMS.T - 1, tar: -1, end: false}, 'u'],
+  [{loc: [3, 3], prev: [3, 2], left: PARAMS.T - 2, tar: -1, end: false}, 'u'],
+  [{loc: [3, 4], prev: [3, 3], left: PARAMS.T - 3, tar: -1, end: false}, 'u'],
+  [{loc: [3, 5], prev: [3, 4], left: PARAMS.T - 4, tar: -1, end: false}, 'l'],
+  [{loc: [2, 5], prev: [3, 5], left: PARAMS.T - 5, tar: 0, end: false}, 'l'],
+  [{loc: [2, 5], prev: [2, 5], left: PARAMS.T - 5, tar: 1, end: true}, 'l']];
+var model = function() {
+  var donut = [uniformDraw(PARAMS.values), uniformDraw(PARAMS.values)];
+  var veg = [uniformDraw(PARAMS.values), uniformDraw(PARAMS.values)];
+  var table = {"Donut N": donut, "Donut S": donut, "Veg": veg, "Noodle": PARAMS.noodle};
+  var type = uniformDraw(["naive", "sophisticated"]);
+  var act = makeAgent(table, type === "naive");
+  map(function(sa) { observe(act(sa[0], 0), sa[1]); }, observed);
+  return {type: type, vegMinusDonut: sum(veg) - sum(donut)};
+};

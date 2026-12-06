@@ -1,0 +1,162 @@
+{
+  "seed": "S46",
+  "instance": "S46-2",
+  "title": "The boxes are heavy",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "weights": {
+      "kind": "fixed",
+      "original": [
+        2,
+        3,
+        4
+      ]
+    },
+    "nObjects": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "noise": {
+      "kind": "fixed",
+      "original": 0.01
+    },
+    "pColl": {
+      "kind": "probability",
+      "original": 0.8,
+      "value": 0.55
+    },
+    "costHeavy": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "costUnamb": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 10,
+      "min": 5,
+      "max": 15,
+      "value": 13
+    }
+  },
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are {nObjects} objects, a first and a second. Each weighs {weights[0]}, {weights[1]} or {weights[2]} units, each weight equally likely and independently of the other object. The state is the pair of their weights (first object's weight, second object's weight)."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker can say one of four things: nothing; \"The objects are heavy\"; \"The objects are each heavy\"; or \"The objects are together heavy\". Saying nothing costs 0, \"The objects are heavy\" costs {costHeavy}, and each of the other two sentences costs {costUnamb}."
+    },
+    {
+      "id": "F3",
+      "text": "Meanings depend on two thresholds, a distributive threshold d and a collective threshold c. On the distributive reading, a sentence is true if every object weighs more than d. On the collective reading, a sentence is true with a probability: the probability that a normally distributed number with mean equal to the total weight of the objects and standard deviation {noise} is greater than c (the total weight is perceived with this noise)."
+    },
+    {
+      "id": "F4",
+      "text": "Saying nothing is true in every state. \"The objects are each heavy\" has only the distributive reading and \"The objects are together heavy\" only the collective reading. \"The objects are heavy\" is ambiguous: it has the collective reading if the speaker means it collectively and the distributive reading otherwise."
+    },
+    {
+      "id": "F5",
+      "text": "Whenever the thresholds are unknown, d is equally likely to be one less than each possible object weight ({weights[0]} - 1, {weights[1]} - 1 or {weights[2]} - 1), and c is one less than the total weight of a separate random state drawn as in F1, independently of d."
+    },
+    {
+      "id": "F6",
+      "text": "A literal listener who knows d, c and whether \"The objects are heavy\" is meant collectively, and hears an utterance, gives each state a probability proportional to its prior probability (F1) times the probability that the utterance is true in that state (1 or 0 on the distributive reading and for saying nothing, the probability of F3 on the collective reading)."
+    },
+    {
+      "id": "F7",
+      "text": "A speaker who knows the state, d, c and whether she means \"The objects are heavy\" collectively considers the four utterances equally likely beforehand and chooses each with probability proportional to exp({alpha} times (ln L - k)), where L is the probability that the literal listener (F6), with the same d, c and reading, gives to the true state on hearing that utterance, ln is the natural logarithm and k is the utterance's cost (F2). An utterance with L equal to 0 is never chosen."
+    },
+    {
+      "id": "F8",
+      "text": "A pragmatic listener hears the speaker say \"The objects are heavy\". She does not know the state, d, c or the reading the speaker means. Beforehand she takes the reading to be collective with probability {pColl} and distributive otherwise, with the state (F1), d and c (F5) and the reading all independent, and she works out the reading and the state."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the speaker meant \"The objects are heavy\" collectively?"
+  },
+  "return_spec": "an object {coll: ..., state: ...}: coll is true if the speaker meant the collective reading and false for the distributive reading, and state is the list of the two objects' weights [first, second], both according to the pragmatic listener",
+  "query": "function(v) { return v.coll ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "there are {nObjects} objects instead of 3, so 9 states instead of 27; the object weights 2, 3 and 4 and the rules for the two thresholds are kept",
+      "why": "the seed's note: the problem text is long, so the number of states is reduced"
+    },
+    {
+      "kind": "other",
+      "what": "only the source's first condition is kept: the noise level \"0-no\", whose standard deviation is {noise}; the noise levels 1, 2 and 3 are left out",
+      "why": "each noise level is a different situation; for such multi-part problems only the first situation is kept (Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the second code block of the drawn family (the speaker who may know only the total weight, with a utility based on KL divergence) is left out",
+      "why": "it is a further stage of the chapter; its first condition (noise \"0-no\", a speaker who knows the state) gives exactly this model, because the KL divergence from a belief that is certain of the state is minus the log of the literal listener's probability of that state, and its other conditions are different situations"
+    },
+    {
+      "kind": "renumber",
+      "what": "the prior probability of the collective reading is {pColl} instead of 0.8 and the speaker's exponent alpha is {alpha} instead of 10; the costs (0 for saying nothing, {costHeavy} for \"The objects are heavy\", {costUnamb} for the unambiguous sentences), the object weights and the noise are kept",
+      "why": "probabilities and alpha are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); costs, weights and the noise level are not probabilities and define the problem's structure (the source's comment: costs null < ambiguous < unambiguous). Raising the costs as well would make the ambiguous sentence almost never worth saying with 9 states (with the source's alpha 10 and prior 0.8, costs 2 and 3 give a key answer of about 0.01, and the first draw that also redrew the costs gave 0.00008), so the costs stay"
+    },
+    {
+      "kind": "other",
+      "what": "the collective reading uses the exact normal probability; the source computes it with a numerical approximation of the error function (accurate to about 1e-7), and calls the noise parameter a variance although it uses it as the standard deviation",
+      "why": "the chapter's text describes the normal probability that the total exceeds the threshold, which the approximation stands in for; the fact list states what the code computes. With a standard deviation of 0.01 and whole-number totals and thresholds the probability is 1, 1/2 or 0 to within far less than any rounding"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max over alpha times (log probability minus cost), with a uniform utterance prior, is written as one formula, and the state prior's recursion is described as independent weights",
+      "why": "the same model in plain words"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the probability of the collective reading after \"heavy\", which the source plots; the state is returned with it as in the source's listener",
+      "why": "the source's own output for the first condition"
+    }
+  ],
+  "knobs": {
+    "normalizations": 288,
+    "table_cells": 5.21875
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (1503 in 288 normalizations: 17 literal-listener tables of 9 states, 270 speaker tables of 4 utterances, and one pragmatic-listener table of 270 (state, d, c, reading) combinations), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "materials/problang/chapters/06-plurals.md",
+      "lines": [
+        73,
+        117
+      ],
+      "why": "the chapter's text on the utterances, costs and the noisy collective interpretation (the normal probability computed with the error function)"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-30 22:43:14",
+    "draws": 12,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.5663098266777364,
+    "answer_with_new_numbers": 0.27896371695184874,
+    "answer_of_first_instance": 0.3703036468162197,
+    "rejected_reasons": {
+      "answer changes by only 13%": 2,
+      "answer changes by less than 20% from the first instance's": 7,
+      "answer changes by only 14%": 2,
+      "equals the source's number": 1
+    }
+  }
+}

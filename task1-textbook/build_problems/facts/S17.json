@@ -1,0 +1,160 @@
+{
+  "seed": "S17",
+  "title": "Chocolate or champagne?",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "pulls": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "champagne": {
+      "kind": "fixed",
+      "original": 20
+    },
+    "top": {
+      "kind": "fixed",
+      "original": 19
+    },
+    "extra": {
+      "kind": "fixed",
+      "original": 25
+    },
+    "pNothing": {
+      "kind": "probability",
+      "original": 0.7,
+      "value": 0.95
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1000,
+      "min": 1,
+      "max": 3,
+      "value": 2
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An agent plays a machine with two arms, arm 0 and arm 1. It pulls an arm {pulls} times in a row, choosing each time which arm to pull."
+    },
+    {
+      "id": "F2",
+      "text": "Arm 0 always gives chocolate. Arm 1 always gives the same prize every time it is pulled; in fact it gives nothing, but the agent does not know this: the agent believes that arm 1 gives nothing with probability {pNothing} and champagne otherwise."
+    },
+    {
+      "id": "F3",
+      "text": "For the agent, champagne has utility {champagne}, nothing has utility 0, and chocolate has utility u. We do not know u: beforehand we take it to be one of the integers 0, 1, ..., {top} or {extra}, each equally likely."
+    },
+    {
+      "id": "F4",
+      "text": "The utilities of the prizes from all {pulls} pulls count, and nothing else does."
+    },
+    {
+      "id": "F5",
+      "text": "When the agent pulls arm 1, it sees the prize and so learns what arm 1 gives."
+    },
+    {
+      "id": "F6",
+      "text": "The agent plans ahead: the expected utility of a pull is the expected total utility of the prizes still to be received, averaging over its belief about arm 1 (updated with what it has seen) and over its own later choices."
+    },
+    {
+      "id": "F7",
+      "text": "At each decision point the agent chooses an arm with probability proportional to exp({alpha} times the arm's expected utility), and it knows it will choose this way later too."
+    },
+    {
+      "id": "F8",
+      "text": "We observe that the agent's first pull is arm 0."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Given this observation, what is the expected value of the agent's utility u for chocolate?"
+  },
+  "return_spec": "an integer: the agent's utility u for chocolate",
+  "query": "function(v) { return v; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the agent's belief that arm 1 gives nothing is {pNothing} instead of 0.7, and the soft-max exponent alpha is {alpha} instead of 1000; the utilities and the prior on u are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with alpha 1000 the agent's choice is almost deterministic; the utilities and the prior support fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "only the optimal model with time horizon 3 (numberOfTrials = 3) is kept; the source's possibly reward-myopic model and the other horizons (2 to 9) are left out",
+      "why": "Yibo, 2026-11-23: each model and horizon is a different situation and only one is kept; with 2 decision points only one prize counts and exploring has no value, so the first horizon where exploration matters, 3, is used with the optimal model that the source shows first"
+    },
+    {
+      "kind": "other",
+      "what": "the webppl-agents bandit and POMDP agent are written out in F1 to F7 (prize utility received at the next decision point, the agent learning arm 1's prize when it pulls it, planning over its own future soft-max choices)",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the posterior expectation of the chocolate utility",
+      "why": "the source's first plotted feature is this expectation"
+    },
+    {
+      "kind": "other",
+      "what": "the source's horizon numberOfTrials = 3 is stated as {pulls} pulls whose prizes count",
+      "why": "in the library a prize counts at the state after the pull, and the state reached after the second pull ends the game (terminateAfterAction when one time step is left); the action taken there is a formality whose prize never counts"
+    }
+  ],
+  "knobs": {
+    "normalizations": 190,
+    "table_cells": 2.1
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:02",
+    "draws": 2,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 15.454545454545451,
+    "answer_with_new_numbers": 11.410544888643406,
+    "rejected_reasons": {
+      "answer changes by only 10%": 1
+    }
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (399 in 190 normalizations), written as normalizations times the average table size",
+  "source_extra": [
+    {
+      "file": "materials/webppl-agents/src/environments/makeBanditPOMDP.wppl",
+      "lines": [
+        1,
+        70
+      ],
+      "why": "the library's bandit: prize received at the next state, termination when one time step is left"
+    },
+    {
+      "file": "materials/webppl-agents/src/extra/makeBanditAgent.wppl",
+      "lines": [
+        1,
+        14
+      ],
+      "why": "the bandit utility: the prize at the current state, 0 at the start"
+    },
+    {
+      "file": "materials/webppl-agents/src/agents/makePOMDPAgent.wppl",
+      "lines": [
+        202,
+        261
+      ],
+      "why": "the library's optimal POMDP agent (belief updating, soft-max with its own future choices)"
+    },
+    {
+      "file": "materials/agentmodels/chapters/5d-joint-inference.md",
+      "lines": [
+        283,
+        300
+      ],
+      "why": "the chapter's description of the example"
+    }
+  ]
+}

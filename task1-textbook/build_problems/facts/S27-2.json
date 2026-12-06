@@ -1,0 +1,126 @@
+{
+  "seed": "S27",
+  "instance": "S27-2",
+  "title": "Working or workin'?",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T4",
+  "params": {
+    "prior": {
+      "kind": "simplex",
+      "original": [
+        0.3,
+        0.2,
+        0.3,
+        0.2
+      ],
+      "value": [
+        0.25,
+        0.35,
+        0.3,
+        0.1
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 6,
+      "min": 2,
+      "max": 8,
+      "value": 7
+    },
+    "alphaValue": {
+      "kind": "integer",
+      "original": 6,
+      "min": 2,
+      "max": 8,
+      "value": 8
+    },
+    "mu": {
+      "kind": "fixed",
+      "original": [
+        1,
+        2,
+        0,
+        1
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A speaker can present one of four personae: stern (competent, not friendly), cool (competent and friendly), asshole (neither competent nor friendly) and doofus (friendly, not competent)."
+    },
+    {
+      "id": "F2",
+      "text": "Before anything is said, listeners take the speaker's persona to be stern, cool, asshole or doofus with probabilities {prior[0]}, {prior[1]}, {prior[2]} and {prior[3]}."
+    },
+    {
+      "id": "F3",
+      "text": "The speaker pronounces words ending in -ing either with -ng (\"working\") or with -n (\"workin'\"). The -ng variant fits a persona that is competent or not friendly; the -n variant fits a persona that is not competent or friendly."
+    },
+    {
+      "id": "F4",
+      "text": "A literal listener who hears a variant considers only the personae it fits, each with probability proportional to its probability in F2."
+    },
+    {
+      "id": "F5",
+      "text": "A speaker who wants to present a given persona chooses between the two variants, each equally likely beforehand, with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener picks that persona on hearing the variant. A variant that does not fit the persona is never chosen."
+    },
+    {
+      "id": "F6",
+      "text": "The speaker's value system scores the personae: stern {mu[0]}, cool {mu[1]}, asshole {mu[2]} and doofus {mu[3]}. The speaker picks the persona to present with probability proportional to its probability in F2 times exp({alphaValue} s), where s is its score, and then chooses a variant as in F5."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the speaker uses the -ng variant?"
+  },
+  "return_spec": "an object {persona: ..., variant: ...}: persona is the persona the speaker presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"",
+  "query": "function(v) { return v.variant === \"ng\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the prior over personae (0.3, 0.2, 0.3, 0.2 in the source) and the two soft-max exponents (6 and 6) are replaced; the value scores (2 for cool, 1 for stern and doofus, 0 for asshole) are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the scores are the value system itself"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the speaker's overall probability of using -ng, the first result built on the whole model (the value speaker); the literal listener's and the plain speaker's results are steps on the way; the two listeners that follow (informed about the speaker's values, and naive) are left out",
+      "why": "the listeners are different situations; for such multi-part problems only the first situation is kept (Yibo, 2026-11-23); the informed listener's code also passes a probability, not its logarithm, to factor"
+    },
+    {
+      "kind": "other",
+      "what": "the voter prior is used, as in the code as written; the journalist prior, which a comment suggests switching to by hand, is left out; the two variants' costs (both 0) are left out",
+      "why": "the code runs with the voter prior; equal costs cancel"
+    },
+    {
+      "kind": "other",
+      "what": "the value speaker is written as a generative process (pick a persona by F6, then a variant by F5); the persona is returned with the variant",
+      "why": "the source's valueSpeaker sums persona probability times speaker probability, which is this process; both values are about the same situation"
+    }
+  ],
+  "knobs": {
+    "normalizations": 7,
+    "table_cells": 2.857143
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (20 in 7 normalizations), written as normalizations times the average table size",
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:51:00",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.3115587946503672,
+    "answer_with_new_numbers": 0.2183554455695369,
+    "answer_of_first_instance": 0.049171790655865466,
+    "rejected_reasons": {}
+  }
+}

@@ -1,0 +1,19 @@
+var dieProbs = function(die) { return die == 'A' ? [0, 0.2, 0.8] : [0.1, 0.3, 0.6]; };
+var roll = function(die) { return categorical({vs: ['red', 'green', 'blue'], ps: dieProbs(die)}); };
+var teacher = function(die, depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var side = uniformDraw(['red', 'green', 'blue']);
+    condition(sample(learner(side, depth)) == die);
+    return side;
+  });
+};
+var learner = function(side, depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var die = uniformDraw(['A', 'B']);
+    condition(depth == 0 ? side == roll(die) : side == sample(teacher(die, depth - 1)));
+    return die;
+  });
+};
+var model = function() {
+  return sample(learner('green', 2));
+};

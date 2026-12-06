@@ -1,0 +1,33 @@
+var PARAMS = {"levels": 69, "subj": [0.05, 0.1, 0.15, 0.2, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.8, 0.9, 0.9, 0.9, 0.95], "pJohn": 0.15, "uttPrior": [0.6, 0.1, 0.3], "subjNew": [0.15, 0.55, 0.6, 0.95, 0.25, 0.25, 0.95, 0.55, 0.7, 0.95, 0.35, 0.45, 0.05, 0.1, 0.25, 0.05, 0.75, 0.65, 0.85, 0.6, 0.8, 0.65, 0.8, 0.65, 0.1, 0.9, 0.15, 0.45, 0.95, 0.05, 0.1, 0.7, 0.4, 0.15, 0.4, 0.6, 0.4, 0.9, 0.4, 0.85, 0.2, 0.85, 0.7, 0.6, 0.3, 0.4, 0.8, 0.05, 0.95, 0.4, 0.05, 0.1, 0.95, 0.05]};
+// S19 pronoun resolution with subject and parallel strategies (forestdb singh-uyeda-pronouns), 69 noise levels.
+// Numbers come from PARAMS.
+var utterances = ["him", "Fred", "John"];
+var utterancePrior = function() { return categorical({ps: PARAMS.uttPrior, vs: utterances}); };
+var states = ["John", "Fred"];
+var statePrior = function() { return categorical({ps: [PARAMS.pJohn, 1 - PARAMS.pJohn], vs: states}); };
+var subjAll = PARAMS.subj.concat(PARAMS.subjNew);      // the first fifteen levels, then the added ones
+var strategyPrior = function(level) { return flip(subjAll[level]) ? "Subject" : "Parallel"; };
+var meaning = function(utterance, state, strategy) {
+  return utterance === "him" ? (strategy === "Subject" ? state === "John" : state === "Fred") : utterance === state;
+};
+var literalListener = dp.cache(function(utterance, strategy) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    condition(meaning(utterance, state, strategy));
+    return state;
+  });
+});
+var speaker = dp.cache(function(strategy, state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    observe(literalListener(utterance, strategy), state);
+    return utterance;
+  });
+});
+var model = function() {
+  var state = statePrior();
+  var level = randomInteger(PARAMS.levels);
+  var strategy = strategyPrior(level);
+  observe(speaker(strategy, state), "him");
+  return state;
+};

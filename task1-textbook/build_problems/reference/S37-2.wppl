@@ -1,0 +1,40 @@
+// S37 inferring an agent's utilities and belief from pulls of a known arm in a two-arm bandit (agentmodels
+// 4-reasoning-about-agents, second example), optimal POMDP agent, without webppl-agents. Numbers come from PARAMS.
+// The agent's belief is the probability it gives to arm 1 giving champagne (1 informed, 0 after seeing nothing).
+var prizeUtility = function(likesChocolate, prize) {
+  return prize === "chocolate" ? (likesChocolate ? PARAMS.high : PARAMS.low)
+       : (prize === "champagne" ? (likesChocolate ? PARAMS.low : PARAMS.high) : 0);
+};
+var act = dp.cache(function(likesChocolate, belief, pullsLeft) {
+  return Infer({method: 'enumerate'}, function() {
+    var arm = uniformDraw([0, 1]);
+    factor(PARAMS.alpha * expectedUtility(likesChocolate, belief, pullsLeft, arm));
+    return arm;
+  });
+});
+// expected total utility of this pull's prize and the later ones
+var expectedUtility = dp.cache(function(likesChocolate, belief, pullsLeft, arm) {
+  return expectation(Infer({method: 'enumerate'}, function() {
+    var arm1Prize = flip(belief) ? "champagne" : "nothing";
+    var prize = arm === 0 ? "chocolate" : arm1Prize;
+    var u = prizeUtility(likesChocolate, prize);
+    if (pullsLeft === 1) { return u; }
+    var nextBelief = arm === 1 ? (prize === "champagne" ? 1 : 0) : belief;
+    var nextArm = sample(act(likesChocolate, nextBelief, pullsLeft - 1));
+    return u + expectedUtility(likesChocolate, nextBelief, pullsLeft - 1, nextArm);
+  }));
+});
+var model = function() {
+  var likesChocolate = !flip(PARAMS.pChampagneLover);
+  var isInformed = flip(PARAMS.pInformed);
+  var startBelief = isInformed ? 1 : PARAMS.pBelief;
+  // observed: arm 0 (chocolate) on every pull; arm 0 teaches nothing about arm 1, so the belief stays
+  var observePull = function(pullsLeft, belief) {
+    if (pullsLeft > 0) {
+      observe(act(likesChocolate, belief, pullsLeft), 0);
+      observePull(pullsLeft - 1, belief);
+    }
+  };
+  observePull(PARAMS.pulls, startBelief);
+  return {likesChocolate: likesChocolate, isInformed: isInformed};
+};

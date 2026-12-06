@@ -1,0 +1,30 @@
+// S38 noisy-or medical diagnosis network (probmods2 chapters/conditioning, 'Causal Inference in Medical Diagnosis').
+// Numbers come from PARAMS.
+var model = function() {
+  var lungCancer = flip(PARAMS.pLungCancer);
+  var TB = flip(PARAMS.pTB);
+  var cold = flip(PARAMS.pCold);
+  var stomachFlu = flip(PARAMS.pStomachFlu);
+  var other = flip(PARAMS.pOther);
+
+  var cough = ((cold && flip(PARAMS.coughCold)) ||
+               (lungCancer && flip(PARAMS.coughLung)) ||
+               (TB && flip(PARAMS.coughTB)) ||
+               (other && flip(PARAMS.coughOther)));
+
+  var fever = ((cold && flip(PARAMS.feverCold)) ||
+               (stomachFlu && flip(PARAMS.feverFlu)) ||
+               (TB && flip(PARAMS.feverTB)) ||
+               (other && flip(PARAMS.feverOther)));
+
+  var chestPain = ((lungCancer && flip(PARAMS.chestLung)) ||
+                   (TB && flip(PARAMS.chestTB)) ||
+                   (other && flip(PARAMS.chestOther)));
+
+  var shortnessOfBreath = ((lungCancer && flip(PARAMS.breathLung)) ||
+                           (TB && flip(PARAMS.breathTB)) ||
+                           (other && flip(PARAMS.breathOther)));
+
+  condition(cough && fever && chestPain && shortnessOfBreath);
+  return {lungCancer: lungCancer, TB: TB};
+};

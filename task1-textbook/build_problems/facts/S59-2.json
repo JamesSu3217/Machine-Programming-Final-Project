@@ -1,0 +1,129 @@
+{
+  "seed": "S59",
+  "instance": "S59-2",
+  "title": "Small brown box or brown small box?",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T3",
+  "params": {
+    "cards": {
+      "kind": "fixed",
+      "original": [
+        2
+      ]
+    },
+    "pBrown": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.2
+    },
+    "pSmall": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.95
+    },
+    "epsBins": {
+      "kind": "fixed",
+      "original": [
+        0.01,
+        0.162,
+        0.314,
+        0.466,
+        0.618,
+        0.77
+      ]
+    },
+    "epsStep": {
+      "kind": "fixed",
+      "original": 0.04
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A row of {cards[0]} boxes is made as follows. Each box is brown with probability {pBrown} and small with probability {pSmall}, independently of each other and of the other box. The boxes are kept in the order they were made (first, then second). Only rows with exactly one box that is both small and brown are possible: the boxes are conditioned on the row containing exactly one small brown box, the referent."
+    },
+    {
+      "id": "F2",
+      "text": "The adjective \"small\" has a minimum error rate s and the adjective \"brown\" a minimum error rate b. Each of s and b is one of the six values {epsBins[0]}, {epsBins[1]}, {epsBins[2]}, {epsBins[3]}, {epsBins[4]} and {epsBins[5]}, each equally likely, independently of each other and of the row."
+    },
+    {
+      "id": "F3",
+      "text": "Noisy restriction: applying an adjective to a set of m boxes keeps each box independently of the others. A box that has the adjective's property is kept with probability 1 - e and a box that lacks it is kept with probability e, where e is the adjective's minimum error rate plus (m - 1) times {epsStep}. The size m is the number of boxes in the set the adjective is applied to."
+    },
+    {
+      "id": "F4",
+      "text": "Default order (\"small brown box\"): \"brown\" is applied to the whole row first, and then \"small\" is applied to the boxes that \"brown\" kept. Reverse order (\"brown small box\"): \"small\" is applied to the whole row first, and then \"brown\" is applied to the boxes that \"small\" kept. In either order, the referent is correctly classified when it is kept by both restrictions."
+    },
+    {
+      "id": "F5",
+      "text": "For a given row and given s and b, let D be the probability that the referent is correctly classified with the default order and R the probability with the reverse order."
+    },
+    {
+      "id": "F6",
+      "text": "A parameter search considers the row, s and b drawn as in F1 and F2 and keeps only the cases where s is greater than b and D is smaller than R (the reverse order does strictly better)."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Among the kept cases, weighted by their probabilities from F1 and F2, what is the probability that the row has more boxes that are brown but not small than boxes that are small but not brown?"
+  },
+  "return_spec": "a list of objects {brown: ..., small: ...} (true or false each), the boxes of the row from first to last, in the cases kept by the parameter search",
+  "query": "function(v) { var nb = filter(function(x) { return x.brown && !x.small; }, v).length; var ns = filter(function(x) { return x.small && !x.brown; }, v).length; return nb > ns ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "a box is brown with probability {pBrown} and small with probability {pSmall} instead of 0.5 each (flip() in the source); the increase of 0.04 per extra box is kept; the number of boxes and the grid of minimum error rates are changed by the size change (see the shrink entry)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the increase fixes the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the model is the page's last code block, the parameter search, here over rows of {cards[0]} boxes only, as in the page's earlier searches (cardinalities [2]), instead of the last block's 2 to 5 boxes; the earlier blocks (the fixed three-box example with error rates 0.64 and 0.20, and the searches over sets of 2 boxes) build up to it",
+      "why": "the seed is the page's full model, which compares the two orders' probabilities of classifying the referent correctly, as the seed's note says"
+    },
+    {
+      "kind": "other",
+      "what": "the program returns the row of boxes; the source also returns the two error rates (and the row as a string)",
+      "why": "the joint distribution of row and error rates has up to 90 values here (6 rows times 15 pairs of error rates; about 100,000 in the first instance); the key question is about the row"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the probability that the row has more brown-only boxes than small-only boxes among the kept cases; the source displays the table of kept cases",
+      "why": "the page describes two classes of kept cases, more brown boxes than small ones and the reverse; the first class is the key question"
+    },
+    {
+      "kind": "other",
+      "what": "the error rates are the exact decimals {epsBins[0]}, {epsBins[1]}, ..., {epsBins[5]}; the source builds its grid by repeated addition of 0.04 (giving for example 0.21000000000000002)",
+      "why": "the same kind of values without rounding error"
+    },
+    {
+      "kind": "shrink",
+      "what": "number of boxes: 2 to 5 (cardinalities [2, 3, 4, 5]) in the first instance, {cards[0]} here; and, as a second knob, the number of minimum error rates per adjective: 20 (0.01 to 0.77 in steps of 0.04) in the first instance, 6 here, equally spaced from 0.01 to 0.77, the smallest and largest values of the source's grid (step 0.152); rows of {cards[0]} boxes equal the page's earlier searches (cardinalities [2]), the six error rates are not the source's (its grid has 20)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 232); numbers the two instances share are kept; the number of boxes, the size the source itself varies, cannot cross the line alone (rows of 2 boxes with 20 error rates give 2416), so it goes to its smallest non-trivial value, 2, and the error-rate grid is the second knob: 6 values is the largest number below the line (7 give 310); the grid keeps the source's range and is evenly spaced"
+    }
+  ],
+  "knobs": {
+    "normalizations": 2,
+    "table_cells": 116
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (232 in 2 normalizations: the row generator's table of 16 rows of 2 boxes, conditioned on one small brown box, and the search's table of 6 possible rows times 6 times 6 error rates); the probabilities D and R (one forward computation per other box and pair of error rates) have no conditioning and are not counted, written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "materials/forestdb/models/adj-order-appendix.md",
+      "lines": [
+        404,
+        516
+      ],
+      "why": "the page's last code block, the parameter search over sets of 2 to 5 boxes that this fact list follows; it is not in the dossier, which shows only the earlier blocks"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+ "mode": "repair",
+ "model": "deepseek-think",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S62",
+ "level": 3,
+ "category": "process: Tossing a coin until heads, tails, heads",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta keeps a lucky coin in her desk drawer, and she has trained it, or so she claims, to favor heads: on every toss it comes up heads with probability 0.9 and tails otherwise, and no toss has any influence on any other. One afternoon she decides to play a game with it. She tosses the coin again and again, watching for the moment when three tosses in a row come out heads, then tails, then heads, in exactly that order. She counts the game as won on the first occasion this happens, meaning that the latest three tosses read heads, tails, heads and no earlier run of three consecutive tosses already read that way. For instance, if her tosses went heads, heads, tails, tails, heads, tails, heads, the pattern would show up for the first time after 7 tosses. Marta stops tossing the moment the pattern has appeared. She is also impatient, so she never makes more than 26 tosses: if the pattern still has not appeared after 26 tosses, she stops there anyway. What is the expected number of tosses Marta makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {tosses: ..., found: ...}: tosses is the number of tosses Marta makes (at most 26), and found is true if the heads-tails-heads pattern occurred and false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta keeps a lucky coin in her desk drawer, and she has trained it, or so she claims, to favor heads: on every toss it comes up heads with probability 0.9 and tails otherwise, and no toss has any influence on any other. One afternoon she decides to play a game with it. She tosses the coin again and again, watching for the moment when three tosses in a row come out heads, then tails, then heads, in exactly that order. She counts the game as won on the first occasion this happens, meaning that the latest three tosses read heads, tails, heads and no earlier run of three consecutive tosses already read that way. For instance, if her tosses went heads, heads, tails, tails, heads, tails, heads, the pattern would show up for the first time after 7 tosses. Marta stops tossing the moment the pattern has appeared. She is also impatient, so she never makes more than 26 tosses: if the pattern still has not appeared after 26 tosses, she stops there anyway. What is the expected number of tosses Marta makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {tosses: ..., found: ...}: tosses is the number of tosses Marta makes (at most 26), and found is true if the heads-tails-heads pattern occurred and false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var stateAfter = function(n) {\n    var go = function(k, a, b, c) {\n      if (k === 0) {\n        return [a, b, c];\n      } else {\n        var newA = 0.1 * a + 0.1 * c;\n        var newB = 0.9 * a + 0.9 * b;\n        var newC = 0.1 * b;\n        return go(k - 1, newA, newB, newC);\n      }\n    };\n    return go(n, 1, 0, 0);\n  };\n\n  var p_hit = function(t) {\n    var prev = stateAfter(t - 1);\n    return 0.9 * prev[2];\n  };\n\n  var ts = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26];\n\n  var foundOutcomes = map(function(t) {\n    return {tosses: t, found: true};\n  }, ts);\n\n  var foundProbs = map(function(t) {\n    return p_hit(t);\n  }, ts);\n\n  var v26 = stateAfter(26);\n  var timeoutProb = v26[0] + v26[1] + v26[2];\n\n  var allOutcomes = foundOutcomes.concat([{tosses: 26, found: false}]);\n  var allProbs = foundProbs.concat([timeoutProb]);\n\n  var sumFrom = function(xs, i) {\n    if (i >= xs.length) {\n      return 0;\n    } else {\n      return xs[i] + sumFrom(xs, i + 1);\n    }\n  };\n\n  var total = sumFrom(allProbs, 0);\n  var ps = map(function(p) {\n    return p / total;\n  }, allProbs);\n\n  return categorical({vs: allOutcomes, ps: ps});\n};\n```",
+   "usage": {
+    "prompt_tokens": 710,
+    "completion_tokens": 11918,
+    "total_tokens": 12628,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11445
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 710
+   },
+   "latency_s": 54.63,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:21:12-05:00",
+   "code": "var model = function() {\n  var stateAfter = function(n) {\n    var go = function(k, a, b, c) {\n      if (k === 0) {\n        return [a, b, c];\n      } else {\n        var newA = 0.1 * a + 0.1 * c;\n        var newB = 0.9 * a + 0.9 * b;\n        var newC = 0.1 * b;\n        return go(k - 1, newA, newB, newC);\n      }\n    };\n    return go(n, 1, 0, 0);\n  };\n\n  var p_hit = function(t) {\n    var prev = stateAfter(t - 1);\n    return 0.9 * prev[2];\n  };\n\n  var ts = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26];\n\n  var foundOutcomes = map(function(t) {\n    return {tosses: t, found: true};\n  }, ts);\n\n  var foundProbs = map(function(t) {\n    return p_hit(t);\n  }, ts);\n\n  var v26 = stateAfter(26);\n  var timeoutProb = v26[0] + v26[1] + v26[2];\n\n  var allOutcomes = foundOutcomes.concat([{tosses: 26, found: false}]);\n  var allProbs = foundProbs.concat([timeoutProb]);\n\n  var sumFrom = function(xs, i) {\n    if (i >= xs.length) {\n      return 0;\n    } else {\n      return xs[i] + sumFrom(xs, i + 1);\n    }\n  };\n\n  var total = sumFrom(allProbs, 0);\n  var ps = map(function(p) {\n    return p / total;\n  }, allProbs);\n\n  return categorical({vs: allOutcomes, ps: ps});\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.8,
+    "candidate_top": [
+     [
+      "{\"found\":false,\"tosses\":26}",
+      0.110825
+     ],
+     [
+      "{\"found\":true,\"tosses\":4}",
+      0.081
+     ],
+     [
+      "{\"found\":true,\"tosses\":3}",
+      0.081
+     ],
+     [
+      "{\"found\":true,\"tosses\":5}",
+      0.07371
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 12.195281595714592,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.8,
+  "candidate_top": [
+   [
+    "{\"found\":false,\"tosses\":26}",
+    0.110825
+   ],
+   [
+    "{\"found\":true,\"tosses\":4}",
+    0.081
+   ],
+   [
+    "{\"found\":true,\"tosses\":3}",
+    0.081
+   ],
+   [
+    "{\"found\":true,\"tosses\":5}",
+    0.07371
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 12.195281595714592,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

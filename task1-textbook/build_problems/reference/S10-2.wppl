@@ -1,0 +1,46 @@
+// S10-2 lexical uncertainty for term answers (problang chapter 8, section "Lexical Uncertainty"). Numbers come from PARAMS.
+var worlds = ["A", "B", "AB"];
+var powerset = function(set) {
+  if (set.length === 0) { return [[]]; }
+  var r = powerset(set.slice(1));
+  return r.concat(map(function(x) { return [set[0]].concat(x); }, r));
+};
+var beliefStates = map(function(s) { return sort(s); }, filter(function(x) { return x.length > 0; }, powerset(worlds)));
+var beliefPrior = function(k) {
+  return categorical({vs: beliefStates, ps: map(function(s) { return Math.exp(-k * s.length); }, beliefStates)});
+};
+var utterances = ['Anne', 'Bob', 'both', 'Anne or Bob', 'Anne or both', 'Bob or both', 'Anne or Bob or both'];
+var cost = function(u) {
+  var table = {"Anne": 0, "Bob": 0, "both": PARAMS.costAnd, "Anne or Bob": PARAMS.costOr,
+               "Anne or both": PARAMS.costOr + PARAMS.costAnd, "Bob or both": PARAMS.costOr + PARAMS.costAnd,
+               "Anne or Bob or both": 2 * PARAMS.costOr + PARAMS.costAnd};
+  return table[u];
+};
+var lexica = ["exclusive", "inclusive"];
+var meaning = function(u, lex) {
+  var ex = lex === "exclusive";
+  var table = {"Anne": ex ? ["A"] : ["A", "AB"], "Bob": ex ? ["B"] : ["B", "AB"], "both": ["AB"],
+               "Anne or Bob": ex ? ["A", "B"] : worlds, "Anne or both": ["A", "AB"], "Bob or both": ["B", "AB"],
+               "Anne or Bob or both": worlds};
+  return table[u];
+};
+var literalListener = dp.cache(function(u, lex) {
+  return Infer({method: 'enumerate'}, function() { return uniformDraw(meaning(u, lex)); });
+});
+var utility = function(s, u, lex) {
+  return sum(map(function(w) { return literalListener(u, lex).score(w); }, s)) / s.length;
+};
+var speaker = dp.cache(function(s, lex) {
+  return Infer({method: 'enumerate'}, function() {
+    var u = uniformDraw(utterances);
+    factor(PARAMS.alpha * (utility(s, u, lex) - cost(u)));
+    return u;
+  });
+});
+var model = function() {
+  var level = uniformDraw(PARAMS.levels);
+  var lex = uniformDraw(lexica);
+  var s = beliefPrior(level);
+  observe(speaker(s, lex), "Anne");
+  return {beliefState: s, lexicon: lex};
+};

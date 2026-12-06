@@ -1,0 +1,16 @@
+var PARAMS = {"pBlicket": 0.25, "powerBlicket": 0.8, "powerNonBlicket": 0.15, "background": 0.4};
+// S51 blickets and backward blocking (probmods2 chapters/conditional-dependence, 'Of Blickets and Blocking').
+// Numbers come from PARAMS.
+var model = function() {
+  var blicket = mem(function(block) { return flip(PARAMS.pBlicket); });
+  var power = function(block) { return blicket(block) ? PARAMS.powerBlicket : PARAMS.powerNonBlicket; };
+  // each block on the detector gets one chance; with no blocks left, the background chance
+  var machine = function(blocks) {
+    return blocks.length == 0 ?
+      flip(PARAMS.background) :
+      (flip(power(first(blocks))) || machine(rest(blocks)));
+  };
+  condition(machine(['A', 'B']));
+  condition(machine(['B']));
+  return blicket('A');
+};

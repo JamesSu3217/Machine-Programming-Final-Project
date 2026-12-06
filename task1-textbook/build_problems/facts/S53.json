@@ -1,0 +1,244 @@
+{
+  "seed": "S53",
+  "title": "Done on the last useful day",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "T": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "waits": {
+      "kind": "fixed",
+      "original": 8
+    },
+    "workCost": {
+      "kind": "fixed",
+      "original": -1
+    },
+    "waitCost": {
+      "kind": "fixed",
+      "original": -0.1
+    },
+    "rewards": {
+      "kind": "fixed",
+      "original": [
+        0.5,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "discounts": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.5,
+        1,
+        2,
+        4
+      ]
+    },
+    "alpha0": {
+      "kind": "integer",
+      "original": 0.1,
+      "min": 1,
+      "max": 5,
+      "value": 4
+    },
+    "alpha1": {
+      "kind": "integer",
+      "original": 1,
+      "min": 1,
+      "max": 5,
+      "value": 2
+    },
+    "alpha2": {
+      "kind": "integer",
+      "original": 10,
+      "min": 1,
+      "max": 5,
+      "value": 5
+    },
+    "alpha3": {
+      "kind": "integer",
+      "original": 100,
+      "min": 1,
+      "max": 5,
+      "value": 3
+    },
+    "alpha4": {
+      "kind": "integer",
+      "original": 1000,
+      "min": 1,
+      "max": 5,
+      "value": 1
+    },
+    "alphaPrior": {
+      "kind": "simplex",
+      "original": [
+        0.1,
+        0.2,
+        0.2,
+        0.2,
+        0.3
+      ],
+      "value": [
+        0.05,
+        0.05,
+        0.4,
+        0.45,
+        0.05
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An agent has a task to do before a deadline. Time runs in steps numbered from 1 to {T}. At step 1 the task is not done and the agent has waited 0 steps."
+    },
+    {
+      "id": "F2",
+      "text": "At a step at which the task is not done, the agent chooses between two actions: wait, with utility 0, and work, with utility {workCost}. If it waits at a step before step {T}, then at the next step the task is still not done and it has waited one step more. If it works at a step before step {T}, the next step is the reward step."
+    },
+    {
+      "id": "F3",
+      "text": "At the reward step the agent has only one action available (to relax). That step has utility R plus w times {waitCost}, where R is the task's reward and w is the number of steps the agent waited before it worked. The process ends after the reward step."
+    },
+    {
+      "id": "F4",
+      "text": "If the task is still not done at step {T}, the agent again chooses between wait (utility 0) and work (utility {workCost}), but the process ends after step {T} whatever it chooses: working at step {T} is not followed by a reward step."
+    },
+    {
+      "id": "F5",
+      "text": "The reward R is one of {rewards[0]}, {rewards[1]}, {rewards[2]}, {rewards[3]}, {rewards[4]}, {rewards[5]}, {rewards[6]} and {rewards[7]}, each equally likely beforehand."
+    },
+    {
+      "id": "F6",
+      "text": "The agent has a soft-max exponent alpha, which beforehand is {alpha0} with probability {alphaPrior[0]}, {alpha1} with probability {alphaPrior[1]}, {alpha2} with probability {alphaPrior[2]}, {alpha3} with probability {alphaPrior[3]} and {alpha4} with probability {alphaPrior[4]}."
+    },
+    {
+      "id": "F7",
+      "text": "The agent discounts hyperbolically with a rate k: a utility that it expects to receive d steps after the step at which it is deciding counts as that utility times 1 / (1 + k d). The rate k is one of {discounts[0]}, {discounts[1]}, {discounts[2]}, {discounts[3]} and {discounts[4]}, each equally likely beforehand (k = 0 means no discounting). R, alpha and k are independent beforehand."
+    },
+    {
+      "id": "F8",
+      "text": "The value of an action in a situation (the task not done with a given number of steps waited at a given step, or the reward step) at delay d is the action's utility times 1 / (1 + k d), plus, unless the process ends after this step, the expected value at delay d + 1 of the action the agent expects to take in the next situation."
+    },
+    {
+      "id": "F9",
+      "text": "The agent is naive: it expects its future self to choose with the same delays it uses now, that is, in the next situation it expects to take each available action with probability proportional to exp(alpha times that action's value at delay d + 1), and so on later. When it actually stands in a situation, it takes each available action with probability proportional to exp(alpha times the action's value at delay 0)."
+    },
+    {
+      "id": "F10",
+      "text": "We observe that the agent waits at each of the first {waits} steps and works at the step after them."
+    },
+    {
+      "id": "F11",
+      "text": "Consider also a repeat choice: a new choice that the same agent makes, by the rule of F9 and independently of everything else given R, alpha and k, in the situation in which it was seen to work (task not done, {waits} steps waited, the step after the first {waits}). The repeat choice is not observed."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Given the observations, what is the expected value of the reward R?"
+  },
+  "return_spec": "an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the reward R, the soft-max exponent alpha, the discount rate k, and predictWorkLastMinute true if the repeat choice of F11 is work (false if it is wait)",
+  "query": "function(v) { return v.reward; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the prior probabilities of the soft-max exponent are {alphaPrior[0]}, {alphaPrior[1]}, {alphaPrior[2]}, {alphaPrior[3]}, {alphaPrior[4]} instead of 0.1, 0.2, 0.2, 0.2, 0.3, and its five possible values are {alpha0}, {alpha1}, {alpha2}, {alpha3}, {alpha4} instead of 0.1, 1, 10, 100, 1000 (drawn as five different integers from 1 to 5, so they are 1 to 5 in a random order); the reward values, the discount rates, the costs (-1 for work, -0.1 per step waited) and the deadline are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), soft-max exponents included (batch 1 drew them as integers from 1 to 5); with the source's exponents the expected reward moves by at most about 5% whatever the prior probabilities are, so the rule that the key answer changes by 20% could not be met; the rewards, rates, costs and deadline fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "only the Possibly Discounting model is kept (naive hyperbolic discounting with a rate k that may be 0); the source's Optimal Model (k fixed at 0) is left out",
+      "why": "the seed's eligibility note asks for inferring the discounting and the utility; each model is a different situation and the plan keeps one"
+    },
+    {
+      "kind": "other",
+      "what": "only the last point of the source's time series is kept: the posterior after the whole observed sequence (wait at steps 1 to 8, work at step 9); the earlier points (after the first t actions) are left out",
+      "why": "each point of the time series conditions on different observations, a different situation; the last one uses all the data, and the chapter discusses what is inferred when the agent finally works"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the posterior expectation of the reward; alpha, k and the posterior predictive choice at the last chance (predictWorkLastMinute) are returned with it",
+      "why": "the source plots the expectations of reward, predictWorkLastMinute, alpha and discount, reward first; the plan keeps one key question and returns the others with it"
+    },
+    {
+      "kind": "other",
+      "what": "the webppl-agents procrastination world and the naive hyperbolically discounting MDP agent are written out in F1 to F9 (work cost paid at the step of working, the reward with its waiting penalty at the next step, the end of the process at the reward step or at step 10, delays seen from the deciding step, the naive agent's expected future choices)",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the deadline of 10 steps is stated directly; the source calls makeProcrastinationMDP() without a deadline, but its observed states carry the time left (10 down to 1), which is all the agent uses",
+      "why": "the agent's choices are computed from the observed states, so the deadline is the one in the data"
+    },
+    {
+      "kind": "other",
+      "what": "the observed 'relax' at the reward step (step 10) is not among the observations",
+      "why": "the source's time series conditions on at most the first nine observed actions (slice up to the time index), and relax is the only action at the reward step"
+    }
+  ],
+  "knobs": {
+    "normalizations": 19801,
+    "table_cells": 1.565578
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (31000 in 19801 normalizations), written as normalizations times the average table size: the posterior table over reward, alpha, k and the repeat choice (400 cells), and for each of the 200 agents one normalization per decision situation (state and delay; 2 actions while the task is not done, 1 at the reward step), counted in verify/S53.py",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "constraints": [
+      "len(set([alpha0, alpha1, alpha2, alpha3, alpha4])) == 5"
+    ],
+    "min_relative_change": 0.2
+  },
+  "source_extra": [
+    {
+      "file": "materials/agentmodels/chapters/5d-joint-inference.md",
+      "lines": [
+        86,
+        293
+      ],
+      "why": "the whole code box (the world, the utility, the observed data, the priors, the time series) and the chapter's discussion of the result"
+    },
+    {
+      "file": "materials/webppl-agents/src/agents/makeMDPAgent.wppl",
+      "lines": [
+        58,
+        134
+      ],
+      "why": "the library's hyperbolically discounting MDP agent (naive: the future self is expected to act with delay + 1)"
+    },
+    {
+      "file": "materials/agentmodels/chapters/5b-time-inconsistency.md",
+      "lines": [
+        411,
+        434
+      ],
+      "why": "the chapter's description of the Procrastination Problem"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:40:01",
+    "draws": 16,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 6.15694039527104,
+    "answer_with_new_numbers": 3.676207969406262,
+    "rejected_reasons": {
+      "equals the source's number": 4,
+      "constraint failed": 15
+    }
+  }
+}

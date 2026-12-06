@@ -1,0 +1,22 @@
+// S16 two aces, "name an ace" version (Grinstead & Snell 4.3, exercises 2 and 3), scaled up. Numbers come from PARAMS.
+// Only the partner's hand matters: it is a uniformly random set of `hand` cards from the deck.
+// Second instance (36-card deck): the partner's cards are dealt one at a time from the rest of the deck, but a card
+// that is not an ace is recorded only as "other" (which one it is never matters); dealing every card by name, as the
+// first instance does, would give 36 x 35 x ... x 28 enumeration paths.
+var suits = ["hearts", "diamonds", "clubs", "spades"];
+var allAces = map(function(s) { return "ace of " + s; }, suits);
+var model = function() {
+  var deal = function(acesLeft, othersLeft, k) {
+    if (k === 0) { return []; }
+    // every card left in the deck is equally likely: each ace left has weight 1, the non-aces together othersLeft
+    var c = categorical({vs: acesLeft.concat(["other"]),
+                         ps: map(function(a) { return 1; }, acesLeft).concat([othersLeft])});
+    return c === "other" ? deal(acesLeft, othersLeft - 1, k - 1)
+                         : [c].concat(deal(_.without(acesLeft, c), othersLeft, k - 1));
+  };
+  var aces = deal(allAces, PARAMS.deck - allAces.length, PARAMS.hand);
+  condition(aces.length > 0);
+  var named = uniformDraw(aces);
+  condition(named === "ace of hearts");
+  return aces.length;
+};

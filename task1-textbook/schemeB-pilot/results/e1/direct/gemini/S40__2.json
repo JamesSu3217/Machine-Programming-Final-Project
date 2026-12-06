@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S40",
+ "level": 3,
+ "category": "compute: Wugs lay eggs",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is a naturalist who has just been told about a kind of creature called a wug, which she has never encountered before. She is interested in one particular trait: whether a wug lays eggs. The fraction of wugs that lay eggs is called the prevalence of the trait, and Mira knows it must be one of ten possible values: 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85 and 0.95.\n\nBefore she hears anything else, Mira believes that there is a stable cause behind whether wugs lay eggs with probability 0.15, and otherwise she believes there is only a transient cause. If the cause is stable, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.9 times 10 and b = (1 - 0.9) times 10; this is a Beta distribution with mean 0.9 and concentration 10, evaluated only at the ten values and normalized over them. If the cause is transient, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.01 times 100 and b = (1 - 0.01) times 100; this is a Beta distribution with mean 0.01 and concentration 100, evaluated only at the ten values and normalized over them.\n\nMira then hears the generic sentence \"Wugs lay eggs.\" Taken literally, this sentence is true exactly when the prevalence is greater than some threshold. The threshold is unknown to Mira: it is equally likely to be each of the nine values 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 and 0.9, halfway between neighboring prevalence values, and it is independent of the cause and the prevalence.\n\nMira accepts the sentence as literally true. She therefore keeps only those combinations of cause, prevalence and threshold for which the prevalence is greater than the threshold, giving each such combination a probability proportional to its probability under the beliefs described above, and from these remaining combinations she works out the prevalence.\n\nWhat is the expected prevalence of laying eggs among wugs, according to Mira after hearing the sentence?\n\nQuestion: What is the expected prevalence of laying eggs among wugs, according to Mira after hearing the sentence?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected prevalence of laying eggs among wugs after Mira hears the sentence \"Wugs lay eggs,\" we compute the posterior distribution over the ten possible prevalence values $x_i \\in \\{0.05, 0.15, \\dots, 0.95\\}$ for $i = 1, \\dots, 10$.\n\n### 1. Prior Distribution over Prevalence\nMira's prior on the cause is $P(\\text{Stable}) = 0.15$ and $P(\\text{Transient}) = 0.85$.\n\n- **Stable cause ($S$):** With $a = 0.9 \\times 10 = 9$ and $b = 0.1 \\times 10 = 1$, the unnormalized weights are $x_i^{9-1}(1-x_i)^{1-1} = x_i^8$.\n  Summing $x_i^8$ over $i = 1, \\dots, 10$ gives the normalization constant:\n  $$Z_S = \\sum_{i=1}^{10} x_i^8 \\approx 1.078184$$\n\n- **Transient cause ($T$):** With $a = 0.01 \\times 100 = 1$ and $b = 0.99 \\times 100 = 99$, the unnormalized weights are $x_i^{1-1}(1-x_i)^{99-1} = (1-x_i)^{98}$.\n  The dominant term is $0.95^{98} \\approx 0.00656014$, followed by $0.85^{98} \\approx 1.21075 \\times 10^{-7}$, with all other terms being less than $10^{-12}$. Thus:\n  $$Z_T \\approx 0.00656026$$\n  This gives $P(x_2 = 0.15 \\mid T) \\approx 1.84558 \\times 10^{-5}$, and $P(x_i \\mid T)$ is negligible for $i \\ge 3$.\n\nThe marginal prior probability of each prevalence $x_i$ is:\n$$P_{\\text{prior}}(x_i) = 0.15 \\frac{x_i^8}{Z_S} + 0.85 P(x_i \\mid T)$$\n\n### 2. Conditioning on the Generic Sentence\nThe threshold $\\theta$ is uniformly distributed over $\\{0.1, 0.2, \\dots, 0.9\\}$ and independent of the cause and prevalence. For a given prevalence $x_i$, the number of thresholds $\\theta$ satisfying $x_i > \\theta$ is $i - 1$. Therefore, the likelihood of the sentence being true given $x_i$ is $\\frac{i - 1}{9}$.\n\nThe unnormalized posterior weight for $x_i$ is:\n$$W(x_i) = (i - 1) P_{\\text{prior}}(x_i)$$\n\nNote that $W(x_1) = 0$. For $x_2 = 0.15$, $W(x_2) \\approx 1 \\times (3.56 \\times 10^{-8} + 1.5687 \\times 10^{-5}) \\approx 1.5723 \\times 10^{-5}$.\nFor $i = 3, \\dots, 10$, the transient cause contribution is negligible, so:\n$$\\sum_{i=3}^{10} W(x_i) \\approx \\frac{0.15}{Z_S} \\sum_{i=3}^{10} (i - 1) x_i^8 \\approx 0.1391228 \\times 9.0919845 \\approx 1.264902$$\n\nAdding $W(x_2)$, the total posterior normalization constant is:\n$$Z_{\\text{post}} \\approx 1.264918$$\n\n### 3. Expected Prevalence\nThe unnormalized expectation is:\n$$\\sum_{i=2}^{10} x_i W(x_i) \\approx 0.15 W(x_2) + \\frac{0.15}{Z_S} \\sum_{i=3}^{10} (i - 1) x_i^9 \\approx 0.0000024 + 0.1391228 \\times 8.2013423 \\approx 1.1409961$$\n\nDividing by $Z_{\\text{post}}$ gives the posterior expected prevalence:\n$$E[x] = \\frac{1.1409961}{1.264918} \\approx 0.902032$$\n\nFINAL ANSWER: 0.902032",
+ "usage": {
+  "completion_tokens": 1134,
+  "prompt_tokens": 678,
+  "total_tokens": 7404
+ },
+ "latency_s": 22.34,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:20-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.902032,
+  "abs_error": 0.0
+ }
+}

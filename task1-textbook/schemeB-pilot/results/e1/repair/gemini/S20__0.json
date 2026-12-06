@@ -1,0 +1,119 @@
+{
+ "mode": "repair",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S20",
+ "level": 4,
+ "category": "process: Which coin is she tossing?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya keeps a small collection of 8 coins in a wooden box, and each coin has its own name: Anna, Ben, Cara, Dan, Ella, Finn, Gina and Hugo. The coin named Anna is double-headed, so it shows heads on both of its sides. When the other coins are tossed, the chance that they come up heads is 0.35 for Ben, 0.05 for Cara, 0.4 for Dan, 0.6 for Ella, 0.8 for Finn, 0.85 for Gina and 0.55 for Hugo. One day Maya picks one coin from the box at random, with each of the 8 coins equally likely to be picked, and after that she uses only that coin. She tosses the chosen coin 40 times and announces the outcome of every single toss. For the coin she picked, the results of the tosses are independent of one another. Out of the 40 announced results, 27 came up heads and the remaining tosses came up tails. What is the probability that Maya's next toss of the same coin lands heads?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {coin: ..., next: ...}: coin is the name of the chosen coin (\"Anna\" to \"Hugo\") and next is true if the next toss lands heads\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya keeps a small collection of 8 coins in a wooden box, and each coin has its own name: Anna, Ben, Cara, Dan, Ella, Finn, Gina and Hugo. The coin named Anna is double-headed, so it shows heads on both of its sides. When the other coins are tossed, the chance that they come up heads is 0.35 for Ben, 0.05 for Cara, 0.4 for Dan, 0.6 for Ella, 0.8 for Finn, 0.85 for Gina and 0.55 for Hugo. One day Maya picks one coin from the box at random, with each of the 8 coins equally likely to be picked, and after that she uses only that coin. She tosses the chosen coin 40 times and announces the outcome of every single toss. For the coin she picked, the results of the tosses are independent of one another. Out of the 40 announced results, 27 came up heads and the remaining tosses came up tails. What is the probability that Maya's next toss of the same coin lands heads?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {coin: ..., next: ...}: coin is the name of the chosen coin (\"Anna\" to \"Hugo\") and next is true if the next toss lands heads\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var coins = [\n    {name: \"Anna\", p: 1.0},\n    {name: \"Ben\", p: 0.35},\n    {name: \"Cara\", p: 0.05},\n    {name: \"Dan\", p: 0.4},\n    {name: \"Ella\", p: 0.6},\n    {name: \"Finn\", p: 0.8},\n    {name: \"Gina\", p: 0.85},\n    {name: \"Hugo\", p: 0.55}\n  ];\n\n  var chosen = uniformDraw(coins);\n  observe(Binomial({p: chosen.p, n: 40}), 27);\n  var next = flip(chosen.p);\n\n  return {coin: chosen.name, next: next};\n};\n```",
+   "usage": {
+    "completion_tokens": 206,
+    "prompt_tokens": 717,
+    "total_tokens": 1519
+   },
+   "latency_s": 3.45,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:39:28-05:00",
+   "code": "var model = function() {\n  var coins = [\n    {name: \"Anna\", p: 1.0},\n    {name: \"Ben\", p: 0.35},\n    {name: \"Cara\", p: 0.05},\n    {name: \"Dan\", p: 0.4},\n    {name: \"Ella\", p: 0.6},\n    {name: \"Finn\", p: 0.8},\n    {name: \"Gina\", p: 0.85},\n    {name: \"Hugo\", p: 0.55}\n  ];\n\n  var chosen = uniformDraw(coins);\n  observe(Binomial({p: chosen.p, n: 40}), 27);\n  var next = flip(chosen.p);\n\n  return {coin: chosen.name, next: next};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.42,
+    "candidate_top": [
+     [
+      "{\"coin\":\"Ella\",\"next\":true}",
+      0.339265
+     ],
+     [
+      "{\"coin\":\"Ella\",\"next\":false}",
+      0.226177
+     ],
+     [
+      "{\"coin\":\"Hugo\",\"next\":true}",
+      0.137228
+     ],
+     [
+      "{\"coin\":\"Finn\",\"next\":true}",
+      0.130447
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.6246887840634101,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.42,
+  "candidate_top": [
+   [
+    "{\"coin\":\"Ella\",\"next\":true}",
+    0.339265
+   ],
+   [
+    "{\"coin\":\"Ella\",\"next\":false}",
+    0.226177
+   ],
+   [
+    "{\"coin\":\"Hugo\",\"next\":true}",
+    0.137228
+   ],
+   [
+    "{\"coin\":\"Finn\",\"next\":true}",
+    0.130447
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.6246887840634101,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 0.22,
+   "candidate_top": [
+    [
+     "{\"coin\":\"Ella\",\"next\":true}",
+     0.339265
+    ],
+    [
+     "{\"coin\":\"Ella\",\"next\":false}",
+     0.226177
+    ],
+    [
+     "{\"coin\":\"Hugo\",\"next\":true}",
+     0.137228
+    ],
+    [
+     "{\"coin\":\"Finn\",\"next\":true}",
+     0.130447
+    ]
+   ]
+  },
+  "key": {
+   "status": "pass",
+   "value": 0.6246887840634101,
+   "abs_error": 0.0
+  }
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "gpt",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S42-2",
+ "level": 3,
+ "category": "process: Professions down five generations",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the town of Ashford, every man works in one of three trades: he is either a professional, a skilled laborer, or an unskilled laborer. Thomas is an unskilled laborer, and every man in Ashford has at least one son. The trade a son takes up depends only on the trade of his father. Among the sons of professional men, a fraction 0.6 become professionals, a fraction 0.2 become skilled laborers, and a fraction 0.2 become unskilled laborers. Among the sons of skilled laborers, a fraction 0.05 become professionals, a fraction 0.65 become skilled laborers, and a fraction 0.3 become unskilled laborers. Among the sons of unskilled laborers, a fraction 0.2 become professionals, a fraction 0.45 become skilled laborers, and a fraction 0.35 become unskilled laborers. Starting from Thomas, we follow his family line by choosing one of his sons at random, then choosing one of that son's sons at random, and so on, for 2 generations. What is the probability that the descendant reached after 2 generations is a professional?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a list of 2 strings, the professions of the chosen son, grandson, and so on, in order, each \"professional\", \"skilled\" or \"unskilled\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the town of Ashford, every man works in one of three trades: he is either a professional, a skilled laborer, or an unskilled laborer. Thomas is an unskilled laborer, and every man in Ashford has at least one son. The trade a son takes up depends only on the trade of his father. Among the sons of professional men, a fraction 0.6 become professionals, a fraction 0.2 become skilled laborers, and a fraction 0.2 become unskilled laborers. Among the sons of skilled laborers, a fraction 0.05 become professionals, a fraction 0.65 become skilled laborers, and a fraction 0.3 become unskilled laborers. Among the sons of unskilled laborers, a fraction 0.2 become professionals, a fraction 0.45 become skilled laborers, and a fraction 0.35 become unskilled laborers. Starting from Thomas, we follow his family line by choosing one of his sons at random, then choosing one of that son's sons at random, and so on, for 2 generations. What is the probability that the descendant reached after 2 generations is a professional?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a list of 2 strings, the professions of the chosen son, grandson, and so on, in order, each \"professional\", \"skilled\" or \"unskilled\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var trades = [\"professional\", \"skilled\", \"unskilled\"];\n\n  var sonTrade = function(fatherTrade) {\n    var probabilities =\n      fatherTrade === \"professional\" ? [0.6, 0.2, 0.2] :\n      fatherTrade === \"skilled\" ? [0.05, 0.65, 0.3] :\n      [0.2, 0.45, 0.35];\n\n    return categorical({vs: trades, ps: probabilities});\n  };\n\n  var son = sonTrade(\"unskilled\");\n  var grandson = sonTrade(son);\n\n  return [son, grandson];\n};\n```",
+   "usage": {
+    "prompt_tokens": 695,
+    "completion_tokens": 151,
+    "total_tokens": 846,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 2.69,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:10:29-05:00",
+   "code": "var model = function() {\n  var trades = [\"professional\", \"skilled\", \"unskilled\"];\n\n  var sonTrade = function(fatherTrade) {\n    var probabilities =\n      fatherTrade === \"professional\" ? [0.6, 0.2, 0.2] :\n      fatherTrade === \"skilled\" ? [0.05, 0.65, 0.3] :\n      [0.2, 0.45, 0.35];\n\n    return categorical({vs: trades, ps: probabilities});\n  };\n\n  var son = sonTrade(\"unskilled\");\n  var grandson = sonTrade(son);\n\n  return [son, grandson];\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.42,
+    "candidate_top": [
+     [
+      "[\"skilled\",\"skilled\"]",
+      0.2925
+     ],
+     [
+      "[\"unskilled\",\"skilled\"]",
+      0.1575
+     ],
+     [
+      "[\"skilled\",\"unskilled\"]",
+      0.135
+     ],
+     [
+      "[\"unskilled\",\"unskilled\"]",
+      0.1225
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.2125,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.42,
+  "candidate_top": [
+   [
+    "[\"skilled\",\"skilled\"]",
+    0.2925
+   ],
+   [
+    "[\"unskilled\",\"skilled\"]",
+    0.1575
+   ],
+   [
+    "[\"skilled\",\"unskilled\"]",
+    0.135
+   ],
+   [
+    "[\"unskilled\",\"unskilled\"]",
+    0.1225
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.2125,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

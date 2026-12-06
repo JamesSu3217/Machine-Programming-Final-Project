@@ -1,0 +1,144 @@
+{
+  "seed": "S08",
+  "title": "Does Bob want something today?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "pNice": {
+      "kind": "probability",
+      "original": 0.7,
+      "value": 0.6
+    },
+    "wantNice": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.1
+    },
+    "wantNotNice": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.2
+    },
+    "smileWant": {
+      "kind": "probability",
+      "original": 0.8,
+      "value": 0.9
+    },
+    "smileNoWant": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.6
+    },
+    "smileNice": {
+      "kind": "probability",
+      "original": 0.8,
+      "value": 0.65
+    },
+    "smileNotNice": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.2
+    },
+    "days": {
+      "kind": "integer",
+      "original": 5,
+      "min": 3,
+      "max": 6,
+      "value": 6
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Bob is nice with probability {pNice}. Whether he is nice does not change from day to day."
+    },
+    {
+      "id": "F2",
+      "text": "Each day, Bob wants something from you with probability {wantNice} if he is nice and {wantNotNice} if he is not nice, independently of the other days."
+    },
+    {
+      "id": "F3",
+      "text": "When you see Bob, there are two separate chances that make him smile. The first depends on whether he wants something from you that day: it makes him smile with probability {smileWant} if he does and {smileNoWant} if he does not."
+    },
+    {
+      "id": "F4",
+      "text": "The second chance depends on whether Bob is nice: it makes him smile with probability {smileNice} if he is nice and {smileNotNice} if he is not."
+    },
+    {
+      "id": "F5",
+      "text": "Bob smiles if at least one of the two chances makes him smile. Given whether Bob is nice and whether he wants something that day, the two chances are independent of each other and of the chances on other days."
+    },
+    {
+      "id": "F6",
+      "text": "This week you saw Bob once on each of {days} earlier days, and he did not smile any of those times."
+    },
+    {
+      "id": "F7",
+      "text": "Today you see Bob, and he smiles."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that Bob wants something from you today?"
+  },
+  "return_spec": "an object {wantsToday: ..., nice: ...}: wantsToday is true if Bob wants something from you today, and nice is true if Bob is nice",
+  "query": "function(v) { return v.wantsToday ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "every probability is replaced, and Bob was seen not smiling on {days} earlier days instead of 5",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "the two reasons to smile are combined as in the seed's solution code: Bob smiles if either chance makes him smile (F3 to F5)",
+      "why": "the exercise text says people smile more when they want something and nice people smile more, but leaves open how the two combine; the seed's code fixes it"
+    },
+    {
+      "kind": "other",
+      "what": "each earlier sighting is on a separate day, with its own chance of wanting something",
+      "why": "the solution code draws a new wish for each sighting; saying 'once on each day' gives that one reading"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": "2 ** (1 + 3 * ({days} + 1))",
+    "evidence": "{days} + 1"
+  },
+  "features": {
+    "mem": true,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:30:58",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 3,
+    "answer_with_source_numbers": 0.5198043941817112,
+    "answer_with_new_numbers": 0.24984382428903623,
+    "rejected_reasons": {
+      "equals the source's number": 1
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "wantNice",
+        "<",
+        "wantNotNice"
+      ],
+      [
+        "smileNoWant",
+        "<",
+        "smileWant"
+      ],
+      [
+        "smileNotNice",
+        "<",
+        "smileNice"
+      ]
+    ]
+  }
+}

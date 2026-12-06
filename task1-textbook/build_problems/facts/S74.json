@@ -1,0 +1,108 @@
+{
+  "seed": "S74",
+  "title": "Getting through medical school",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "studyYears": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "rates": {
+      "kind": "simplex",
+      "original": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "value": [
+        0.2,
+        0.05,
+        0.75
+      ]
+    },
+    "maxYears": {
+      "kind": "fixed",
+      "original": 6
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A medical school has {studyYears} years of study, numbered 1 to {studyYears}. A beginning student starts in year 1 of study."
+    },
+    {
+      "id": "F2",
+      "text": "Each year that the student is in school, she flunks out with probability {rates[0]}, has to repeat the year with probability {rates[1]}, and moves on to the next year of study with probability {rates[2]}. In year {studyYears} of study, moving on means graduating. What happens in a year is independent of what happened in earlier years."
+    },
+    {
+      "id": "F3",
+      "text": "A student who flunks out or graduates leaves the school for good. A student who repeats a year spends the next year in the same year of study."
+    },
+    {
+      "id": "F4",
+      "text": "The student is followed for at most {maxYears} years in school: if after {maxYears} years she has neither flunked out nor graduated, we stop following her, and she counts as still in school."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the student graduates?"
+  },
+  "return_spec": "an object {outcome: ..., years: ..., second: ...}: outcome is \"graduated\", \"flunked\" or \"in school\" (still in school after {maxYears} years), years is the number of years she spends in school (every year counts, repeated years included, also the year in which she flunks out or graduates; at most {maxYears}), and second is the number of those years she spends in year 2 of study",
+  "query": "function(v) { return v.outcome === \"graduated\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "truncate",
+      "what": "the student is followed for at most {maxYears} years (F4); the source's absorbing chain runs until she flunks out or graduates",
+      "why": "repeating a year can go on without a bound, and exact enumeration needs a bounded number of years; the limit of {maxYears} years is set by the convergence rule (next entry); steps times states is {maxYears} x 6 = 36 (states F, 1, 2, 3, 4, G), below the T3/T4 line of 300 (CONSTRUCTION_PLAN.md section 3)"
+    },
+    {
+      "kind": "truncate",
+      "what": "the year limit is {maxYears}, the largest value at which one unit less changes the key answer by more than 2% (convergence rule, applied to every first instance on 2026-12-01)",
+      "why": "a first version followed her for 8 years, but there one year less changed the probability of graduating by only 0.02% and more years change it by less than 0.01%: the answer had settled, so the extra years would be counted as work without changing it; with {maxYears} years one year less changes it by 2.04%, with 7 years by 0.2%"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probabilities of flunking out, repeating and moving on are {rates[0]}, {rates[1]} and {rates[2]} instead of q = .1, r = .2 and p = .7",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "part (c), the probability of graduating, is the key question; part (b)'s two times (years in the second year, years in medical school) are returned with it; part (a), forming the transition matrix, is left out",
+      "why": "(b) and (c) are quantities of the same situation, so both are kept, and the key question is the source's only probability question (Yibo, 2026-11-23); the matrix is a step towards the answers, not a quantity"
+    },
+    {
+      "kind": "other",
+      "what": "'a certain four-year medical school in northern New England' becomes a medical school with {studyYears} years of study; the states F, 1, 2, 3, 4 and G become the outcome and the year of study",
+      "why": "the place does not matter; the story states the same states in words"
+    },
+    {
+      "kind": "other",
+      "what": "F2 and F3 state that the years are independent and what flunking out, repeating and graduating mean for the next year",
+      "why": "the source's process is a Markov chain; this says it in plain words so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "steps": 6,
+    "states": 6
+  },
+  "knobs_note": "states = F, years 1 to 4 and G (6); steps = the {maxYears} years followed",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:47:42",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "equals the source's number": 1
+    }
+  }
+}

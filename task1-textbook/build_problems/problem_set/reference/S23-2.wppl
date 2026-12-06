@@ -1,0 +1,41 @@
+var PARAMS = {"p_lungCancer": 0.45, "p_cold": 0.35, "p_asthma": 0.1, "p_allergy": 0.55, "p_flu": 0.1, "p_bronchitis": 0.4, "p_pneumonia": 0.3, "p_sinusitis": 0.6, "lungCancer_cough": 0.05, "lungCancer_wheezing": 0.1, "lungCancer_fatigue": 0.2, "cold_cough": 0.35, "cold_sneezing": 0.05, "cold_soreThroat": 0.85, "asthma_cough": 0.9, "asthma_wheezing": 0.95, "allergy_sneezing": 0.7, "allergy_wheezing": 0.85, "flu_cough": 0.95, "flu_fatigue": 0.4, "flu_soreThroat": 0.95, "bronchitis_cough": 0.7, "bronchitis_wheezing": 0.55, "bronchitis_fatigue": 0.65, "pneumonia_cough": 0.55, "pneumonia_fatigue": 0.05, "sinusitis_cough": 0.05, "sinusitis_sneezing": 0.65, "sinusitis_soreThroat": 0.7};
+// S23 cough model, conditioning version (probmods2 solutions/conditioning, exercise 2b), scaled up with more
+// conditions and symptoms (eight conditions in this second instance). Numbers come from PARAMS.
+var model = function() {
+  var lungCancer = flip(PARAMS.p_lungCancer);
+  var cold = flip(PARAMS.p_cold);
+  var asthma = flip(PARAMS.p_asthma);
+  var allergy = flip(PARAMS.p_allergy);
+  var flu = flip(PARAMS.p_flu);
+  var bronchitis = flip(PARAMS.p_bronchitis);
+  var pneumonia = flip(PARAMS.p_pneumonia);
+  var sinusitis = flip(PARAMS.p_sinusitis);
+  var cough = (lungCancer && flip(PARAMS.lungCancer_cough)) ||
+      (cold && flip(PARAMS.cold_cough)) ||
+      (asthma && flip(PARAMS.asthma_cough)) ||
+      (flu && flip(PARAMS.flu_cough)) ||
+      (bronchitis && flip(PARAMS.bronchitis_cough)) ||
+      (pneumonia && flip(PARAMS.pneumonia_cough)) ||
+      (sinusitis && flip(PARAMS.sinusitis_cough));
+  condition(cough === true);
+  var wheezing = (lungCancer && flip(PARAMS.lungCancer_wheezing)) ||
+      (asthma && flip(PARAMS.asthma_wheezing)) ||
+      (allergy && flip(PARAMS.allergy_wheezing)) ||
+      (bronchitis && flip(PARAMS.bronchitis_wheezing));
+  condition(wheezing === true);
+  var sneezing = (cold && flip(PARAMS.cold_sneezing)) ||
+      (allergy && flip(PARAMS.allergy_sneezing)) ||
+      (sinusitis && flip(PARAMS.sinusitis_sneezing));
+  condition(sneezing === false);
+  var fatigue = (lungCancer && flip(PARAMS.lungCancer_fatigue)) ||
+      (flu && flip(PARAMS.flu_fatigue)) ||
+      (bronchitis && flip(PARAMS.bronchitis_fatigue)) ||
+      (pneumonia && flip(PARAMS.pneumonia_fatigue));
+  condition(fatigue === false);
+  var soreThroat = (cold && flip(PARAMS.cold_soreThroat)) ||
+      (flu && flip(PARAMS.flu_soreThroat)) ||
+      (sinusitis && flip(PARAMS.sinusitis_soreThroat));
+  condition(soreThroat === false);
+  return {lungCancer: lungCancer, cold: cold, asthma: asthma, allergy: allergy, flu: flu, bronchitis: bronchitis,
+          pneumonia: pneumonia, sinusitis: sinusitis};
+};

@@ -1,0 +1,83 @@
+{
+  "seed": "S48",
+  "title": "Balls between two urns until one urn is empty or full",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "balls": {
+      "kind": "fixed",
+      "original": 16
+    },
+    "start": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "maxSteps": {
+      "kind": "fixed",
+      "original": 20
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Two urns, called the first urn and the second urn, contain {balls} balls between them. At the start the first urn holds {start} ball and the second urn holds all the other balls."
+    },
+    {
+      "id": "F2",
+      "text": "At each step, one of the {balls} balls is chosen at random, each ball being equally likely, and it is moved from the urn it is in into the other urn. The choices at different steps are independent of each other."
+    },
+    {
+      "id": "F3",
+      "text": "As soon as the first urn is empty (it holds 0 balls) or full (it holds all {balls} balls), the process stops and no more steps are made."
+    },
+    {
+      "id": "F4",
+      "text": "At most {maxSteps} steps are made: if after {maxSteps} steps the first urn is neither empty nor full, the process stops there."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the process stops because the first urn has become empty?"
+  },
+  "return_spec": "an object {end: ..., steps: ...}: end is the number of balls in the first urn when the process stops (0 to {balls}), and steps is the number of steps made (0 to {maxSteps})",
+  "query": "function(v) { return v.end === 0 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "the urns hold {balls} balls instead of 4, so that the states (balls in the first urn) are 0 to {balls} instead of 0 to 4",
+      "why": "this seed is scaled up toward tier T4 (CONSTRUCTION_PLAN.md section 3): steps times states becomes 20 x 17 = 340; with 4 balls the walk branches at every step among only 5 states, so the 300 needed for T4 would take about 60 steps and far more than 2^22 paths (S15's limit), whereas more balls give more states for the same number of steps; all 17 states can be reached within 20 steps from the start"
+    },
+    {
+      "kind": "truncate",
+      "what": "at most {maxSteps} steps are made (F4); the source's absorbing chain runs until it reaches 0 or 4",
+      "why": "exact enumeration needs a bounded number of steps; each step has two possible moves, so 20 steps give about 190,000 paths, well inside 2^22"
+    },
+    {
+      "kind": "other",
+      "what": "the matrices N, Nc and NR become: the probability that the process stops with the first urn empty (key question), with the number of balls in the first urn when it stops and the number of steps made (returned with it), starting from {start} ball in the first urn",
+      "why": "NR holds absorption probabilities and Nc expected times to absorption; the seed's note turns them into probabilities and step counts, and the start is the matrices' first row (state 1), as for S15; 'interpret the results' asks for no number"
+    },
+    {
+      "kind": "other",
+      "what": "the setting of Example 11.8 (two urns, a ball chosen at random and moved to the other urn, the state being the number of balls in the first urn) is stated in full, and making states 0 and 4 absorbing is said as: the process stops when the first urn is empty or full",
+      "why": "the exercise only names the example; what happens after absorption does not change the question"
+    },
+    {
+      "kind": "other",
+      "what": "F2 states that the choices at different steps are independent",
+      "why": "the source's process is a Markov chain; this says it in plain words so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "steps": 20,
+    "states": 17
+  },
+  "knobs_note": "states = the possible numbers of balls in the first urn, 0 to {balls} (17), all reachable from {start} within {maxSteps} steps",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  }
+}

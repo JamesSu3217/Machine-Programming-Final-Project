@@ -1,0 +1,31 @@
+// S49 gradable adjective "expensive" and vagueness resolution (problang chapter 5, application 1), with the
+// chapter's small price table. Numbers come from PARAMS.
+var prices = PARAMS.prices;
+var statePrior = function() { return categorical({ps: PARAMS.pricePrior, vs: prices}); };
+var thetaPrior = function() { return uniformDraw(prices); };
+var utterances = ["expensive", ""];
+var cost = {"expensive": PARAMS.costExpensive, "": 0};
+var utterancePrior = function() { return uniformDraw(utterances); };
+var meaning = function(utterance, price, theta) {
+  return utterance === "expensive" ? price >= theta : true;
+};
+var literalListener = dp.cache(function(utterance, theta) {
+  return Infer({method: 'enumerate'}, function() {
+    var price = statePrior();
+    condition(meaning(utterance, price, theta));
+    return price;
+  });
+});
+var speaker = dp.cache(function(price, theta) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    factor(PARAMS.alpha * (literalListener(utterance, theta).score(price) - cost[utterance]));
+    return utterance;
+  });
+});
+var model = function() {
+  var price = statePrior();
+  var theta = thetaPrior();
+  observe(speaker(price, theta), "expensive");
+  return {price: price, theta: theta};
+};

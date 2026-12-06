@@ -1,0 +1,90 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S67",
+ "level": 4,
+ "category": "nested: A second offer after a rejection",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAlice and Bob are playing a bargaining game over a 10 dollar prize. Alice is the proposer and Bob is the responder. Alice must offer Bob a whole number of dollars x, where x can be any integer from 0 to 10. If Bob accepts the offer, he receives x dollars and Alice keeps the remaining 10 - x dollars. If Bob rejects it, neither player gets anything.\n\nBob has a personal spitefulness parameter called alpha. When Alice offers him x dollars, Bob accepts with probability (x / 10) raised to the power alpha. This means an offer of 0 dollars is always rejected and an offer of 10 dollars is always accepted. For any fixed value of alpha, Bob's decisions in different rounds of the game are independent of each other.\n\nAlice does not know Bob's true alpha. Before they begin playing, she believes alpha is equally likely to be any one of the 46 numbers from 0.5 to 5 in steps of 0.1.\n\nIn the first round, Alice offered Bob 7 dollars, and Bob rejected the offer. Alice then updates her belief about alpha using Bayes' rule based on this rejection.\n\nA second round is played with the same Bob, who still has the same alpha. To decide her second offer, Alice uses the following procedure: first, she draws a value of alpha from her updated belief; then, treating that drawn value as if it were Bob's true alpha, she chooses her offer as a soft maximizer. Specifically, each possible offer x from 0 to 10 starts out equally likely and is then weighted by the expected value of e raised to Alice's reward, where her reward is 10 - x if Bob accepts and 0 if Bob rejects. Thus, the probability that Alice offers x is proportional to p * e^(10 - x) + (1 - p), where p = (x / 10) raised to the power alpha is the chance that Bob accepts.\n\nWhat is the expected number of dollars the proposer offers in the second round?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 10: Alice's offer in the second round\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAlice and Bob are playing a bargaining game over a 10 dollar prize. Alice is the proposer and Bob is the responder. Alice must offer Bob a whole number of dollars x, where x can be any integer from 0 to 10. If Bob accepts the offer, he receives x dollars and Alice keeps the remaining 10 - x dollars. If Bob rejects it, neither player gets anything.\n\nBob has a personal spitefulness parameter called alpha. When Alice offers him x dollars, Bob accepts with probability (x / 10) raised to the power alpha. This means an offer of 0 dollars is always rejected and an offer of 10 dollars is always accepted. For any fixed value of alpha, Bob's decisions in different rounds of the game are independent of each other.\n\nAlice does not know Bob's true alpha. Before they begin playing, she believes alpha is equally likely to be any one of the 46 numbers from 0.5 to 5 in steps of 0.1.\n\nIn the first round, Alice offered Bob 7 dollars, and Bob rejected the offer. Alice then updates her belief about alpha using Bayes' rule based on this rejection.\n\nA second round is played with the same Bob, who still has the same alpha. To decide her second offer, Alice uses the following procedure: first, she draws a value of alpha from her updated belief; then, treating that drawn value as if it were Bob's true alpha, she chooses her offer as a soft maximizer. Specifically, each possible offer x from 0 to 10 starts out equally likely and is then weighted by the expected value of e raised to Alice's reward, where her reward is 10 - x if Bob accepts and 0 if Bob rejects. Thus, the probability that Alice offers x is proportional to p * e^(10 - x) + (1 - p), where p = (x / 10) raised to the power alpha is the chance that Bob accepts.\n\nWhat is the expected number of dollars the proposer offers in the second round?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 10: Alice's offer in the second round\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar alphas = map(function(i) { return 0.5 + 0.1 * i; }, _.range(46));\n\nvar acceptProb = function(x, alpha) {\n  if (x === 0) { return 0; }\n  if (x === 10) { return 1; }\n  return Math.pow(x / 10, alpha);\n};\n\nvar model = function() {\n  // Alice's prior over alpha\n  var alpha = uniformDraw(alphas);\n\n  // Round 1: Alice offered 7 dollars\n  var x1 = 7;\n  var p1 = acceptProb(x1, alpha);\n\n  // Bob rejected (we need to condition on this)\n  // P(reject) = 1 - p1\n  condition(!flip(p1));\n\n  // Round 2: Alice uses her updated belief to choose an offer\n  // For each offer x, compute weight = p * e^(10-x) + (1-p), where p = acceptProb(x, alpha)\n  var offers = _.range(11); // 0 to 10\n\n  var weights = map(function(x) {\n    var p = acceptProb(x, alpha);\n    return p * Math.exp(10 - x) + (1 - p);\n  }, offers);\n\n  // Normalize weights to get probabilities\n  var totalWeight = sum(weights);\n  var probs = map(function(w) { return w / totalWeight; }, weights);\n\n  // Sample offer from categorical distribution\n  var x2 = categorical({vs: offers, ps: probs});\n\n  return x2;\n};\n```",
+   "usage": {
+    "completion_tokens": 335,
+    "prompt_tokens": 836,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 1171
+   },
+   "latency_s": 3.83,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:33:43-05:00",
+   "code": "var alphas = map(function(i) { return 0.5 + 0.1 * i; }, _.range(46));\n\nvar acceptProb = function(x, alpha) {\n  if (x === 0) { return 0; }\n  if (x === 10) { return 1; }\n  return Math.pow(x / 10, alpha);\n};\n\nvar model = function() {\n  // Alice's prior over alpha\n  var alpha = uniformDraw(alphas);\n\n  // Round 1: Alice offered 7 dollars\n  var x1 = 7;\n  var p1 = acceptProb(x1, alpha);\n\n  // Bob rejected (we need to condition on this)\n  // P(reject) = 1 - p1\n  condition(!flip(p1));\n\n  // Round 2: Alice uses her updated belief to choose an offer\n  // For each offer x, compute weight = p * e^(10-x) + (1-p), where p = acceptProb(x, alpha)\n  var offers = _.range(11); // 0 to 10\n\n  var weights = map(function(x) {\n    var p = acceptProb(x, alpha);\n    return p * Math.exp(10 - x) + (1 - p);\n  }, offers);\n\n  // Normalize weights to get probabilities\n  var totalWeight = sum(weights);\n  var probs = map(function(w) { return w / totalWeight; }, weights);\n\n  // Sample offer from categorical distribution\n  var x2 = categorical({vs: offers, ps: probs});\n\n  return x2;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.69,
+    "candidate_top": [
+     [
+      "3",
+      0.180313
+     ],
+     [
+      "2",
+      0.164943
+     ],
+     [
+      "4",
+      0.163807
+     ],
+     [
+      "5",
+      0.131071
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 3.993074701655357,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.69,
+  "candidate_top": [
+   [
+    "3",
+    0.180313
+   ],
+   [
+    "2",
+    0.164943
+   ],
+   [
+    "4",
+    0.163807
+   ],
+   [
+    "5",
+    0.131071
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 3.993074701655357,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

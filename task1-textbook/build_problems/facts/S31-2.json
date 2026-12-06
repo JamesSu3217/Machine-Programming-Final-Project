@@ -1,0 +1,191 @@
+{
+  "seed": "S31",
+  "instance": "S31-2",
+  "title": "What does Sally want from the vending machine?",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "buttonA": {
+      "kind": "simplex",
+      "original": [
+        0.9,
+        0.1,
+        null,
+        null
+      ],
+      "value": [
+        0.55,
+        0.05,
+        0.35,
+        0.05
+      ]
+    },
+    "buttonB": {
+      "kind": "simplex",
+      "original": [
+        0.1,
+        0.9,
+        null,
+        null
+      ],
+      "value": [
+        0.05,
+        0.8,
+        0.05,
+        0.1
+      ]
+    },
+    "buttonC": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.1,
+        0.15,
+        0.55,
+        0.2
+      ]
+    },
+    "buttonD": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.15,
+        0.1,
+        0.05,
+        0.7
+      ]
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "buttonA[0]",
+        ">",
+        "buttonB[0]"
+      ],
+      [
+        "buttonA[1]",
+        "<",
+        "buttonB[1]"
+      ]
+    ],
+    "constraints": [
+      "buttonC[2] > 0.5",
+      "buttonD[3] > 0.5"
+    ],
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A vending machine has four buttons, a, b, c and d, and sells four snacks: a bagel, a cookie, a doughnut and a muffin. Pressing a button once gives exactly one snack, at random, and different presses are independent of each other."
+    },
+    {
+      "id": "F2",
+      "text": "Pressing button a gives a bagel with probability {buttonA[0]}, a cookie with probability {buttonA[1]}, a doughnut with probability {buttonA[2]} and a muffin with probability {buttonA[3]}."
+    },
+    {
+      "id": "F3",
+      "text": "Pressing button b gives a bagel with probability {buttonB[0]}, a cookie with probability {buttonB[1]}, a doughnut with probability {buttonB[2]} and a muffin with probability {buttonB[3]}."
+    },
+    {
+      "id": "F4",
+      "text": "Pressing button c gives a bagel with probability {buttonC[0]}, a cookie with probability {buttonC[1]}, a doughnut with probability {buttonC[2]} and a muffin with probability {buttonC[3]}."
+    },
+    {
+      "id": "F5",
+      "text": "Pressing button d gives a bagel with probability {buttonD[0]}, a cookie with probability {buttonD[1]}, a doughnut with probability {buttonD[2]} and a muffin with probability {buttonD[3]}."
+    },
+    {
+      "id": "F6",
+      "text": "Sally knows these probabilities. She wants exactly one of the four snacks (her goal); before seeing her act, an observer thinks each of the four snacks is equally likely to be her goal."
+    },
+    {
+      "id": "F7",
+      "text": "Sally chooses which button to press by planning as inference: she starts from the four buttons, each equally likely, and conditions on an imagined press of that button giving her goal snack. So, given her goal, she presses each button with probability proportional to the probability that pressing it gives her goal snack."
+    },
+    {
+      "id": "F8",
+      "text": "The observer, who knows the machine's probabilities and how Sally chooses (F7), sees Sally press button b. The observer does not see which snack came out."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "According to the observer, what is the probability that Sally's goal is the cookie?"
+  },
+  "return_spec": "a string: Sally's goal, one of \"bagel\", \"cookie\", \"doughnut\", \"muffin\", as the observer infers it",
+  "query": "function(v) { return v === \"cookie\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the problem is built on the group's complete model, the stochastic vending machine of the social-cognition chapter (an observer infers Sally's goal from the button she presses), not on the drawn two-line demonstration of a deterministic choice (italian or french)",
+      "why": "the seed's eligibility note says to use the group's complete model: random transitions from buttons to snacks, with the goal inferred from the action"
+    },
+    {
+      "kind": "scale",
+      "what": "the machine has four buttons (a, b, c, d) and four snacks (a bagel, a cookie, a doughnut, a muffin) instead of two buttons and two snacks; buttons c and d and the doughnut and the muffin are added",
+      "why": "this seed is scaled up toward its target tier T3 (CONSTRUCTION_PLAN.md section 3, T3 means a hand-computation number below 300): the summed table sizes grow from 6 (two tables of 2 buttons and one table of 2 goals) to 20 (four tables of 4 buttons and one table of 4 goals); more buttons and snacks is the model's natural size"
+    },
+    {
+      "kind": "renumber",
+      "what": "the machine's probabilities are drawn anew; buttons a and b keep the source's pattern (a mostly gives a bagel, b mostly gives a cookie), and the added buttons c and d each give one snack (the doughnut and the muffin respectively) with probability above 0.5, as every button of the textbook's machines (the chapter's and its exercise 1.1's) has one snack it mostly gives",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), keeping the source's directions (number_rules.order); the constraint on c and d keeps the source's structure of one main snack per button for the added buttons"
+    },
+    {
+      "kind": "other",
+      "what": "the uniform prior over actions and over goals of the source (0.5 each with two of them) becomes 'each equally likely' over four buttons and four snacks",
+      "why": "with four buttons and four snacks the source's uniform priors are 1/4 each; they are part of the structure and are not drawn"
+    },
+    {
+      "kind": "other",
+      "what": "F8 states that the observer does not see which snack came out",
+      "why": "the source conditions only on the action (observe(actionDist, 'b')); this states it so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "normalizations": 5,
+    "table_cells": 4
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (20 in 5 normalizations: for each of the four goals, Sally's choice table of 4 buttons, and the observer's table of 4 goals), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/social-cognition.md",
+      "lines": [
+        139,
+        270
+      ],
+      "why": "the chapter's vending machine with Sally: predicting her action, the stochastic machine and inferring her goal from pressing button b"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-30 23:13:59",
+    "draws": 1006,
+    "min_relative_change": null,
+    "order_rules": 2,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": 0.7808932697171451,
+    "answer_of_first_instance": 0.6153037075992637,
+    "rejected_reasons": {
+      "constraint failed": 992,
+      "no room left by the order rules": 39,
+      "answer changes by less than 20% from the first instance's": 13
+    }
+  }
+}

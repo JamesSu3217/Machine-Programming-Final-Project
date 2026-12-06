@@ -1,0 +1,27 @@
+// S67 the ultimatum game: infer the responder's alpha from a rejected offer, then choose a second offer
+// (probmods2 solutions/04.1-agents-as-programs, exercise 2e), with alpha on a discrete grid. Numbers come from PARAMS.
+var offers = _.range(0, PARAMS.pie + 1);
+var alphas = map(function(i) { return PARAMS.alphaMin + i * PARAMS.alphaStep; }, _.range(0, PARAMS.alphaCount));
+var responder = function(offer, alpha) {
+  var p = Math.pow(offer / PARAMS.pie, alpha);
+  return flip(p);
+};
+var proposer1 = Infer({method: 'enumerate'}, function() {
+  var alpha = uniformDraw(alphas);
+  var offer1 = PARAMS.offer1;
+  var reward1 = responder(offer1, alpha) ? (PARAMS.pie - offer1) : 0;
+  condition(reward1 === 0);
+  return alpha;
+});
+var proposer2 = dp.cache(function(alpha2) {
+  return Infer({method: 'enumerate'}, function() {
+    var offer2 = uniformDraw(offers);
+    var reward2 = responder(offer2, alpha2) ? (PARAMS.pie - offer2) : 0;
+    factor(reward2);
+    return offer2;
+  });
+});
+var model = function() {
+  var alpha2 = sample(proposer1);
+  return sample(proposer2(alpha2));
+};

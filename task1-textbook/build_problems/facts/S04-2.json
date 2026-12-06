@@ -1,0 +1,100 @@
+{
+  "seed": "S04",
+  "instance": "S04-2",
+  "title": "Guessing on a true-false exam",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "students": {
+      "kind": "integer",
+      "original": 340,
+      "min": 3,
+      "max": 5,
+      "value": 5
+    },
+    "questions": {
+      "kind": "integer",
+      "original": 10,
+      "min": 6,
+      "max": 8,
+      "value": 6
+    },
+    "threshold": {
+      "kind": "integer",
+      "original": 2,
+      "min": 1,
+      "max": 3,
+      "value": 1
+    },
+    "guess": {
+      "kind": "fixed",
+      "original": 0.5
+    }
+  },
+  "number_rules": {
+    "source_answer": 0.9999999950382346,
+    "source_answer_note": "with 340 students, 10 parts and two or fewer correct: 1 - (1 - 56/1024)^340 (56 of the 1024 answer patterns have at most 2 correct), computed in exact fractions; the source's numbers are too big to enumerate",
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A class of {students} students takes an exam that has one true-false question with {questions} parts; each student hands in one exam."
+    },
+    {
+      "id": "F2",
+      "text": "Every student answers every part by flipping a fair coin, so each answer is correct with probability {guess}."
+    },
+    {
+      "id": "F3",
+      "text": "All answers, within one exam and across different exams, are correct or wrong independently of each other."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that at least one of the exams has {threshold} or fewer correct answers?"
+  },
+  "return_spec": "an object {low: ..., zero: ...}: low is true if at least one exam has {threshold} or fewer correct answers, and zero is the number of exams with no correct answer at all",
+  "query": "function(v) { return v.low ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "{students} students instead of 340, {questions} parts instead of 10, and {threshold} or fewer correct answers instead of two or fewer; drawn from 3 to 5 students, 6 to 8 parts and 1 to 3 correct answers",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with 340 students the exams cannot be enumerated exactly"
+    },
+    {
+      "kind": "other",
+      "what": "the source asks who is right about two claims; the first claim (at least one exam with few correct answers) becomes the question, and the second (the expected number of exams with no correct answer) is asked through the returned number of such exams",
+      "why": "both claims are about the same situation, so both stay and the first probability is the key question (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the professors' conversation and the student with two correct answers are left out",
+      "why": "they are the setting of the source, not facts the answer depends on"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": "({questions} + 1) ** {students}",
+    "evidence": 1
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:35:29",
+    "draws": 3,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.9999999950382346,
+    "answer_with_new_numbers": 0.4396306043490782,
+    "answer_of_first_instance": 0.16384856441527257,
+    "rejected_reasons": {
+      "answer changes by only 0%": 1,
+      "answer changes by only 6%": 1
+    }
+  }
+}

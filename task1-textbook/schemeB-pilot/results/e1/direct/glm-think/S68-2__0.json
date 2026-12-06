@@ -1,0 +1,34 @@
+{
+ "mode": "direct",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S68-2",
+ "level": 3,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nOn the island of Veloria, the local language builds its phrases from three kinds of words: Determiners (D), Nouns (N) and Adjectives (A). Every phrase has a head word of one of these kinds. A Determiner head must come with a Noun as its complement, a Noun head must come with an Adjective as its complement, and an Adjective head comes with nothing.\n\nPhrases are produced as follows. First the head kind is chosen, with the three kinds equally likely. If the head is an Adjective, the phrase is just that one word. Otherwise the phrase has two words: either the head comes first and the complement second, or the complement comes first and the head second. So [D, N] is a head-first phrase headed by D, while [N, D] is a complement-first phrase headed by D.\n\nThe language has an overall head direction L, which nobody knows. It is equally likely to be any one of the eleven numbers 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, the Determiner and the Noun each have their own head-first probability x, chosen independently of each other. Each x is one of those same eleven numbers, x = k / 10 for k = 0, 1, ..., 10, and the chance that x = k / 10 is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1 (equal to 1 when k = 0), and Q_k is the product of (j - L) for j from 1 to 10 - k (equal to 1 when k = 10). This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10, and its mean is L. When L = 0 the x of a category is 0 for sure, and when L = 1 it is 1 for sure.\n\nOnce the two head-first probabilities are fixed, every two-word phrase whose head is of category c is head-first with probability equal to the x of c, and complement-first otherwise. Different phrases are produced independently of one another.\n\nMara, a learner who knows all of this, overhears three phrases of the language: [D, N], [N, D] and [N, D].\n\nAccording to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nQuestion: According to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "The observed phrases are all D-headed: \\([D,N]\\) is one D head-first event, and the two \\([N,D]\\) phrases are two D complement-first events. Thus they update only \\(L\\) (via \\(x_D\\)), not \\(x_N\\) directly.\n\nLet \\(K=10x_D\\). Given \\(L\\), \\(K\\) is beta-binomial with parameters \\(10,L,1-L\\). The marginal likelihood of the D data is\n\\[\nm(L)=E\\!\\left[\\frac{K}{10}\\left(1-\\frac{K}{10}\\right)^2\\right]\n=\\frac{1}{1000}E[K(10-K)^2].\n\\]\nUsing\n\\[\nK(10-K)^2=81K-17K(K-1)+K(K-1)(K-2),\n\\]\nand beta-binomial factorial moments\n\\[\nE[K]=10L,\\quad E[K(K-1)]=45L(L+1),\\quad E[K(K-1)(K-2)]=120L(L+1)(L+2),\n\\]\ngives\n\\[\nm(L)=\\frac{15L(1-L)(19-8L)}{1000}.\n\\]\n\nGiven \\(L\\), \\(x_N\\) is independent of the D data and has mean \\(L\\), so a new N-headed phrase is complement-first with probability \\(1-L\\). Therefore we need \\(E[1-L\\mid \\text{data}]\\).\n\nWith \\(L=k/10\\), posterior weights are proportional to\n\\[\nh_k=k(10-k)(190-8k)=8k^3-270k^2+1900k.\n\\]\nUsing standard power sums,\n\\[\n\\sum_{k=0}^{10} h_k=24750,\\qquad \\sum_{k=0}^{10} k h_k=117414.\n\\]\nHence\n\\[\nE[L\\mid \\text{data}]\n=\\frac{\\sum (k/10)h_k}{\\sum h_k}\n=\\frac{117414}{247500}\n=0.4744.\n\\]\nSo the desired complement-first probability for a new N-headed phrase is\n\\[\n1-0.4744=0.5256.\n\\]\n\nFINAL ANSWER: 0.5256",
+ "usage": {
+  "completion_tokens": 36806,
+  "completion_tokens_details": {
+   "reasoning_tokens": 36305
+  },
+  "prompt_tokens": 693,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 37499
+ },
+ "latency_s": 375.37,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T17:35:30-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.5256,
+  "abs_error": 0.0
+ }
+}

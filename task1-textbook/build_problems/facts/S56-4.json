@@ -1,0 +1,105 @@
+{
+  "seed": "S56",
+  "instance": "S56-4",
+  "title": "Rich get richer in Polya's urn",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "black0": {
+      "kind": "integer",
+      "original": 1,
+      "min": 1,
+      "max": 4,
+      "value": 2
+    },
+    "white0": {
+      "kind": "integer",
+      "original": 1,
+      "min": 1,
+      "max": 4,
+      "value": 4
+    },
+    "draws": {
+      "kind": "integer",
+      "original": 3,
+      "min": 4,
+      "max": 4,
+      "value": 4
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "black0 != white0"
+    ],
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An urn starts with {black0} black balls and {white0} white balls."
+    },
+    {
+      "id": "F2",
+      "text": "On each step one ball is drawn from the urn, every ball in the urn being equally likely; so the drawn ball is black with probability equal to the number of black balls in the urn divided by the number of balls in the urn at that moment. Its color is noted, and the ball is put back together with one more ball of the same color, so the urn holds one ball more after every step."
+    },
+    {
+      "id": "F3",
+      "text": "This is done {draws} times, starting from the urn of F1; each step uses the urn as the earlier steps left it."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that more than half of the {draws} drawn balls are black?"
+  },
+  "return_spec": "an integer from 0 to {draws}: the number of black balls among the {draws} drawn balls",
+  "query": "function(v) { return 2 * v > {draws} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "the ball is drawn {draws} times instead of 3",
+      "why": "this seed is scaled up (CONSTRUCTION_PLAN.md section 3): steps times states is 4 draws times 5 states (the number of black balls drawn so far, 0 to 4), 20; exact enumeration of the colors of 4 draws has 2^4 = 16 paths, within 2^22"
+    },
+    {
+      "kind": "renumber",
+      "what": "the urn starts with {black0} black and {white0} white balls instead of one of each",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with one ball of each color the number of black balls drawn is equally likely to be any number from 0 to the number of draws, and 'more than half black' has probability exactly 1/2 by symmetry, an easy shortcut; the two counts are drawn from 1 to 4 and must differ"
+    },
+    {
+      "kind": "other",
+      "what": "the program returns the number of black balls drawn instead of the string of colors; the key question is that more than half of the draws are black",
+      "why": "with 4 draws there are 16 color strings, and the question needs only how many are black; the urn still changes step by step as in the source; the seed's note allows a question about the colors after several draws"
+    },
+    {
+      "kind": "other",
+      "what": "F2 also states the chance of drawing black as a fraction of the balls in the urn; the de Finetti representation of the urn (a beta-distributed latent probability, the section's second program) is not part of the problem",
+      "why": "drawing one ball uniformly from the urn is the source's uniformDraw(urn); the de Finetti program is the section's equivalent representation of the same distribution, sampled with forward sampling, not a different question"
+    },
+    {
+      "kind": "shrink",
+      "what": "number of draws: 17 in the first instance, 4 here",
+      "why": "sweep instance of experiment E2 (Yibo, 2026-12-01): one of the sizes of this seed's difficulty sweep (sweeps.json); numbers the instances share are kept (the urn's start, {black0} black and {white0} white); hand computation 20 = 4 draws x 5 states, tier T3; the answer has not settled: with 3 draws instead of 4 the key answer would be 0.286 instead of 0.167; the new size is not the source's (3 draws)"
+    }
+  ],
+  "knobs": {
+    "steps": 4,
+    "states": 5
+  },
+  "knobs_note": "hand computation = steps times states: 4 draws times 5 states of the urn (after each draw the urn is determined by how many black balls have been drawn so far, 0 to 4)",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/learning-as-conditional-inference.md",
+      "lines": [
+        174,
+        216
+      ],
+      "why": "the chapter's description of Polya's urn (draw a ball, put it back with another ball of that color) and its de Finetti representation"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S06",
+ "level": 1,
+ "category": "compute: Hiring the best candidate",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya is interviewing 8 candidates for a job, seeing them one at a time. The candidates have a best-to-worst ranking with no ties, and every possible arrival order is equally likely. After each interview, Maya knows how that candidate compares with everyone she has already interviewed, but knows nothing else about the candidate’s rank. She must immediately accept or reject the candidate, and she cannot call back anyone she rejects.\n\nMaya rejects each of the first 6 candidates. After that, she accepts the first candidate who is better than everyone she has interviewed before and stops interviewing. If no later candidate is better than all those interviewed earlier, she accepts nobody. What is the probability that Maya accepts the best of the 8 candidates?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An integer: the true rank of the candidate Maya accepts (1 for the best, 8 for the worst), or 0 if she accepts nobody.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya is interviewing 8 candidates for a job, seeing them one at a time. The candidates have a best-to-worst ranking with no ties, and every possible arrival order is equally likely. After each interview, Maya knows how that candidate compares with everyone she has already interviewed, but knows nothing else about the candidate’s rank. She must immediately accept or reject the candidate, and she cannot call back anyone she rejects.\n\nMaya rejects each of the first 6 candidates. After that, she accepts the first candidate who is better than everyone she has interviewed before and stops interviewing. If no later candidate is better than all those interviewed earlier, she accepts nobody. What is the probability that Maya accepts the best of the 8 candidates?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An integer: the true rank of the candidate Maya accepts (1 for the best, 8 for the worst), or 0 if she accepts nobody.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "I model the arrival order as a random permutation of the ranks 1 to 8, where 1 is best, and then simulate Maya's rule directly.\n\n- **Permutation:** `shuffle` of `[1,...,8]` gives a uniformly random arrival order, so every order is equally likely.\n- **Rule:** Maya skips the first 6 candidates. Starting at position 6 (0-indexed), she accepts the first candidate who is better than all earlier ones, meaning their rank is lower than every earlier rank.\n- **Return value:** the true rank of the accepted candidate, or 0 if no one is accepted.\n- **Conditioning:** none is needed, since the rule is deterministic given the permutation.\n\n```javascript\nvar model = function() {\n  var perm = shuffle([1,2,3,4,5,6,7,8]);\n  var go = function(i) {\n    if (i >= 8) {\n      return 0;\n    }\n    var prevMin = Math.min.apply(null, perm.slice(0, i));\n    if (perm[i] < prevMin) {\n      return perm[i];\n    }\n    return go(i + 1);\n  };\n  return go(6);\n};\n```",
+   "usage": {
+    "input_tokens": 906,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 381,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 3.32,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:10:29-05:00",
+   "code": "var model = function() {\n  var perm = shuffle([1,2,3,4,5,6,7,8]);\n  var go = function(i) {\n    if (i >= 8) {\n      return 0;\n    }\n    var prevMin = Math.min.apply(null, perm.slice(0, i));\n    if (perm[i] < prevMin) {\n      return perm[i];\n    }\n    return go(i + 1);\n  };\n  return go(6);\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: shuffle is not defined (line 16)",
+    "seconds": 0.49
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: shuffle is not defined (line 16)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "`shuffle` is not available in WebPPL. The fix is to build the random permutation by hand, recursively picking one remaining element uniformly at random each time. This still gives every arrival order equal probability, so exact enumeration works.\n\n```javascript\nvar perm = function(xs) {\n  if (xs.length === 0) {\n    return [];\n  }\n  var i = randomInteger(xs.length);\n  var x = xs[i];\n  var rest = filter(function(y) { return y !== x; }, xs);\n  return [x].concat(perm(rest));\n};\n\nvar model = function() {\n  var p = perm([1,2,3,4,5,6,7,8]);\n  var go = function(i) {\n    if (i >= 8) {\n      return 0;\n    }\n    var prevMin = Math.min.apply(null, p.slice(0, i));\n    if (p[i] < prevMin) {\n      return p[i];\n    }\n    return go(i + 1);\n  };\n  return go(6);\n};\n```",
+   "usage": {
+    "input_tokens": 1395,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 318,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 2.54,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:12:40-05:00",
+   "code": "var perm = function(xs) {\n  if (xs.length === 0) {\n    return [];\n  }\n  var i = randomInteger(xs.length);\n  var x = xs[i];\n  var rest = filter(function(y) { return y !== x; }, xs);\n  return [x].concat(perm(rest));\n};\n\nvar model = function() {\n  var p = perm([1,2,3,4,5,6,7,8]);\n  var go = function(i) {\n    if (i >= 8) {\n      return 0;\n    }\n    var prevMin = Math.min.apply(null, p.slice(0, i));\n    if (p[i] < prevMin) {\n      return p[i];\n    }\n    return go(i + 1);\n  };\n  return go(6);\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.27381,
+    "detail": null,
+    "seconds": 0.9,
+    "candidate_top": [
+     [
+      "0",
+      0.5
+     ],
+     [
+      "1",
+      0.208333
+     ],
+     [
+      "2",
+      0.136905
+     ],
+     [
+      "3",
+      0.083333
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.20833333333333343,
+    "abs_error": 0.02381
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.27381,
+  "detail": null,
+  "seconds": 0.9,
+  "candidate_top": [
+   [
+    "0",
+    0.5
+   ],
+   [
+    "1",
+    0.208333
+   ],
+   [
+    "2",
+    0.136905
+   ],
+   [
+    "3",
+    0.083333
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.20833333333333343,
+  "abs_error": 0.02381
+ },
+ "n_attempts": 2
+}

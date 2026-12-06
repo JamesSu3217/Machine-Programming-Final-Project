@@ -1,0 +1,145 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S55-2",
+ "level": 3,
+ "category": "nested: Cleaning the ocean for three",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMilo is a cat who loves cleaning and has been cleaning the ocean. His cleaning state consists of a number of events, N, and a duration, D, shared by all N events. Both N and D are whole numbers from 1 to 3.\n\nA probability table called the Wave table takes a number g between 0 and 1 and a concentration c. For each value v = 1, ..., 3, it assigns probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = g c and b = (1 - g) c. Here x is the midpoint of the v-th of 3 equal bins of the interval from 0 to 1, rounded to six decimals: use exactly x = 0.166667, 0.5 and 0.833333 for v = 1, ..., 3 in that order.\n\nBefore anything is said, D follows the Wave table with g = 0.9 and c = 7. Independently of D, N comes from the many-events Wave table with g = 1 - 0.9 and c = 7 with probability 0.3; otherwise, it comes from the one-event Wave table with g = 0.3 and c = 20.\n\nA speaker may say “Milo has been cleaning the ocean for T,” where T is a whole number from 1 to 3, or may omit the timeframe and say “Milo has been cleaning the ocean,” the null utterance. Before considering the state or reading, the speaker includes a timeframe with probability 0.6, with each T from 1 to 3 equally likely; the null utterance has probability 1 - 0.6. A timeframe utterance costs 1, while the null utterance costs 2.\n\nEach utterance can have an episodic or a habitual reading. On the episodic reading, a timeframe utterance is true of a state when T is at most N times D and N = 1. On the habitual reading, it is true when T is at most N times D and N is greater than 1. The null utterance is true of every state on either reading.\n\nA literal listener, given an utterance and a reading, takes the prior distribution of the state described above and conditions it on the utterance being true under that reading; its result is the state. The speaker knows the reading and the true state and chooses an utterance with probability proportional to its prior utterance probability times exp(4 ln P - k), where k is its cost and P is the probability that the literal listener, given that utterance and reading, assigns to the true state. The speaker never chooses an utterance for which P is 0.\n\nA pragmatic listener hears “Milo has been cleaning the ocean for 3,” the longest timeframe. It initially regards the episodic and habitual readings as equally likely and takes the state from the prior distribution above, independently of the reading. It then updates on the speaker having chosen that utterance; its result is the reading and the state. What is the probability, according to the pragmatic listener, that the reading is episodic?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {eventType: ..., numEvents: ..., eventDuration: ...}: eventType is \"episodic\" or \"habitual\" and numEvents and eventDuration are N and D, the pragmatic listener's inference on hearing Milo's timeframe 3\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMilo is a cat who loves cleaning and has been cleaning the ocean. His cleaning state consists of a number of events, N, and a duration, D, shared by all N events. Both N and D are whole numbers from 1 to 3.\n\nA probability table called the Wave table takes a number g between 0 and 1 and a concentration c. For each value v = 1, ..., 3, it assigns probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = g c and b = (1 - g) c. Here x is the midpoint of the v-th of 3 equal bins of the interval from 0 to 1, rounded to six decimals: use exactly x = 0.166667, 0.5 and 0.833333 for v = 1, ..., 3 in that order.\n\nBefore anything is said, D follows the Wave table with g = 0.9 and c = 7. Independently of D, N comes from the many-events Wave table with g = 1 - 0.9 and c = 7 with probability 0.3; otherwise, it comes from the one-event Wave table with g = 0.3 and c = 20.\n\nA speaker may say “Milo has been cleaning the ocean for T,” where T is a whole number from 1 to 3, or may omit the timeframe and say “Milo has been cleaning the ocean,” the null utterance. Before considering the state or reading, the speaker includes a timeframe with probability 0.6, with each T from 1 to 3 equally likely; the null utterance has probability 1 - 0.6. A timeframe utterance costs 1, while the null utterance costs 2.\n\nEach utterance can have an episodic or a habitual reading. On the episodic reading, a timeframe utterance is true of a state when T is at most N times D and N = 1. On the habitual reading, it is true when T is at most N times D and N is greater than 1. The null utterance is true of every state on either reading.\n\nA literal listener, given an utterance and a reading, takes the prior distribution of the state described above and conditions it on the utterance being true under that reading; its result is the state. The speaker knows the reading and the true state and chooses an utterance with probability proportional to its prior utterance probability times exp(4 ln P - k), where k is its cost and P is the probability that the literal listener, given that utterance and reading, assigns to the true state. The speaker never chooses an utterance for which P is 0.\n\nA pragmatic listener hears “Milo has been cleaning the ocean for 3,” the longest timeframe. It initially regards the episodic and habitual readings as equally likely and takes the state from the prior distribution above, independently of the reading. It then updates on the speaker having chosen that utterance; its result is the reading and the state. What is the probability, according to the pragmatic listener, that the reading is episodic?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {eventType: ..., numEvents: ..., eventDuration: ...}: eventType is \"episodic\" or \"habitual\" and numEvents and eventDuration are N and D, the pragmatic listener's inference on hearing Milo's timeframe 3\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to model:\n1. A Wave table that produces a categorical distribution over {1,2,3} using beta-density-like weights at midpoints\n2. A prior over states (N, D)\n3. A literal listener that conditions the state prior on truth conditions\n4. A speaker that soft-maximizes utility (prior × P^4 × exp(-cost))\n5. A pragmatic listener that infers reading + state after observing \"for 3\"\n\nKey implementation details:\n- State encoded as string key for reliable distribution lookup\n- `literalListener` memoized since called for every (utterance, reading) pair\n- Speaker samples u from `utterancePrior` (incorporating prior utterance probabilities) and adds factor `4·logP − cost`\n- Pragmatic listener uses `observe(speakerDist, 'for3')`\n\n```javascript\nvar waveTable = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var weights = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, xs);\n  var total = sum(weights);\n  var probs = map(function(w) { return w / total; }, weights);\n  return Categorical({vs: [1, 2, 3], ps: probs});\n};\n\nvar statePrior = function() {\n  var D = sample(waveTable(0.9, 7));\n  var useMany = flip(0.3);\n  var N = sample(useMany ? waveTable(0.1, 7) : waveTable(0.3, 20));\n  return {N: N, D: D};\n};\n\nvar utterancePrior = function() {\n  var includeTimeframe = flip(0.6);\n  if (includeTimeframe) {\n    var T = uniformDraw([1, 2, 3]);\n    return 'for' + T;\n  } else {\n    return 'null';\n  }\n};\n\nvar utteranceCost = function(u) {\n  return u === 'null' ? 2 : 1;\n};\n\nvar truth = function(u, reading, state) {\n  if (u === 'null') return true;\n  var T = parseInt(u.substring(3));\n  var nd = state.N * state.D;\n  if (reading === 'episodic') {\n    return (T <= nd) && (state.N === 1);\n  } else {\n    return (T <= nd) && (state.N > 1);\n  }\n};\n\nvar stateKey = function(s) { return s.N + '_' + s.D; };\n\nvar literalListener = mem(function(u, reading) {\n  return Infer({method: 'enumerate'}, function() {\n    var state = statePrior();\n    condition(truth(u, reading, state));\n    return stateKey(state);\n  });\n});\n\nvar speaker = function(reading, trueState) {\n  var key = stateKey(trueState);\n  return Infer({method: 'enumerate'}, function() {\n    var u = utterancePrior();\n    var litDist = literalListener(u, reading);\n    var logP = litDist.score(key);\n    condition(logP > -Infinity);\n    var k = utteranceCost(u);\n    factor(4 * logP - k);\n    return u;\n  });\n};\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var state = statePrior();\n  var speakerDist = speaker(reading, state);\n  observe(speakerDist, 'for3');\n  return {eventType: reading, numEvents: state.N, eventDuration: state.D};\n};\n```",
+   "usage": {
+    "completion_tokens": 10826,
+    "completion_tokens_details": {
+     "reasoning_tokens": 10015
+    },
+    "prompt_tokens": 1121,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 11947
+   },
+   "latency_s": 116.08,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:03:15-05:00",
+   "code": "var waveTable = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var weights = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, xs);\n  var total = sum(weights);\n  var probs = map(function(w) { return w / total; }, weights);\n  return Categorical({vs: [1, 2, 3], ps: probs});\n};\n\nvar statePrior = function() {\n  var D = sample(waveTable(0.9, 7));\n  var useMany = flip(0.3);\n  var N = sample(useMany ? waveTable(0.1, 7) : waveTable(0.3, 20));\n  return {N: N, D: D};\n};\n\nvar utterancePrior = function() {\n  var includeTimeframe = flip(0.6);\n  if (includeTimeframe) {\n    var T = uniformDraw([1, 2, 3]);\n    return 'for' + T;\n  } else {\n    return 'null';\n  }\n};\n\nvar utteranceCost = function(u) {\n  return u === 'null' ? 2 : 1;\n};\n\nvar truth = function(u, reading, state) {\n  if (u === 'null') return true;\n  var T = parseInt(u.substring(3));\n  var nd = state.N * state.D;\n  if (reading === 'episodic') {\n    return (T <= nd) && (state.N === 1);\n  } else {\n    return (T <= nd) && (state.N > 1);\n  }\n};\n\nvar stateKey = function(s) { return s.N + '_' + s.D; };\n\nvar literalListener = mem(function(u, reading) {\n  return Infer({method: 'enumerate'}, function() {\n    var state = statePrior();\n    condition(truth(u, reading, state));\n    return stateKey(state);\n  });\n});\n\nvar speaker = function(reading, trueState) {\n  var key = stateKey(trueState);\n  return Infer({method: 'enumerate'}, function() {\n    var u = utterancePrior();\n    var litDist = literalListener(u, reading);\n    var logP = litDist.score(key);\n    condition(logP > -Infinity);\n    var k = utteranceCost(u);\n    factor(4 * logP - k);\n    return u;\n  });\n};\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var state = statePrior();\n  var speakerDist = speaker(reading, state);\n  observe(speakerDist, 'for3');\n  return {eventType: reading, numEvents: state.N, eventDuration: state.D};\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "no output",
+    "seconds": 0.25
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nno output\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "Looking at the failure, the most likely culprit is using `observe` on an inner `Infer` distribution inside an enumerated model — switching to an explicit `factor(score)` is more robust under exact enumeration. I'll also memoize the speaker (keyed by reading + state) so each needed speaker distribution is built once, and keep the literal listener memoized.\n\n```javascript\nvar waveTable = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var ws = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, xs);\n  var Z = sum(ws);\n  var ps = map(function(w) { return w / Z; }, ws);\n  return Categorical({vs: [1, 2, 3], ps: ps});\n};\n\nvar statePrior = function() {\n  var D = sample(waveTable(0.9, 7));\n  var useMany = flip(0.3);\n  var N = sample(useMany ? waveTable(0.1, 7) : waveTable(0.3, 20));\n  return {N: N, D: D};\n};\n\nvar stateKey = function(s) { return s.N + '_' + s.D; };\nvar parseStateKey = function(k) {\n  var parts = k.split('_');\n  return {N: parseInt(parts[0]), D: parseInt(parts[1])};\n};\n\nvar utterances = ['for1', 'for2', 'for3', 'null'];\nvar utterancePriorDist = Categorical({\n  vs: utterances,\n  ps: [0.2, 0.2, 0.2, 0.4]\n});\n\nvar cost = function(u) { return u === 'null' ? 2 : 1; };\n\nvar truth = function(u, reading, state) {\n  if (u === 'null') return true;\n  var T = parseInt(u.slice(3));\n  var nd = state.N * state.D;\n  if (reading === 'episodic') return T <= nd && state.N === 1;\n  return T <= nd && state.N > 1;\n};\n\nvar literalListener = mem(function(u, reading) {\n  return Infer({method: 'enumerate'}, function() {\n    var s = statePrior();\n    condition(truth(u, reading, s));\n    return stateKey(s);\n  });\n});\n\nvar speaker = mem(function(reading, sKey) {\n  var s = parseStateKey(sKey);\n  return Infer({method: 'enumerate'}, function() {\n    var u = sample(utterancePriorDist);\n    var logP = literalListener(u, reading).score(sKey);\n    condition(logP > -Infinity);\n    factor(4 * logP - cost(u));\n    return u;\n  });\n});\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var state = statePrior();\n  var sKey = stateKey(state);\n  var sd = speaker(reading, sKey);\n  var logScore = sd.score('for3');\n  factor(logScore);\n  return {eventType: reading, numEvents: state.N, eventDuration: state.D};\n};\n```",
+   "usage": {
+    "completion_tokens": 10540,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9817
+    },
+    "prompt_tokens": 1991,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 12531
+   },
+   "latency_s": 135.85,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:05:12-05:00",
+   "code": "var waveTable = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var ws = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, xs);\n  var Z = sum(ws);\n  var ps = map(function(w) { return w / Z; }, ws);\n  return Categorical({vs: [1, 2, 3], ps: ps});\n};\n\nvar statePrior = function() {\n  var D = sample(waveTable(0.9, 7));\n  var useMany = flip(0.3);\n  var N = sample(useMany ? waveTable(0.1, 7) : waveTable(0.3, 20));\n  return {N: N, D: D};\n};\n\nvar stateKey = function(s) { return s.N + '_' + s.D; };\nvar parseStateKey = function(k) {\n  var parts = k.split('_');\n  return {N: parseInt(parts[0]), D: parseInt(parts[1])};\n};\n\nvar utterances = ['for1', 'for2', 'for3', 'null'];\nvar utterancePriorDist = Categorical({\n  vs: utterances,\n  ps: [0.2, 0.2, 0.2, 0.4]\n});\n\nvar cost = function(u) { return u === 'null' ? 2 : 1; };\n\nvar truth = function(u, reading, state) {\n  if (u === 'null') return true;\n  var T = parseInt(u.slice(3));\n  var nd = state.N * state.D;\n  if (reading === 'episodic') return T <= nd && state.N === 1;\n  return T <= nd && state.N > 1;\n};\n\nvar literalListener = mem(function(u, reading) {\n  return Infer({method: 'enumerate'}, function() {\n    var s = statePrior();\n    condition(truth(u, reading, s));\n    return stateKey(s);\n  });\n});\n\nvar speaker = mem(function(reading, sKey) {\n  var s = parseStateKey(sKey);\n  return Infer({method: 'enumerate'}, function() {\n    var u = sample(utterancePriorDist);\n    var logP = literalListener(u, reading).score(sKey);\n    condition(logP > -Infinity);\n    factor(4 * logP - cost(u));\n    return u;\n  });\n});\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var state = statePrior();\n  var sKey = stateKey(state);\n  var sd = speaker(reading, sKey);\n  var logScore = sd.score('for3');\n  factor(logScore);\n  return {eventType: reading, numEvents: state.N, eventDuration: state.D};\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "no output",
+    "seconds": 0.25
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nno output\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The issue was likely with nested `Infer` calls combined with `mem` and `observe`/`condition` inside the enumerated model. I'll rewrite the program to precompute all distributions analytically (literal listener and speaker probabilities computed directly from the formulas), avoiding any nested inference. The pragmatic listener then just samples reading + state and factors by the precomputed speaker probability of uttering \"for3\".\n\n```javascript\nvar waveProbs = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var ws = map(function(x) {\n    return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));\n  }, xs);\n  var total = sum(ws);\n  return map(function(w) { return w / total; }, ws);\n};\n\nvar dProbs = waveProbs(0.9, 7);\nvar manyNProbs = waveProbs(0.1, 7);\nvar oneNProbs = waveProbs(0.3, 20);\n\nvar nPrior = function(n) {\n  return 0.3 * manyNProbs[n - 1] + 0.7 * oneNProbs[n - 1];\n};\n\nvar sPrior = function(n, d) {\n  return dProbs[d - 1] * nPrior(n);\n};\n\nvar states = [\n  {N: 1, D: 1}, {N: 1, D: 2}, {N: 1, D: 3},\n  {N: 2, D: 1}, {N: 2, D: 2}, {N: 2, D: 3},\n  {N: 3, D: 1}, {N: 3, D: 2}, {N: 3, D: 3}\n];\n\nvar sPriorArr = map(function(s) { return sPrior(s.N, s.D); }, states);\nvar sNorm = sum(sPriorArr);\nvar sPriorNorm = map(function(p) { return p / sNorm; }, sPriorArr);\n\nvar utts = ['for1', 'for2', 'for3', 'null'];\nvar uttPrior = [0.2, 0.2, 0.2, 0.4];\nvar uttCost = [1, 1, 1, 2];\n\nvar getT = function(u) {\n  if (u === 'for1') return 1;\n  if (u === 'for2') return 2;\n  return 3;\n};\n\nvar isTrue = function(u, reading, n, d) {\n  if (u === 'null') return true;\n  var T = getT(u);\n  var nd = n * d;\n  if (reading === 'episodic') return T <= nd && n === 1;\n  return T <= nd && n > 1;\n};\n\nvar litDist = function(u, reading) {\n  var weights = map(function(s) {\n    return isTrue(u, reading, s.N, s.D) ? sPrior(s.N, s.D) : 0;\n  }, states);\n  var total = sum(weights);\n  return map(function(w) { return w / total; }, weights);\n};\n\nvar speakerP3 = function(reading, si) {\n  var litAll = map(function(uu) { return litDist(uu, reading); }, utts);\n  var weights = map(function(i) {\n    var p = litAll[i][si];\n    if (p <= 0) return 0;\n    return uttPrior[i] * Math.exp(4 * Math.log(p) - uttCost[i]);\n  }, [0, 1, 2, 3]);\n  var total = sum(weights);\n  if (total <= 0) return 0;\n  return weights[2] / total;\n};\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var si = categorical({vs: [0, 1, 2, 3, 4, 5, 6, 7, 8], ps: sPriorNorm});\n  var s = states[si];\n  var p = speakerP3(reading, si);\n  factor(Math.log(p));\n  return {eventType: reading, numEvents: s.N, eventDuration: s.D};\n};\n```",
+   "usage": {
+    "completion_tokens": 18276,
+    "completion_tokens_details": {
+     "reasoning_tokens": 17300
+    },
+    "prompt_tokens": 2773,
+    "prompt_tokens_details": {
+     "cached_tokens": 1792
+    },
+    "total_tokens": 21049
+   },
+   "latency_s": 160.93,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:07:28-05:00",
+   "code": "var waveProbs = function(g, c) {\n  var xs = [0.166667, 0.5, 0.833333];\n  var a = g * c;\n  var b = (1 - g) * c;\n  var ws = map(function(x) {\n    return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));\n  }, xs);\n  var total = sum(ws);\n  return map(function(w) { return w / total; }, ws);\n};\n\nvar dProbs = waveProbs(0.9, 7);\nvar manyNProbs = waveProbs(0.1, 7);\nvar oneNProbs = waveProbs(0.3, 20);\n\nvar nPrior = function(n) {\n  return 0.3 * manyNProbs[n - 1] + 0.7 * oneNProbs[n - 1];\n};\n\nvar sPrior = function(n, d) {\n  return dProbs[d - 1] * nPrior(n);\n};\n\nvar states = [\n  {N: 1, D: 1}, {N: 1, D: 2}, {N: 1, D: 3},\n  {N: 2, D: 1}, {N: 2, D: 2}, {N: 2, D: 3},\n  {N: 3, D: 1}, {N: 3, D: 2}, {N: 3, D: 3}\n];\n\nvar sPriorArr = map(function(s) { return sPrior(s.N, s.D); }, states);\nvar sNorm = sum(sPriorArr);\nvar sPriorNorm = map(function(p) { return p / sNorm; }, sPriorArr);\n\nvar utts = ['for1', 'for2', 'for3', 'null'];\nvar uttPrior = [0.2, 0.2, 0.2, 0.4];\nvar uttCost = [1, 1, 1, 2];\n\nvar getT = function(u) {\n  if (u === 'for1') return 1;\n  if (u === 'for2') return 2;\n  return 3;\n};\n\nvar isTrue = function(u, reading, n, d) {\n  if (u === 'null') return true;\n  var T = getT(u);\n  var nd = n * d;\n  if (reading === 'episodic') return T <= nd && n === 1;\n  return T <= nd && n > 1;\n};\n\nvar litDist = function(u, reading) {\n  var weights = map(function(s) {\n    return isTrue(u, reading, s.N, s.D) ? sPrior(s.N, s.D) : 0;\n  }, states);\n  var total = sum(weights);\n  return map(function(w) { return w / total; }, weights);\n};\n\nvar speakerP3 = function(reading, si) {\n  var litAll = map(function(uu) { return litDist(uu, reading); }, utts);\n  var weights = map(function(i) {\n    var p = litAll[i][si];\n    if (p <= 0) return 0;\n    return uttPrior[i] * Math.exp(4 * Math.log(p) - uttCost[i]);\n  }, [0, 1, 2, 3]);\n  var total = sum(weights);\n  if (total <= 0) return 0;\n  return weights[2] / total;\n};\n\nvar model = function() {\n  var reading = flip(0.5) ? 'episodic' : 'habitual';\n  var si = categorical({vs: [0, 1, 2, 3, 4, 5, 6, 7, 8], ps: sPriorNorm});\n  var s = states[si];\n  var p = speakerP3(reading, si);\n  factor(Math.log(p));\n  return {eventType: reading, numEvents: s.N, eventDuration: s.D};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.28,
+    "candidate_top": [
+     [
+      "{\"eventDuration\":3,\"eventType\":\"episodic\",\"numEvents\":1}",
+      0.814082
+     ],
+     [
+      "{\"eventDuration\":3,\"eventType\":\"habitual\",\"numEvents\":2}",
+      0.17737
+     ],
+     [
+      "{\"eventDuration\":2,\"eventType\":\"habitual\",\"numEvents\":2}",
+      0.00851
+     ],
+     [
+      "{\"eventDuration\":3,\"eventType\":\"habitual\",\"numEvents\":3}",
+      3.5e-05
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.8140822170918234,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.28,
+  "candidate_top": [
+   [
+    "{\"eventDuration\":3,\"eventType\":\"episodic\",\"numEvents\":1}",
+    0.814082
+   ],
+   [
+    "{\"eventDuration\":3,\"eventType\":\"habitual\",\"numEvents\":2}",
+    0.17737
+   ],
+   [
+    "{\"eventDuration\":2,\"eventType\":\"habitual\",\"numEvents\":2}",
+    0.00851
+   ],
+   [
+    "{\"eventDuration\":3,\"eventType\":\"habitual\",\"numEvents\":3}",
+    3.5e-05
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.8140822170918234,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3
+}

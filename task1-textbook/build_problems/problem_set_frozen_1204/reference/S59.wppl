@@ -1,0 +1,50 @@
+var PARAMS = {"cards": [2, 3, 4, 5], "pBrown": 0.2, "pSmall": 0.95, "epsBins": [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73, 0.77], "epsStep": 0.04};
+// S59 adjective ordering, the parameter exploration (forestdb adj-order-appendix, Scontras, Degen and Goodman 2018):
+// sets of 2 to 5 boxes with one small brown box, and the minimum error rates for which the reverse order
+// ("brown small box") classifies the referent better than the default order. Numbers come from PARAMS.
+var objsGenerator = function(num) {
+  return repeat(num, function() { return {brown: flip(PARAMS.pBrown), small: flip(PARAMS.pSmall)}; });
+};
+var objSetsGenerator = Infer({method: 'enumerate'}, function() {
+  var cardinality = uniformDraw(PARAMS.cards);
+  var objs = objsGenerator(cardinality);
+  condition(_.filter(objs, {brown: true, small: true}).length === 1);
+  return objs;
+});
+var adjMeaning = function(property, eps) {
+  return function(obj) { return obj[property] ? flip(1 - eps) : flip(eps); };
+};
+var restrictedSet = function(set, adj, smallEps, brownEps) {
+  var eps = (adj === "small" ? smallEps : brownEps) + (set.length - 1) * PARAMS.epsStep;
+  var adjSem = adjMeaning(adj, eps);
+  return filter(function(obj) { return adjSem(obj); }, set);
+};
+var defaultOrder = function(objs, smallEps, brownEps) {
+  return Infer({method: 'enumerate'}, function() {
+    var brownSet = restrictedSet(objs, "brown", smallEps, brownEps);
+    var smallSet = restrictedSet(brownSet, "small", smallEps, brownEps);
+    return _.filter(smallSet, {brown: true, small: true});
+  });
+};
+var reverseOrder = function(objs, smallEps, brownEps) {
+  return Infer({method: 'enumerate'}, function() {
+    var smallSet = restrictedSet(objs, "small", smallEps, brownEps);
+    var brownSet = restrictedSet(smallSet, "brown", smallEps, brownEps);
+    return _.filter(brownSet, {brown: true, small: true});
+  });
+};
+var referent = [{brown: true, small: true}];
+// the success probabilities do not depend on the order of the boxes, so they are cached by the sorted set
+var scores = dp.cache(function(sortedObjs, smallEps, brownEps) {
+  return [defaultOrder(sortedObjs, smallEps, brownEps).score(referent),
+          reverseOrder(sortedObjs, smallEps, brownEps).score(referent)];
+});
+var model = function() {
+  var objs = sample(objSetsGenerator);
+  var smallEps = uniformDraw(PARAMS.epsBins);
+  var brownEps = uniformDraw(PARAMS.epsBins);
+  condition(smallEps > brownEps);
+  var s = scores(_.sortBy(objs, ["brown", "small"]), smallEps, brownEps);
+  condition(s[0] < s[1]);
+  return objs;
+};

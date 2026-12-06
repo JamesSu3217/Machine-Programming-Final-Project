@@ -1,0 +1,36 @@
+// S33 negation in context (forestdb negatron): quadrant 1 (nonexistence context, nonexistence referent, QUD "apples?"),
+// context of fourteen other people, the first of them holding apples. Numbers come from PARAMS.
+var otherShirts = ["red shirt", "blue shirt", "green shirt", "purple shirt", "pink shirt", "brown shirt", "black shirt",
+                   "white shirt", "gray shirt", "teal shirt", "navy shirt", "beige shirt", "maroon shirt", "violet shirt"];
+var nWithApples = 1;
+var context = mapIndexed(function(i, shirt) { return {fruit: i < nWithApples ? "apples" : false, shirt: shirt}; }, otherShirts);
+var referent = {fruit: false, shirt: "yellow shirt"};
+var isNegation = function(utt) { return utt.indexOf("no ") === 0; };
+var utterances = ["apples", "oranges", "no apples", "no oranges", "red shirt", "blue shirt", "green shirt", "yellow shirt",
+                  "purple shirt", "pink shirt", "brown shirt", "black shirt", "white shirt", "gray shirt", "teal shirt",
+                  "navy shirt", "beige shirt", "maroon shirt", "violet shirt"];
+var uttProbs = map(function(u) { return Math.exp(-(u.split(' ').length - 1) * PARAMS.costWord); }, utterances);
+var utterancePrior = Categorical({vs: utterances, ps: uttProbs});
+var meaning = function(utterance, obj) {
+  var u = isNegation(utterance) ? utterance.split("no ")[1] : utterance;
+  var property = u.indexOf("shirt") > -1 ? "shirt" : "fruit";
+  var has = obj[property] === u;
+  var isTrue = isNegation(utterance) ? !has : has;
+  return isTrue ? PARAMS.truthProb : 1 - PARAMS.truthProb;
+};
+var qudFn = function(obj) { return obj.fruit === "apples"; };      // QUD "apples?"
+var allObjects = context.concat([referent]);
+var literalListener = dp.cache(function(utterance) {
+  return Infer({method: 'enumerate'}, function() {
+    var obj = uniformDraw(allObjects);
+    condition(flip(meaning(utterance, obj)));
+    return qudFn(obj);
+  });
+});
+var speaker = Infer({method: 'enumerate'}, function() {
+  var utterance = sample(utterancePrior);
+  condition(flip(meaning(utterance, referent)));
+  factor(PARAMS.alpha * literalListener(utterance).score(qudFn(referent)));
+  return utterance;
+});
+var model = function() { return sample(speaker); };

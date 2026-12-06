@@ -1,0 +1,130 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S75-2",
+ "level": 3,
+ "category": "process: A duel of four tanks",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt the Iron Valley proving grounds, four armored vehicles—Alpha, Bravo, Charlie, and Delta—are locked in a simultaneous battle. When any vehicle shoots at another, the chance of scoring a kill depends on the shooter: Alpha hits with probability 0.85, Bravo with probability 0.35, Charlie with probability 0.3, and Delta with probability 0.05. If a shot does not destroy its target, it simply misses. Every single shot fired during the battle is independent of all others.\n\nThe engagement unfolds in discrete rounds. During each round, every vehicle that has not yet been destroyed fires exactly one shot, and all surviving vehicles fire at the exact same moment. Even if a vehicle is hit and destroyed during a particular round, its own shot for that round still goes off. Any vehicle destroyed in a given round is permanently removed from the fight starting in the following round.\n\nEach gunner always aims at the most dangerous opponent still active in the battle. Danger is measured strictly by the shooter's probability of destroying a target, so Alpha is considered the most dangerous, followed by Bravo, then Charlie, and finally Delta. For instance, as long as both Alpha and Bravo remain in the fight, Alpha will aim at Bravo while every other active vehicle will aim at Alpha.\n\nThe battle concludes immediately once there is at most one vehicle remaining. This means it ends if exactly one survives, or if the final two or more destroy each other simultaneously in the same round leaving no survivors. However, the commanders have set a strict limit: no more than 5 rounds may be fought. If after 5 rounds two or more vehicles are still operational, the battle is halted right then.\n\nWhat is the probability that Alpha is the only vehicle left at the end of the battle?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {left: ..., rounds: ...}: left is the list of the vehicles not destroyed when the battle stops, as names in the order Alpha, Bravo, Charlie, Delta (for example [\"Alpha\"], [\"Bravo\", \"Delta\"], or [] if no vehicle is left), and rounds is the number of rounds fought (at most 5)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt the Iron Valley proving grounds, four armored vehicles—Alpha, Bravo, Charlie, and Delta—are locked in a simultaneous battle. When any vehicle shoots at another, the chance of scoring a kill depends on the shooter: Alpha hits with probability 0.85, Bravo with probability 0.35, Charlie with probability 0.3, and Delta with probability 0.05. If a shot does not destroy its target, it simply misses. Every single shot fired during the battle is independent of all others.\n\nThe engagement unfolds in discrete rounds. During each round, every vehicle that has not yet been destroyed fires exactly one shot, and all surviving vehicles fire at the exact same moment. Even if a vehicle is hit and destroyed during a particular round, its own shot for that round still goes off. Any vehicle destroyed in a given round is permanently removed from the fight starting in the following round.\n\nEach gunner always aims at the most dangerous opponent still active in the battle. Danger is measured strictly by the shooter's probability of destroying a target, so Alpha is considered the most dangerous, followed by Bravo, then Charlie, and finally Delta. For instance, as long as both Alpha and Bravo remain in the fight, Alpha will aim at Bravo while every other active vehicle will aim at Alpha.\n\nThe battle concludes immediately once there is at most one vehicle remaining. This means it ends if exactly one survives, or if the final two or more destroy each other simultaneously in the same round leaving no survivors. However, the commanders have set a strict limit: no more than 5 rounds may be fought. If after 5 rounds two or more vehicles are still operational, the battle is halted right then.\n\nWhat is the probability that Alpha is the only vehicle left at the end of the battle?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {left: ..., rounds: ...}: left is the list of the vehicles not destroyed when the battle stops, as names in the order Alpha, Bravo, Charlie, Delta (for example [\"Alpha\"], [\"Bravo\", \"Delta\"], or [] if no vehicle is left), and rounds is the number of rounds fought (at most 5)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar names = [\"Alpha\", \"Bravo\", \"Charlie\", \"Delta\"];\nvar probs = {Alpha: 0.85, Bravo: 0.35, Charlie: 0.3, Delta: 0.05};\n\n// Each alive vehicle picks its target: Alpha shoots Bravo if Bravo is alive, else the next most dangerous;\n// others shoot the most dangerous alive opponent (Alpha if alive).\nvar target = function(shooter, alive) {\n  var others = filter(function(n) { return n !== shooter; }, alive);\n  // alive is ordered by danger, so first of others is most dangerous\n  return others[0];\n};\n\nvar simulate = function(alive, round) {\n  if (alive.length <= 1 || round >= 5) {\n    return {left: alive, rounds: round};\n  }\n  // each alive vehicle shoots\n  var shots = map(function(s) {\n    var t = target(s, alive);\n    var hit = flip(probs[s]);\n    return hit ? t : null;\n  }, alive);\n  var newAlive = filter(function(n) { return shots.indexOf(n) === -1; }, alive);\n  return simulate(newAlive, round + 1);\n};\n\nvar model = function() {\n  return simulate(names, 0);\n};\n```",
+   "usage": {
+    "input_tokens": 1325,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 424,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 3.23,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:17:43-05:00",
+   "code": "var names = [\"Alpha\", \"Bravo\", \"Charlie\", \"Delta\"];\nvar probs = {Alpha: 0.85, Bravo: 0.35, Charlie: 0.3, Delta: 0.05};\n\n// Each alive vehicle picks its target: Alpha shoots Bravo if Bravo is alive, else the next most dangerous;\n// others shoot the most dangerous alive opponent (Alpha if alive).\nvar target = function(shooter, alive) {\n  var others = filter(function(n) { return n !== shooter; }, alive);\n  // alive is ordered by danger, so first of others is most dangerous\n  return others[0];\n};\n\nvar simulate = function(alive, round) {\n  if (alive.length <= 1 || round >= 5) {\n    return {left: alive, rounds: round};\n  }\n  // each alive vehicle shoots\n  var shots = map(function(s) {\n    var t = target(s, alive);\n    var hit = flip(probs[s]);\n    return hit ? t : null;\n  }, alive);\n  var newAlive = filter(function(n) { return shots.indexOf(n) === -1; }, alive);\n  return simulate(newAlive, round + 1);\n};\n\nvar model = function() {\n  return simulate(names, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.46,
+    "candidate_top": [
+     [
+      "{\"left\":[\"Alpha\"],\"rounds\":3}",
+      0.167702
+     ],
+     [
+      "{\"left\":[\"Charlie\"],\"rounds\":2}",
+      0.137537
+     ],
+     [
+      "{\"left\":[\"Delta\"],\"rounds\":2}",
+      0.131497
+     ],
+     [
+      "{\"left\":[\"Charlie\",\"Delta\"],\"rounds\":5}",
+      0.125633
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.22999744772758446,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.46,
+  "candidate_top": [
+   [
+    "{\"left\":[\"Alpha\"],\"rounds\":3}",
+    0.167702
+   ],
+   [
+    "{\"left\":[\"Charlie\"],\"rounds\":2}",
+    0.137537
+   ],
+   [
+    "{\"left\":[\"Delta\"],\"rounds\":2}",
+    0.131497
+   ],
+   [
+    "{\"left\":[\"Charlie\",\"Delta\"],\"rounds\":5}",
+    0.125633
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.22999744772758446,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "wrong_distribution",
+   "tv": 0.96688,
+   "detail": null,
+   "seconds": 0.56,
+   "candidate_top": [
+    [
+     "{\"left\":[\"Alpha\"],\"rounds\":3}",
+     0.167702
+    ],
+    [
+     "{\"left\":[\"Charlie\"],\"rounds\":2}",
+     0.137537
+    ],
+    [
+     "{\"left\":[\"Delta\"],\"rounds\":2}",
+     0.131497
+    ],
+    [
+     "{\"left\":[\"Charlie\",\"Delta\"],\"rounds\":5}",
+     0.125633
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.229997
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68-2",
+ "level": 3,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nOn the island of Veloria, the local language builds its phrases from three kinds of words: Determiners (D), Nouns (N) and Adjectives (A). Every phrase has a head word of one of these kinds. A Determiner head must come with a Noun as its complement, a Noun head must come with an Adjective as its complement, and an Adjective head comes with nothing.\n\nPhrases are produced as follows. First the head kind is chosen, with the three kinds equally likely. If the head is an Adjective, the phrase is just that one word. Otherwise the phrase has two words: either the head comes first and the complement second, or the complement comes first and the head second. So [D, N] is a head-first phrase headed by D, while [N, D] is a complement-first phrase headed by D.\n\nThe language has an overall head direction L, which nobody knows. It is equally likely to be any one of the eleven numbers 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, the Determiner and the Noun each have their own head-first probability x, chosen independently of each other. Each x is one of those same eleven numbers, x = k / 10 for k = 0, 1, ..., 10, and the chance that x = k / 10 is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1 (equal to 1 when k = 0), and Q_k is the product of (j - L) for j from 1 to 10 - k (equal to 1 when k = 10). This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10, and its mean is L. When L = 0 the x of a category is 0 for sure, and when L = 1 it is 1 for sure.\n\nOnce the two head-first probabilities are fixed, every two-word phrase whose head is of category c is head-first with probability equal to the x of c, and complement-first otherwise. Different phrases are produced independently of one another.\n\nMara, a learner who knows all of this, overhears three phrases of the language: [D, N], [N, D] and [N, D].\n\nAccording to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nQuestion: According to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "We need to interpret the observations: [D,N] is head-first with head D. [N,D] is complement-first with head D (complement N first, head D second). So three phrases are all D-headed: one head-first, two complement-first. Phrases starting with N and then D: head D. So all three observations concern D's x_D.\n\nThe N-head phrase is never observed, but x_N is correlated with x_D through L. The posterior over L is updated by the D data, then E[1 - x_N | data] = 1 - E[L-based mean] = 1 - E[L | data], since x_N has mean L given L.\n\nThe likelihood of the data given L is E[x_D(1-x_D)^2 | L]. Here x_D is beta-binomial(10, L, 1-L)/10. With Beta(L,1-L) p, the beta-binomial mean of x(1-x)^2 is a discrete expectation, so I compute it directly.\n\nLet m_k = P(k | L), with x = k/10. We need f(L) = sum_k m_k (k/10)(1-k/10)^2. The beta-binomial with a=L, b=1-L, n=10: P(k) = C(10,k) B(k+L, 10-k+1-L)/B(L,1-L).\n\nUse the factorial-moment approach. Let X=k, n=10, and write the polynomial in k: x(1-x)^2 = (k/10)((10-k)/10)^2 = k(10-k)^2/1000. For a beta-binomial, E[k^{(r)} (n-k)^{(s)}] = n^{(r+s)} · a^{(r)} b^{(s)} / (a+b)^{(r+s)}, using rising factorials, with a+b=1 so the denominator is (r+s)!. Write k(10-k)^2 = k(10-k)(10-k) and (10-k)^2 = (10-k)(9-k) + (10-k). So k(10-k)^2 = k(10-k)(9-k) + k(10-k).\n- E[k(10-k)] = 10·9 · a b/(2!) = 45 L(1-L).\n- E[k(10-k)(9-k)]: rising a^{(1)} b^{(2)}, falling n^{(3)} = 720, divided by 3! = 6, giving 120 · L(1-L)(2-L).\nSo f(L) = [45 L(1-L) + 120 L(1-L)(2-L)]/1000 = L(1-L)(285 - 120L)/1000.\n\nPosterior weight w(L) ∝ g(L) = L(1-L)(285-120L), which is zero at L=0 and L=1. Use L = 0.1..0.9, with g proportional to L(1-L)(19-8L) (dividing by 15).\n- L=0.1: 0.09·18.2 = 1.638\n- 0.2: 0.16·17.4 = 2.784\n- 0.3: 0.21·16.6 = 3.486\n- 0.4: 0.24·15.8 = 3.792\n- 0.5: 0.25·15 = 3.75\n- 0.6: 0.24·14.2 = 3.408\n- 0.7: 0.21·13.4 = 2.814\n- 0.8: 0.16·12.6 = 2.016\n- 0.9: 0.09·11.8 = 1.062\n\nSum: 1.638+2.784=4.422; +3.486=7.908; +3.792=11.7; +3.75=15.45; +3.408=18.858; +2.814=21.672; +2.016=23.688; +1.062=24.75.\n\nWeighted sum of L·g:\n0.1638 + 0.5568 + 1.0458 + 1.5168 + 1.875 + 2.0448 + 1.9698 + 1.6128 + 0.9558\n= 0.1638+0.5568=0.7206; +1.0458=1.7664; +1.5168=3.2832; +1.875=5.1582; +2.0448=7.203; +1.9698=9.1728; +1.6128=10.7856; +0.9558=11.7414.\n\nE[L|data] = 11.7414/24.75 = 0.474400 (24.75·0.4744 = 11.7414 exactly). So the answer is 1 - 0.4744 = 0.5256.\n\nFINAL ANSWER: 0.5256",
+ "usage": {
+  "input_tokens": 901,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1413,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 12.61,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T00:10:21-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.5256,
+  "abs_error": 0.0
+ }
+}

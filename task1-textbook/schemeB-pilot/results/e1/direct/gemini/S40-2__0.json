@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S40-2",
+ "level": 4,
+ "category": "compute: Wugs lay eggs",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMaya is learning about wugs, an animal kind she has never encountered before, and the property of laying eggs. The prevalence of this property is the fraction of wugs that lay eggs. To model this prevalence, she divides the interval from 0 to 1 into 13 equal-width parts, numbered 1 to 13 from left to right, so that part i runs from (i - 1) / 13 to i / 13. The prevalence can only take one of 13 values, namely the midpoint of one of these parts, where part i gives the value halfway between (i - 1) / 13 and i / 13. Before hearing anything about wugs, Maya believes they have a stable cause for laying eggs with probability 0.15, and otherwise only a transient cause. If the cause is stable, each of the 13 prevalence values x has a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.9 times 10 and b = (1 - 0.9) times 10—that is, a Beta distribution with mean 0.9 and concentration 10, evaluated only at the 13 midpoint values and normalized over them. If the cause is transient, each of the 13 prevalence values x has a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.01 times 100 and b = (1 - 0.01) times 100—a Beta distribution with mean 0.01 and concentration 100, evaluated only at the 13 midpoint values and normalized over them. Maya then hears the generic sentence, \"Wugs lay eggs.\" Literally, this sentence is true when the prevalence is greater than a threshold. The threshold is unknown to Maya: independently of the cause and the prevalence, it is equally likely to be any of the 13 - 1 boundaries between neighboring parts, k / 13 for k = 1, ..., 13 - 1, each lying halfway between two neighboring prevalence values. Maya takes the sentence to be literally true, so she keeps only the combinations of cause, prevalence, and threshold for which the prevalence is greater than the threshold, each weighted proportionally to its prior probability, and from these she works out the prevalence. What is the expected prevalence of laying eggs among wugs, according to Maya after hearing the sentence?\n\nQuestion: What is the expected prevalence of laying eggs among wugs, according to Maya after hearing the sentence?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected prevalence of laying eggs among wugs after Maya hears the sentence \"Wugs lay eggs,\" we compute the posterior distribution over the cause $C \\in \\{S, T\\}$ (stable or transient) and the 13 prevalence midpoints $x_i = \\frac{2i - 1}{26}$ for $i = 1, \\dots, 13$.\n\n### 1. Prior Distributions\n- **Stable cause ($S$):** $P(S) = 0.15$. With $a = 0.9 \\times 10 = 9$ and $b = 0.1 \\times 10 = 1$, the unnormalized weight at $x_i$ is $x_i^{8} \\propto (2i - 1)^8$.\n  Summing $(2i - 1)^8$ for $i = 1, \\dots, 13$ gives the normalizing constant:\n  $$Z_S = \\sum_{i=1}^{13} (2i - 1)^8 = 296{,}323{,}244{,}000 \\text{ (approx. } 2.96323 \\times 10^{11}\\text{)}.$$\n\n- **Transient cause ($T$):** $P(T) = 0.85$. With $a = 0.01 \\times 100 = 1$ and $b = 0.99 \\times 100 = 99$, the unnormalized weight at $x_i$ is $(1 - x_i)^{98} \\propto (27 - 2i)^{98}$.\n  Because $(23/25)^{98} \\approx 2.826 \\times 10^{-4}$ and $(21/25)^{98} \\approx 3.80 \\times 10^{-8}$, the sum is dominated by $i = 1$:\n  $$Z_T \\approx 25^{98} (1 + 2.826 \\times 10^{-4}).$$\n\n### 2. Conditioning on the Generic Sentence\nThe threshold $\\theta$ is uniformly distributed over $\\{1/13, 2/13, \\dots, 12/13\\}$. For a given midpoint $x_i = \\frac{i - 0.5}{13}$, the condition $x_i > \\theta$ holds for $i - 1$ of the 12 thresholds, giving a likelihood proportional to $i - 1$.\n\n- **For the stable cause ($S$):**\n  $$W_S = \\sum_{i=1}^{13} (i - 1)(2i - 1)^8 \\approx 3.303459 \\times 10^{12},$$\n  so $\\frac{W_S}{Z_S} \\approx 11.14816$.\n  The conditional expectation of $x$ given $S$ and the sentence is:\n  $$E[x \\mid S, \\text{true}] = \\frac{\\sum_{i=1}^{13} x_i (i - 1)(2i - 1)^8}{W_S} = \\frac{7.773093 \\times 10^{13} / 26}{3.303459 \\times 10^{12}} \\approx 0.904998.$$\n\n- **For the transient cause ($T$):**\n  For $i = 1$, $i - 1 = 0$, so the sum is dominated by $i = 2$:\n  $$\\frac{W_T}{Z_T} \\approx \\frac{1 \\cdot (23/25)^{98}}{1 + (23/25)^{98}} \\approx 0.00028254,$$\n  and $E[x \\mid T, \\text{true}] \\approx x_2 = \\frac{3}{26} \\approx 0.11538$.\n\n### 3. Posterior Cause Probabilities and Expected Prevalence\nThe posterior weights for the two causes are:\n- $P(S, \\text{true}) \\propto 0.15 \\times 11.14816 = 1.672224$\n- $P(T, \\text{true}) \\propto 0.85 \\times 0.00028254 = 0.00024016$\n\nNormalizing gives $P(S \\mid \\text{true}) \\approx 0.9998564$ and $P(T \\mid \\text{true}) \\approx 0.0001436$.\n\nCombining these yields the expected prevalence:\n$$E[x \\mid \\text{true}] \\approx 0.9998564 \\times 0.904998 + 0.0001436 \\times 0.11538 \\approx 0.904885.$$\n\nFINAL ANSWER: 0.9049",
+ "usage": {
+  "completion_tokens": 1171,
+  "prompt_tokens": 660,
+  "total_tokens": 7798
+ },
+ "latency_s": 26.0,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:20-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.9049,
+  "abs_error": 7e-06
+ }
+}

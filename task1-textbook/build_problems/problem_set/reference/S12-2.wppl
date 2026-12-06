@@ -1,0 +1,27 @@
+var PARAMS = {"prior": [0.45, 0.3, 0.25], "alpha": 4};
+// S12 reference game RSA (probmods2 chapters/150-agents-as-programs, Frank and Goodman). Numbers come from PARAMS.
+var objects = [{shape: "square", color: "blue"}, {shape: "circle", color: "blue"}, {shape: "square", color: "green"}];
+var objectPrior = function() { return categorical({ps: PARAMS.prior, vs: objects}); };
+var utterances = ["blue", "green", "square", "circle"];
+var meaning = function(utterance, obj) {
+  return (utterance === "blue" || utterance === "green") ? utterance === obj.color : utterance === obj.shape;
+};
+var literalListener = dp.cache(function(utterance) {
+  return Infer({method: 'enumerate'}, function() {
+    var obj = objectPrior();
+    condition(meaning(utterance, obj));
+    return obj;
+  });
+});
+var speaker = dp.cache(function(obj) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = uniformDraw(utterances);
+    factor(PARAMS.alpha * literalListener(utterance).score(obj));
+    return utterance;
+  });
+});
+var model = function() {
+  var obj = objectPrior();
+  observe(speaker(obj), "blue");
+  return obj;
+};

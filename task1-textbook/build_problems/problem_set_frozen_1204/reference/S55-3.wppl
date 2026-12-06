@@ -1,0 +1,51 @@
+var PARAMS = {"maxValue": 6, "gDuration": 0.9, "beta": 7, "gOne": 0.3, "gamma": 20, "phi": 0.3, "pTimeframe": 0.6, "alpha": 4, "costTimeframe": 1, "costNull": 2};
+// S55-3 episodic or habitual reading of "Tom has been cleaning the ocean for T" (forestdb upadhye-aspect), sweep
+// instance of experiment E2 with PARAMS.maxValue values: the pragmatic listener on hearing the longest timeframe.
+// Beta shapes evaluated at the exact midpoints (v - 1/2) / maxValue of PARAMS.maxValue bins. Numbers come from PARAMS.
+var values = _.range(1, PARAMS.maxValue + 1);           // durations, numbers of events and timeframes: 1, ..., maxValue
+var betaWeights = function(g, d) {                       // Beta(g d, (1 - g) d) shape at the bin midpoints
+  var a = g * d, b = (1 - g) * d;
+  return map(function(v) { var x = (2 * v - 1) / (2 * PARAMS.maxValue); return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1); }, values);
+};
+var durationPs = betaWeights(PARAMS.gDuration, PARAMS.beta);
+var manyPs = betaWeights(1 - PARAMS.gDuration, PARAMS.beta);
+var onePs = betaWeights(PARAMS.gOne, PARAMS.gamma);
+var statePrior = function() {
+  var eventDuration = categorical({ps: durationPs, vs: values});
+  var numEvents = flip(PARAMS.phi) ? categorical({ps: manyPs, vs: values}) : categorical({ps: onePs, vs: values});
+  return {numEvents: numEvents, eventDuration: eventDuration};
+};
+var utterancePrior = function() {
+  return flip(PARAMS.pTimeframe) ? uniformDraw(values) : "null";
+};
+var eventTypes = ["episodic", "habitual"];
+var meaning = function(timeframe, eventType, state) {
+  if (timeframe === "null") { return true; }
+  var length = timeframe <= state.numEvents * state.eventDuration;
+  var number = eventType === "episodic" ? state.numEvents === 1 : state.numEvents > 1;
+  return length && number;
+};
+var cost = function(timeframe) { return timeframe === "null" ? PARAMS.costNull : PARAMS.costTimeframe; };
+var literalListener = dp.cache(function(timeframe, eventType) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    condition(meaning(timeframe, eventType, state));
+    return state;
+  });
+});
+var speaker = dp.cache(function(eventType, state) {
+  return Infer({method: 'enumerate'}, function() {
+    var timeframe = utterancePrior();
+    factor(PARAMS.alpha * literalListener(timeframe, eventType).score(state) - cost(timeframe));
+    return timeframe;
+  });
+});
+var pragmaticListener = function(timeframe) {
+  return Infer({method: 'enumerate'}, function() {
+    var eventType = uniformDraw(eventTypes);
+    var state = statePrior();
+    observe(speaker(eventType, state), timeframe);
+    return {eventType: eventType, numEvents: state.numEvents, eventDuration: state.eventDuration};
+  });
+};
+var model = function() { return sample(pragmaticListener(PARAMS.maxValue)); };   // the longest timeframe

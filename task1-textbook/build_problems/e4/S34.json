@@ -1,0 +1,24 @@
+{
+ "seed": "S34",
+ "source": "probmods2/chapters/learning-as-conditional-inference.md, lines 458-490 (Example: Estimating Causal Power, up to the end of the code block)",
+ "source_file": "probmods2/chapters/learning-as-conditional-inference.md",
+ "original": "## Example: Estimating Causal Power\n\n<!-- Not really the most compelling example. Maybe cut??\nNDG: it's here to get ready for causal support later... we could explain better why this is interesting, eg connect more explicitly to cheng and RW? Perhaps model some of Cheng's actual data?-->\n\n\nModeling beliefs about coins makes for clear examples, but it's obviously not a very important cognitive problem. However, many important cognitive problems have a remarkably similar structure.\n\nFor instance, a common problem for cognition is *causal learning*: from observed evidence about the co-occurrence of events, attempt to infer the causal structure relating them. An especially simple case that has been studied by psychologists is *elemental causal induction*: causal learning when there are only two events, a potential cause C and a potential effect E. Cheng and colleagues @cheng1997covariation have suggested assuming that C and background effects can both cause E, with a noisy-or interaction. Causal learning then becomes an example of parameter learning,  where the parameter is the \"causal power\" of C to cause E:\n\n~~~~\nvar observedData = [{C:true, E:true}, {C:true, E:true}, {C:false, E:false}, {C:true, E:true}]\n\nvar causalPowerPost = Infer({method: 'MCMC', samples: 10000}, function() {\n  // Causal power of C to cause E\n  var cp = uniform(0, 1)\n\n  // Background probability of E\n  var b = uniform(0, 1)\n\n  var obsFn = function(datum) {\n    // The noisy causal relation to get E given C\n    var E = (datum.C && flip(cp)) || flip(b)\n    condition( E == datum.E)\n  }\n\n  mapData({data: observedData}, obsFn)\n\n  return {causal_power: cp}\n});\n\nviz(causalPowerPost);\n~~~~",
+ "question": "Under the model defined by the code above, with exact inference instead of MCMC sampling, what is the posterior expected value of the causal power cp given observedData?",
+ "replacements": [
+  {
+   "old": "{C:false, E:false}, {C:true, E:true}]",
+   "new": "{C:false, E:false}, {C:true, E:false}]",
+   "param": "eWithC",
+   "why": "the data list one trial per entry; the first instance has E in 2 of the 3 trials with C instead of 3, so the last trial with C becomes one without E"
+  }
+ ],
+ "unmapped": {},
+ "answer": [
+  {
+   "method": "python",
+   "original": "sum(comb(3,k)*(-1)**k*Fraction(1,(k+1)*(k+2))*Fraction(1,k+2) for k in range(4)) / sum(comb(3,k)*(-1)**k*Fraction(1,k+1)*Fraction(1,k+2) for k in range(4))",
+   "numbers": "sum(comb(2,k)*(-1)**k*Fraction(1,(k+2)*(k+3))*Fraction(1,k+3) for k in range(3)) / sum(comb(2,k)*(-1)**k*Fraction(1,k+2)*Fraction(1,k+3) for k in range(3))"
+  }
+ ],
+ "notes": "The textbook's priors (cp and b uniform on 0 to 1) are kept; the first instance replaced them with eleven equally likely values (a change of structure, not a number), so the -e4n answer (continuous prior, 0.477778) differs from the first instance's 0.470068. Exact answer: with likelihood (1-(1-cp)(1-b))^a ((1-cp)(1-b))^c (1-b) for a trials with C and E, c trials with C and no E and the trial without C, expanding the first factor by the binomial theorem gives sums of Beta integrals; checked against a 1000 x 1000 midpoint-rule integration on 2026-12-03 (0.679167 and 0.477778)."
+}

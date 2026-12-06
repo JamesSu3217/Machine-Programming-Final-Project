@@ -1,0 +1,36 @@
+var PARAMS = {"hMin": 143, "hMax": 194, "hStep": 3, "halfStep": 1.5, "mu": 170, "sd": 9, "subMean": 173, "subSd": 3, "pSub": 0.65, "alpha": 4};
+// S43 comparison class inference (problang chapter 5, application 2; Tessler et al. 2017), in centimeters.
+// Numbers come from PARAMS.
+var heights = _.range(PARAMS.hMin, PARAMS.hMax + 1, PARAMS.hStep);
+var weights = function(mu, sd) {
+  return map(function(h) { return Math.exp(Gaussian({mu: mu, sigma: sd}).score(h)); }, heights);
+};
+var priorAll = weights(PARAMS.mu, PARAMS.sd);
+var priorSub = weights(PARAMS.subMean, PARAMS.subSd);
+var tallThresholds = map(function(h) { return h - PARAMS.halfStep; }, heights);
+var shortThresholds = map(function(h) { return h + PARAMS.halfStep; }, heights);
+var utterances = ["tall", "short", "silence"];
+var meaning = function(u, h, th) {
+  return u === "tall" ? h > th.tall : (u === "short" ? h < th.short : true);
+};
+var literalListener = dp.cache(function(u, th, cls) {
+  return Infer({method: 'enumerate'}, function() {
+    var h = categorical({ps: cls === "subordinate" ? priorSub : priorAll, vs: heights});
+    condition(meaning(u, h, th));
+    return h;
+  });
+});
+var speaker = dp.cache(function(h, th, cls) {
+  return Infer({method: 'enumerate'}, function() {
+    var u = uniformDraw(utterances);
+    factor(PARAMS.alpha * literalListener(u, th, cls).score(h));
+    return u;
+  });
+});
+var model = function() {
+  var h = categorical({ps: priorSub, vs: heights});
+  var th = {tall: uniformDraw(tallThresholds), short: uniformDraw(shortThresholds)};
+  var cls = flip(PARAMS.pSub) ? "subordinate" : "superordinate";
+  observe(speaker(h, th, cls), "tall");
+  return {comparisonClass: cls, height: h};
+};

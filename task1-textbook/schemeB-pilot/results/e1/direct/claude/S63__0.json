@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S63",
+ "level": 4,
+ "category": "nested: Red marbles and other people's guesses",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nIn a statistics classroom, a large jar is filled with red and blue marbles. The fraction of red marbles in the jar, call it r, is known to be one of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1, and before any evidence is gathered each of these eleven possibilities is equally likely. A draw consists of taking 8 marbles from the jar; once r is fixed, each of the 8 marbles is red with probability r, independently of the others, so the number of red marbles in a draw follows a binomial distribution with 8 trials and success probability r.\n\nMaya makes a draw of her own and observes that 5 of the 8 marbles are red. Four other students—Leo, Priya, Sam, and Nadia—each made a separate draw of their own from the same jar, independently given r, and Maya does not see how many red marbles any of them got. Each of the four then reported a prediction (red or blue) together with a confidence (high or low).\n\nMaya assumes that any other student who saw k red marbles among the 8 reasons as follows: the student treats r as one of the eleven values listed above, each equally likely beforehand, updates this belief by Bayes' rule using the k red marbles in the draw, and then picks one value of r from the updated belief. The student's prediction is red with probability equal to that picked value and blue otherwise. The confidence is high when the prediction is red and the picked value is at least 0.95, or when the prediction is blue and the picked value is at most 1 - 0.95; otherwise the confidence is low.\n\nThe four reports Maya received were: red with high confidence, red with high confidence, blue with low confidence, and blue with low confidence. Maya knows all of the above and updates her belief about r by Bayes' rule using her own draw of 5 red marbles out of 8 and using the four reports.\n\nWhat is Maya's expected value of the proportion r of red marbles after this update (the mean of her updated belief)?\n\nQuestion: What is Maya's expected value of the proportion r of red marbles after this update (the mean of her updated belief)?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "We need the likelihood of each report given r.\n\nSetup: a student with k reds has posterior over r values proportional to r^k (1-r)^(8-k) (uniform prior). The student picks a value r' from the posterior (sampling), then predicts red with probability r'. High confidence needs r' ≥ 0.95 for red, so r' = 1; for blue it needs r' ≤ 0.05, so r' = 0.\n\nSo the report categories for a given k:\n- red high: r' = 1 and predict red, probability P(pick 1 | k)·1\n- blue high: pick 0, predict blue (probability 1)\n- red low: pick r' strictly between 0 and 1... precisely, pick any r' < 1 and predict red, weight r'\n- blue low: pick r' > 0 and predict blue, weight (1-r')\n\nPosterior weights: w_k(v) = v^k (1-v)^(8-k)/Z_k, with Z_k = sum over v of v^k (1-v)^(8-k).\n\nWe need, for each r, P(red high | r) = sum_k Bin(k;8,r)·P(pick 1 | k), and P(blue low | r) = sum_k Bin(k;8,r)·sum_{v>0} p_k(v)(1-v).\n\nP(pick 1 | k) is nonzero only for k=8: p = 1/Z_8, with Z_8 = sum v^8 over v=0,...,1 in steps of 0.1. Sum of i^8 for i=1..10: 1+256+6561+65536+390625+1679616+5764801+16777216+43046721+100000000 = 167,731,333. So Z_8 = 1.67731333, p = 0.596184. Hence A(r) = P(red high | r) = r^8·0.596184.\n\nFor blue low: B(r) = sum_k Bin(k;8,r)·q_k, with q_k = sum_{v>0} v^k (1-v)^(9-k)/Z_k, since the v=0 term vanishes for k>0. For k=0, the v=0 term has weight 1, with (1-v)=1 giving blue high, so exclude it: q_0 = sum_{v>0}(1-v)^9/Z_0 with Z_0 = sum(1-v)^8 (which includes v=0 giving 1). Compute with j = 10(1-v) in 0..10, with v>0 meaning j<10.\n\nDefine S(a,b) = sum_i i^a (10-i)^b over i=0..10, with units 10^-(a+b).\nq_k = [S(k,9-k) over i=1..10] / [S(k,8-k)·10] (the extra factor of 10 from the numerator's added 1/10 power).\n\nComputing each (i = 1..9; the i=0 and i=10 terms are only nonzero at the extreme exponents):\n- k=0: Z numerator S(0,9) = sum_{j=1..10} j^9 (i=0 gives 10^9; v=1 gives 0). Sum j^9 for j=1..10 = 1+512+19683+262144+1953125+10077696+40353607+134217728+387420489+1000000000 = 1,574,304,985. Z_0 sum j^8 = 167,731,333. q_0 = 1574304985/(10·167731333) = 0.93861.\n\nI can't carry through all k by hand in full precision, but the final computation is the posterior mean over r, with the likelihood of Maya's draw Bin(5;8,r) times A(r)²·B(r)².\n\nBecause A(r) ∝ r^8, the weight is r^16·C(8,5) r^5 (1-r)^3·B(r)², where B(r) is a polynomial mixture of binomials.\n\nSince B(r) is slowly varying (q_k decreases with k), the weight is dominated by r^21(1-r)^3 times B². Approximating B: q_k for large k is small (e.g. q_8 = 0) and q_7 = 0.1·... small. Over r near 0.8–0.9 the factor B² is strongly decreasing, pulling the mean down. A rough estimate of the weights w(r) = r^21 (1-r)^3 B(r)²:\n\n- r=0.9: r^21 = 0.1094, (1-r)^3 = 0.001, product 1.09e-4. B(0.9) ≈ 0.1 (mostly k=8,7 at q≈0, 0.0615 for k=7).\n- r=0.8: r^21 = 0.00922, ×0.008 = 7.4e-5. B ≈ 0.2.\n- r=0.7: r^21 = 5.6e-4, ×0.027 = 1.5e-5. B ≈ 0.3.\n\nWeights ∝ ×B²: 0.9: 1.09e-6; 0.8: 2.9e-6; 0.7: 1.4e-6; 0.6: r^21 = 2.2e-5, ×0.064 = 1.4e-6, B≈0.4, giving 2.3e-7. The mean is roughly (0.9·1.09 + 0.8·2.9 + 0.7·1.4 + 0.6·0.23)/(5.6) ≈ 0.77.\n\nFINAL ANSWER: 0.77",
+ "usage": {
+  "input_tokens": 782,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1721,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 15.31,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T00:10:18-05:00",
+ "grade": {
+  "status": "wrong_answer",
+  "value": 0.77,
+  "abs_error": 0.038044
+ }
+}

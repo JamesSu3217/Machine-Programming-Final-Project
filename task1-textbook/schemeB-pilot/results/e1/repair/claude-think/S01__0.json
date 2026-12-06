@@ -1,0 +1,129 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S01",
+ "level": 4,
+ "category": "nested: Did the students pass?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt Maplewood Academy, a group of students sat a difficult exam. Afterward, exactly one of three situations holds: \"none\" (nobody passed), \"justSome\" (some but not all passed), or \"all\" (everyone passed). Before anyone says anything, these three possibilities are regarded as equally likely.\n\nMs. Price, the teacher, can announce one of six statements to her class: \"some\" (some of the students passed), \"all\" (all of the students passed), \"no\" (none passed), \"not all\" (not all passed), \"the\" (the students passed), or \"not the\" (the students didn't pass). Before considering what she knows, each statement is equally likely to be the one she uses. Speaking isn't free, though: saying \"some\" costs 1, \"all\" costs 1, \"no\" costs 1.5, \"not all\" costs 2, \"the\" costs 0, and \"not the\" costs 1.\n\nThere are two interpretations of her words, lexicon A and lexicon B, each thought equally likely beforehand. Under both lexica, \"some\" is true in \"justSome\" and \"all\"; \"all\" is true in \"all\"; \"no\" is true in \"none\"; and \"not all\" is true in \"none\" and \"justSome\". They differ on the definite descriptions: under lexicon A, \"the\" is true in \"justSome\" and \"all\", while \"not the\" is true in \"none\". Under lexicon B, \"the\" is true in \"all\", while \"not the\" is true in \"none\" and \"justSome\".\n\nThe class is trying to settle one of three questions under discussion (QUDs), chosen in advance with probabilities 0.55, 0.35, and 0.1 respectively: \"what?\" distinguishes all three worlds; \"some?\" only distinguishes \"none\" from the other two; \"all?\" only distinguishes \"all\" from the other two. The answer to a QUD in a world is the group of worlds the QUD does not distinguish from it.\n\nA literal listener, hearing a message and knowing which lexicon is in effect, picks a world uniformly from those where the message is true under that lexicon, and independently picks a QUD from the QUD prior. What this listener returns is the pair consisting of the QUD and its answer in the chosen world.\n\nMs. Price, as a level-1 speaker, knows the true world and the active QUD. She picks a message with probability proportional to exp(7 (U − c)), where c is the message's cost and U is the average, across the two lexica, of the natural logarithm of the probability that the literal listener using that lexicon would return the true pair—the true QUD together with its true answer. She never picks a message for which that probability is zero under either lexicon.\n\nA level-1 listener, hearing a message, starts with a uniform world and a QUD drawn from the QUD prior, independently, then updates on the level-1 speaker having chosen that message. This listener returns the pair consisting of the QUD and the world.\n\nThis reasoning continues in levels. For each level k from 2 through 5, the level-k speaker, knowing the true world and the active QUD, picks a message with probability proportional to exp(7 (log P − c)), where P is the probability that the level-(k−1) listener would return the true pair—the true QUD and the true world—upon hearing that message, and c is its cost; a message with P equal to 0 is never chosen. The level-k listener behaves like the level-1 listener but updates on the level-k speaker.\n\nThe level-5 listener hears Ms. Price say \"the\". What is the probability, according to this listener, that the world is \"all\" (all the students passed)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {qud: ..., w: ...}: qud is \"what?\", \"some?\" or \"all?\" and w is \"none\", \"justSome\" or \"all\", the level-5 listener's inference on hearing \"the\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt Maplewood Academy, a group of students sat a difficult exam. Afterward, exactly one of three situations holds: \"none\" (nobody passed), \"justSome\" (some but not all passed), or \"all\" (everyone passed). Before anyone says anything, these three possibilities are regarded as equally likely.\n\nMs. Price, the teacher, can announce one of six statements to her class: \"some\" (some of the students passed), \"all\" (all of the students passed), \"no\" (none passed), \"not all\" (not all passed), \"the\" (the students passed), or \"not the\" (the students didn't pass). Before considering what she knows, each statement is equally likely to be the one she uses. Speaking isn't free, though: saying \"some\" costs 1, \"all\" costs 1, \"no\" costs 1.5, \"not all\" costs 2, \"the\" costs 0, and \"not the\" costs 1.\n\nThere are two interpretations of her words, lexicon A and lexicon B, each thought equally likely beforehand. Under both lexica, \"some\" is true in \"justSome\" and \"all\"; \"all\" is true in \"all\"; \"no\" is true in \"none\"; and \"not all\" is true in \"none\" and \"justSome\". They differ on the definite descriptions: under lexicon A, \"the\" is true in \"justSome\" and \"all\", while \"not the\" is true in \"none\". Under lexicon B, \"the\" is true in \"all\", while \"not the\" is true in \"none\" and \"justSome\".\n\nThe class is trying to settle one of three questions under discussion (QUDs), chosen in advance with probabilities 0.55, 0.35, and 0.1 respectively: \"what?\" distinguishes all three worlds; \"some?\" only distinguishes \"none\" from the other two; \"all?\" only distinguishes \"all\" from the other two. The answer to a QUD in a world is the group of worlds the QUD does not distinguish from it.\n\nA literal listener, hearing a message and knowing which lexicon is in effect, picks a world uniformly from those where the message is true under that lexicon, and independently picks a QUD from the QUD prior. What this listener returns is the pair consisting of the QUD and its answer in the chosen world.\n\nMs. Price, as a level-1 speaker, knows the true world and the active QUD. She picks a message with probability proportional to exp(7 (U − c)), where c is the message's cost and U is the average, across the two lexica, of the natural logarithm of the probability that the literal listener using that lexicon would return the true pair—the true QUD together with its true answer. She never picks a message for which that probability is zero under either lexicon.\n\nA level-1 listener, hearing a message, starts with a uniform world and a QUD drawn from the QUD prior, independently, then updates on the level-1 speaker having chosen that message. This listener returns the pair consisting of the QUD and the world.\n\nThis reasoning continues in levels. For each level k from 2 through 5, the level-k speaker, knowing the true world and the active QUD, picks a message with probability proportional to exp(7 (log P − c)), where P is the probability that the level-(k−1) listener would return the true pair—the true QUD and the true world—upon hearing that message, and c is its cost; a message with P equal to 0 is never chosen. The level-k listener behaves like the level-1 listener but updates on the level-k speaker.\n\nThe level-5 listener hears Ms. Price say \"the\". What is the probability, according to this listener, that the world is \"all\" (all the students passed)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {qud: ..., w: ...}: qud is \"what?\", \"some?\" or \"all?\" and w is \"none\", \"justSome\" or \"all\", the level-5 listener's inference on hearing \"the\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar worlds = [\"none\", \"justSome\", \"all\"];\nvar msgs = [\"some\", \"all\", \"no\", \"not all\", \"the\", \"not the\"];\nvar lexica = [\"A\", \"B\"];\nvar quds = [\"what?\", \"some?\", \"all?\"];\nvar qudPs = [0.55, 0.35, 0.1];\n\nvar cost = function(m) {\n  return m == \"some\" ? 1 :\n         m == \"all\" ? 1 :\n         m == \"no\" ? 1.5 :\n         m == \"not all\" ? 2 :\n         m == \"the\" ? 0 : 1;\n};\n\nvar meaning = function(lex, m, w) {\n  if (m == \"some\") { return w == \"justSome\" || w == \"all\"; }\n  if (m == \"all\") { return w == \"all\"; }\n  if (m == \"no\") { return w == \"none\"; }\n  if (m == \"not all\") { return w == \"none\" || w == \"justSome\"; }\n  if (m == \"the\") {\n    return lex == \"A\" ? (w == \"justSome\" || w == \"all\") : (w == \"all\");\n  }\n  // \"not the\"\n  return lex == \"A\" ? (w == \"none\") : (w == \"none\" || w == \"justSome\");\n};\n\nvar answer = function(qud, w) {\n  if (qud == \"what?\") { return w; }\n  if (qud == \"some?\") { return w == \"none\" ? \"none\" : \"justSome-or-all\"; }\n  return w == \"all\" ? \"all\" : \"none-or-justSome\";\n};\n\nvar qudPrior = function() {\n  return categorical({vs: quds, ps: qudPs});\n};\n\nvar literal = mem(function(m, lex) {\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(filter(function(w) { return meaning(lex, m, w); }, worlds));\n    var qud = qudPrior();\n    return {qud: qud, ans: answer(qud, w)};\n  });\n});\n\nvar speaker1 = mem(function(w, qud) {\n  return Infer({method: 'enumerate'}, function() {\n    var m = uniformDraw(msgs);\n    var ans = answer(qud, w);\n    var scores = map(function(lex) {\n      return literal(m, lex).score({qud: qud, ans: ans});\n    }, lexica);\n    var U = (scores[0] + scores[1]) / 2;\n    condition(U > -Infinity);\n    factor(7 * (U - cost(m)));\n    return m;\n  });\n});\n\nvar L = mem(function(k, m) {\n  var speakerDist = function(w, qud) {\n    if (k == 1) {\n      return speaker1(w, qud);\n    } else {\n      return Infer({method: 'enumerate'}, function() {\n        var msg = uniformDraw(msgs);\n        var lp = L(k - 1, msg).score({qud: qud, w: w});\n        condition(lp > -Infinity);\n        factor(7 * (lp - cost(msg)));\n        return msg;\n      });\n    }\n  };\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(worlds);\n    var qud = qudPrior();\n    observe(speakerDist(w, qud), m);\n    return {qud: qud, w: w};\n  });\n});\n\nvar model = function() {\n  return sample(L(5, \"the\"));\n};\n```",
+   "usage": {
+    "input_tokens": 1795,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3364,
+    "output_tokens_details": {
+     "thinking_tokens": 2281
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 25.38,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:13:47-05:00",
+   "code": "var worlds = [\"none\", \"justSome\", \"all\"];\nvar msgs = [\"some\", \"all\", \"no\", \"not all\", \"the\", \"not the\"];\nvar lexica = [\"A\", \"B\"];\nvar quds = [\"what?\", \"some?\", \"all?\"];\nvar qudPs = [0.55, 0.35, 0.1];\n\nvar cost = function(m) {\n  return m == \"some\" ? 1 :\n         m == \"all\" ? 1 :\n         m == \"no\" ? 1.5 :\n         m == \"not all\" ? 2 :\n         m == \"the\" ? 0 : 1;\n};\n\nvar meaning = function(lex, m, w) {\n  if (m == \"some\") { return w == \"justSome\" || w == \"all\"; }\n  if (m == \"all\") { return w == \"all\"; }\n  if (m == \"no\") { return w == \"none\"; }\n  if (m == \"not all\") { return w == \"none\" || w == \"justSome\"; }\n  if (m == \"the\") {\n    return lex == \"A\" ? (w == \"justSome\" || w == \"all\") : (w == \"all\");\n  }\n  // \"not the\"\n  return lex == \"A\" ? (w == \"none\") : (w == \"none\" || w == \"justSome\");\n};\n\nvar answer = function(qud, w) {\n  if (qud == \"what?\") { return w; }\n  if (qud == \"some?\") { return w == \"none\" ? \"none\" : \"justSome-or-all\"; }\n  return w == \"all\" ? \"all\" : \"none-or-justSome\";\n};\n\nvar qudPrior = function() {\n  return categorical({vs: quds, ps: qudPs});\n};\n\nvar literal = mem(function(m, lex) {\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(filter(function(w) { return meaning(lex, m, w); }, worlds));\n    var qud = qudPrior();\n    return {qud: qud, ans: answer(qud, w)};\n  });\n});\n\nvar speaker1 = mem(function(w, qud) {\n  return Infer({method: 'enumerate'}, function() {\n    var m = uniformDraw(msgs);\n    var ans = answer(qud, w);\n    var scores = map(function(lex) {\n      return literal(m, lex).score({qud: qud, ans: ans});\n    }, lexica);\n    var U = (scores[0] + scores[1]) / 2;\n    condition(U > -Infinity);\n    factor(7 * (U - cost(m)));\n    return m;\n  });\n});\n\nvar L = mem(function(k, m) {\n  var speakerDist = function(w, qud) {\n    if (k == 1) {\n      return speaker1(w, qud);\n    } else {\n      return Infer({method: 'enumerate'}, function() {\n        var msg = uniformDraw(msgs);\n        var lp = L(k - 1, msg).score({qud: qud, w: w});\n        condition(lp > -Infinity);\n        factor(7 * (lp - cost(msg)));\n        return msg;\n      });\n    }\n  };\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(worlds);\n    var qud = qudPrior();\n    observe(speakerDist(w, qud), m);\n    return {qud: qud, w: w};\n  });\n});\n\nvar model = function() {\n  return sample(L(5, \"the\"));\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: L is not defined (line 64)",
+    "seconds": 1.13
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: L is not defined (line 64)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The `L is not defined` error came from the recursive `mem`: in WebPPL, `var L = mem(function ... L(k-1, ...) ...)` can't see `L` inside its own body. Plain `var f = function` recursion works, but wrapping the function in `mem` does not.\n\nI replaced it with a plain recursive function, `levelTable(k)`. It returns the level-k listener's posterior for every message as an array, built from the level-(k−1) table. Because each level is computed once and reused, no memoization is needed and the cost stays small.\n\n```javascript\nvar worlds = [\"none\", \"justSome\", \"all\"];\nvar msgs = [\"some\", \"all\", \"no\", \"not all\", \"the\", \"not the\"];\nvar msgIdx = [0, 1, 2, 3, 4, 5];\nvar lexica = [\"A\", \"B\"];\nvar quds = [\"what?\", \"some?\", \"all?\"];\nvar qudPs = [0.55, 0.35, 0.1];\n\nvar cost = function(m) {\n  return m == \"some\" ? 1 :\n         m == \"all\" ? 1 :\n         m == \"no\" ? 1.5 :\n         m == \"not all\" ? 2 :\n         m == \"the\" ? 0 : 1;\n};\n\nvar meaning = function(lex, m, w) {\n  if (m == \"some\") { return w == \"justSome\" || w == \"all\"; }\n  if (m == \"all\") { return w == \"all\"; }\n  if (m == \"no\") { return w == \"none\"; }\n  if (m == \"not all\") { return w == \"none\" || w == \"justSome\"; }\n  if (m == \"the\") {\n    return lex == \"A\" ? (w == \"justSome\" || w == \"all\") : (w == \"all\");\n  }\n  // \"not the\"\n  return lex == \"A\" ? (w == \"none\") : (w == \"none\" || w == \"justSome\");\n};\n\nvar answer = function(qud, w) {\n  if (qud == \"what?\") { return w; }\n  if (qud == \"some?\") { return w == \"none\" ? \"none\" : \"justSome-or-all\"; }\n  return w == \"all\" ? \"all\" : \"none-or-justSome\";\n};\n\nvar qudPrior = function() {\n  return categorical({vs: quds, ps: qudPs});\n};\n\nvar literal = mem(function(m, lex) {\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(filter(function(w) { return meaning(lex, m, w); }, worlds));\n    var qud = qudPrior();\n    return {qud: qud, ans: answer(qud, w)};\n  });\n});\n\nvar speaker1 = mem(function(w, qud) {\n  return Infer({method: 'enumerate'}, function() {\n    var m = uniformDraw(msgs);\n    var ans = answer(qud, w);\n    var scores = map(function(lex) {\n      return literal(m, lex).score({qud: qud, ans: ans});\n    }, lexica);\n    var U = (scores[0] + scores[1]) / 2;\n    condition(U > -Infinity);\n    factor(7 * (U - cost(m)));\n    return m;\n  });\n});\n\n// speaker at level k>=2, given the table of level-(k-1) listener distributions (indexed by msg)\nvar makeSpeaker = function(prevTable) {\n  return function(w, qud) {\n    return Infer({method: 'enumerate'}, function() {\n      var i = uniformDraw(msgIdx);\n      var msg = msgs[i];\n      var lp = prevTable[i].score({qud: qud, w: w});\n      condition(lp > -Infinity);\n      factor(7 * (lp - cost(msg)));\n      return msg;\n    });\n  };\n};\n\n// listener table: for each message, the listener's posterior given the speaker function\nvar listenerTable = function(spk) {\n  return map(function(m) {\n    return Infer({method: 'enumerate'}, function() {\n      var w = uniformDraw(worlds);\n      var qud = qudPrior();\n      observe(spk(w, qud), m);\n      return {qud: qud, w: w};\n    });\n  }, msgs);\n};\n\nvar levelTable = function(k) {\n  if (k == 1) {\n    return listenerTable(speaker1);\n  } else {\n    return listenerTable(makeSpeaker(levelTable(k - 1)));\n  }\n};\n\nvar model = function() {\n  var table = levelTable(5);\n  return sample(table[4]); // \"the\"\n};\n```",
+   "usage": {
+    "input_tokens": 2981,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2641,
+    "output_tokens_details": {
+     "thinking_tokens": 1202
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 17.72,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:16:00-05:00",
+   "code": "var worlds = [\"none\", \"justSome\", \"all\"];\nvar msgs = [\"some\", \"all\", \"no\", \"not all\", \"the\", \"not the\"];\nvar msgIdx = [0, 1, 2, 3, 4, 5];\nvar lexica = [\"A\", \"B\"];\nvar quds = [\"what?\", \"some?\", \"all?\"];\nvar qudPs = [0.55, 0.35, 0.1];\n\nvar cost = function(m) {\n  return m == \"some\" ? 1 :\n         m == \"all\" ? 1 :\n         m == \"no\" ? 1.5 :\n         m == \"not all\" ? 2 :\n         m == \"the\" ? 0 : 1;\n};\n\nvar meaning = function(lex, m, w) {\n  if (m == \"some\") { return w == \"justSome\" || w == \"all\"; }\n  if (m == \"all\") { return w == \"all\"; }\n  if (m == \"no\") { return w == \"none\"; }\n  if (m == \"not all\") { return w == \"none\" || w == \"justSome\"; }\n  if (m == \"the\") {\n    return lex == \"A\" ? (w == \"justSome\" || w == \"all\") : (w == \"all\");\n  }\n  // \"not the\"\n  return lex == \"A\" ? (w == \"none\") : (w == \"none\" || w == \"justSome\");\n};\n\nvar answer = function(qud, w) {\n  if (qud == \"what?\") { return w; }\n  if (qud == \"some?\") { return w == \"none\" ? \"none\" : \"justSome-or-all\"; }\n  return w == \"all\" ? \"all\" : \"none-or-justSome\";\n};\n\nvar qudPrior = function() {\n  return categorical({vs: quds, ps: qudPs});\n};\n\nvar literal = mem(function(m, lex) {\n  return Infer({method: 'enumerate'}, function() {\n    var w = uniformDraw(filter(function(w) { return meaning(lex, m, w); }, worlds));\n    var qud = qudPrior();\n    return {qud: qud, ans: answer(qud, w)};\n  });\n});\n\nvar speaker1 = mem(function(w, qud) {\n  return Infer({method: 'enumerate'}, function() {\n    var m = uniformDraw(msgs);\n    var ans = answer(qud, w);\n    var scores = map(function(lex) {\n      return literal(m, lex).score({qud: qud, ans: ans});\n    }, lexica);\n    var U = (scores[0] + scores[1]) / 2;\n    condition(U > -Infinity);\n    factor(7 * (U - cost(m)));\n    return m;\n  });\n});\n\n// speaker at level k>=2, given the table of level-(k-1) listener distributions (indexed by msg)\nvar makeSpeaker = function(prevTable) {\n  return function(w, qud) {\n    return Infer({method: 'enumerate'}, function() {\n      var i = uniformDraw(msgIdx);\n      var msg = msgs[i];\n      var lp = prevTable[i].score({qud: qud, w: w});\n      condition(lp > -Infinity);\n      factor(7 * (lp - cost(msg)));\n      return msg;\n    });\n  };\n};\n\n// listener table: for each message, the listener's posterior given the speaker function\nvar listenerTable = function(spk) {\n  return map(function(m) {\n    return Infer({method: 'enumerate'}, function() {\n      var w = uniformDraw(worlds);\n      var qud = qudPrior();\n      observe(spk(w, qud), m);\n      return {qud: qud, w: w};\n    });\n  }, msgs);\n};\n\nvar levelTable = function(k) {\n  if (k == 1) {\n    return listenerTable(speaker1);\n  } else {\n    return listenerTable(makeSpeaker(levelTable(k - 1)));\n  }\n};\n\nvar model = function() {\n  var table = levelTable(5);\n  return sample(table[4]); // \"the\"\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 1.2,
+    "candidate_top": [
+     [
+      "{\"qud\":\"what?\",\"w\":\"all\"}",
+      0.333458
+     ],
+     [
+      "{\"qud\":\"some?\",\"w\":\"justSome\"}",
+      0.302957
+     ],
+     [
+      "{\"qud\":\"some?\",\"w\":\"all\"}",
+      0.302957
+     ],
+     [
+      "{\"qud\":\"all?\",\"w\":\"all\"}",
+      0.060629
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.6970432867659739,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 1.2,
+  "candidate_top": [
+   [
+    "{\"qud\":\"what?\",\"w\":\"all\"}",
+    0.333458
+   ],
+   [
+    "{\"qud\":\"some?\",\"w\":\"justSome\"}",
+    0.302957
+   ],
+   [
+    "{\"qud\":\"some?\",\"w\":\"all\"}",
+    0.302957
+   ],
+   [
+    "{\"qud\":\"all?\",\"w\":\"all\"}",
+    0.060629
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.6970432867659739,
+  "abs_error": 0.0
+ },
+ "n_attempts": 2
+}

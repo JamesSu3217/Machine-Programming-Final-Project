@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S56",
+ "level": 4,
+ "category": "process: Rich get richer in Polya's urn",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a large jar that initially contains 2 black marbles and 4 white marbles. She performs a procedure 17 times. On each step, she draws one marble from the jar, with every marble currently in the jar equally likely to be chosen, so the chance that the drawn marble is black equals the number of black marbles in the jar divided by the total number of marbles in the jar at that moment. She records the color of the drawn marble, then returns it to the jar along with one additional marble of that same color, so that after each step the jar contains one more marble than before. Each step uses the jar exactly as the previous steps left it. What is the probability that more than half of the 17 drawn marbles are black?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 17: the number of black marbles among the 17 drawn marbles\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a large jar that initially contains 2 black marbles and 4 white marbles. She performs a procedure 17 times. On each step, she draws one marble from the jar, with every marble currently in the jar equally likely to be chosen, so the chance that the drawn marble is black equals the number of black marbles in the jar divided by the total number of marbles in the jar at that moment. She records the color of the drawn marble, then returns it to the jar along with one additional marble of that same color, so that after each step the jar contains one more marble than before. Each step uses the jar exactly as the previous steps left it. What is the probability that more than half of the 17 drawn marbles are black?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 17: the number of black marbles among the 17 drawn marbles\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var step = function(blackCount, whiteCount, drawsRemaining, blackDrawn) {\n    if (drawsRemaining === 0) {\n      return blackDrawn;\n    }\n    var total = blackCount + whiteCount;\n    var isBlack = flip(blackCount / total);\n    var newBlack = isBlack ? blackCount + 1 : blackCount;\n    var newWhite = isBlack ? whiteCount : whiteCount + 1;\n    var newBlackDrawn = isBlack ? blackDrawn + 1 : blackDrawn;\n    return step(newBlack, newWhite, drawsRemaining - 1, newBlackDrawn);\n  };\n  \n  return step(2, 4, 17, 0);\n};\n```",
+   "usage": {
+    "completion_tokens": 2466,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2300
+    },
+    "prompt_tokens": 591,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 3057
+   },
+   "latency_s": 24.05,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:03:41-05:00",
+   "code": "var model = function() {\n  var step = function(blackCount, whiteCount, drawsRemaining, blackDrawn) {\n    if (drawsRemaining === 0) {\n      return blackDrawn;\n    }\n    var total = blackCount + whiteCount;\n    var isBlack = flip(blackCount / total);\n    var newBlack = isBlack ? blackCount + 1 : blackCount;\n    var newWhite = isBlack ? whiteCount : whiteCount + 1;\n    var newBlackDrawn = isBlack ? blackDrawn + 1 : blackDrawn;\n    return step(newBlack, newWhite, drawsRemaining - 1, newBlackDrawn);\n  };\n  \n  return step(2, 4, 17, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.31,
+    "candidate_top": [
+     [
+      "4",
+      0.106326
+     ],
+     [
+      "5",
+      0.103668
+     ],
+     [
+      "3",
+      0.103289
+     ],
+     [
+      "6",
+      0.096757
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.21804511278195537,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.31,
+  "candidate_top": [
+   [
+    "4",
+    0.106326
+   ],
+   [
+    "5",
+    0.103668
+   ],
+   [
+    "3",
+    0.103289
+   ],
+   [
+    "6",
+    0.096757
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.21804511278195537,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

@@ -1,0 +1,45 @@
+// S65 metaphor: "John is a whale" (problang chapter 3, application 3; Kao et al. 2014). Numbers come from PARAMS.
+var categories = ["whale", "person"];
+var categoriesPrior = function() { return categorical({ps: [PARAMS.pWhale, 1 - PARAMS.pWhale], vs: categories}); };
+var utterances = ["whale", "person"];
+var utterancePrior = function() { return uniformDraw(utterances); };   // the utterances are equally costly
+var featureSets = [
+  {large: true, graceful: true, majestic: true},
+  {large: true, graceful: true, majestic: false},
+  {large: true, graceful: false, majestic: true},
+  {large: true, graceful: false, majestic: false},
+  {large: false, graceful: true, majestic: true},
+  {large: false, graceful: true, majestic: false},
+  {large: false, graceful: false, majestic: true},
+  {large: false, graceful: false, majestic: false}
+];
+var featureSetPrior = function(category) {
+  return categorical({ps: category === "whale" ? PARAMS.featWhale : PARAMS.featPerson, vs: featureSets});
+};
+var goals = ["large", "graceful", "majestic"];
+var goalPrior = function() { return categorical({ps: PARAMS.goalPrior, vs: goals}); };
+var literalInterpretation = function(utterance, category) { return utterance === category; };
+var goalState = function(goal, featureSet) { return featureSet[goal]; };
+var literalListener = dp.cache(function(utterance, goal) {
+  return Infer({method: 'enumerate'}, function() {
+    var category = uniformDraw(categories);
+    var featureSet = featureSetPrior(category);
+    condition(literalInterpretation(utterance, category));
+    return goalState(goal, featureSet);
+  });
+});
+var speaker = dp.cache(function(large, graceful, majestic, goal) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    var features = {large: large, graceful: graceful, majestic: majestic};
+    factor(PARAMS.alpha * literalListener(utterance, goal).score(goalState(goal, features)));
+    return utterance;
+  });
+});
+var model = function() {
+  var category = categoriesPrior();
+  var featureSet = featureSetPrior(category);
+  var goal = goalPrior();
+  observe(speaker(featureSet.large, featureSet.graceful, featureSet.majestic, goal), "whale");
+  return {category: category, large: featureSet.large, graceful: featureSet.graceful, majestic: featureSet.majestic};
+};

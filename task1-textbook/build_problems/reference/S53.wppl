@@ -1,0 +1,44 @@
+// S53 learning from a procrastinator (agentmodels 5d-joint-inference, Possibly Discounting model): joint posterior
+// over the reward, the soft-max exponent and the hyperbolic discount rate of a naive agent, without webppl-agents.
+// Numbers come from PARAMS. State: {kind: "wait" or "reward", waited: steps waited, left: steps left incl. this one}.
+var makeAgent = function(reward, alpha, k) {
+  var actions = function(s) { return s.kind === "wait" ? ["wait", "work"] : ["relax"]; };
+  var utility = function(s, a) {
+    return s.kind === "reward" ? reward + s.waited * PARAMS.waitCost : (a === "work" ? PARAMS.workCost : 0);
+  };
+  var ends = function(s) { return s.kind === "reward" || s.left === 1; };
+  var step = function(s, a) {
+    return a === "wait" ? {kind: "wait", waited: s.waited + 1, left: s.left - 1}
+                        : {kind: "reward", waited: s.waited, left: s.left - 1};
+  };
+  var act = dp.cache(function(s, delay) {
+    return Infer({method: 'enumerate'}, function() {
+      var a = uniformDraw(actions(s));
+      factor(alpha * expectedUtility(s, a, delay));
+      return a;
+    });
+  });
+  // naive: the future self is expected to choose with the delays seen from now (delay + 1)
+  var expectedUtility = dp.cache(function(s, a, delay) {
+    var u = utility(s, a) / (1 + k * delay);
+    if (ends(s)) { return u; }
+    var next = step(s, a);
+    return u + expectation(Infer({method: 'enumerate'}, function() {
+      return expectedUtility(next, sample(act(next, delay + 1)), delay + 1);
+    }));
+  });
+  return act;
+};
+var model = function() {
+  var reward = uniformDraw(PARAMS.rewards);
+  var alpha = categorical({ps: PARAMS.alphaPrior,
+                           vs: [PARAMS.alpha0, PARAMS.alpha1, PARAMS.alpha2, PARAMS.alpha3, PARAMS.alpha4]});
+  var k = uniformDraw(PARAMS.discounts);
+  var act = makeAgent(reward, alpha, k);
+  // steps 1 .. waits: wait; step waits + 1: work (state at step t: waited t - 1, left T - t + 1)
+  map(function(t) {
+    observe(act({kind: "wait", waited: t - 1, left: PARAMS.T - t + 1}, 0), t <= PARAMS.waits ? "wait" : "work");
+  }, _.range(1, PARAMS.waits + 2));
+  var repeat = sample(act({kind: "wait", waited: PARAMS.waits, left: PARAMS.T - PARAMS.waits}, 0));
+  return {reward: reward, alpha: alpha, discount: k, predictWorkLastMinute: repeat === "work"};
+};

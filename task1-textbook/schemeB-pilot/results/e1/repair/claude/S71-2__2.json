@@ -1,0 +1,130 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S71-2",
+ "level": 3,
+ "category": "compute: Searching for dinner, one step of foresight",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nA robot named Rolo navigates a city map laid out as a grid of squares. The horizontal axis x runs from 0 on the west side to 3 on the east side, and the vertical axis y runs from 0 on the south side to 7 on the north side. The walkable squares are as follows: on row y = 7, only x = 1 and x = 2; on row y = 6, x = 0 (which holds the eatery called The Anchor), x = 1, and x = 2; on row y = 5, only x = 1; on row y = 4, x = 1 and x = 2 (which holds the eatery called The Beacon); on row y = 3, x = 0 (which holds the eatery called The Compass) and x = 1; on row y = 2, x = 1 and x = 3 (which holds the eatery called The Driftwood); on row y = 1, x = 1, x = 2, and x = 3; on row y = 0, only x = 3 (which holds the eatery called The Ember). Every other square on the grid is a solid wall. Any walkable square that does not contain an eatery is just a regular pavement square.\n\nRolo moves one square at a time, choosing to step left (decreasing x by one), right (increasing x by one), up (increasing y by one), or down (decreasing y by one). When standing on a regular pavement square, Rolo may only pick a move that leads to another walkable square, and it is forbidden from stepping directly back to the square it occupied immediately before its current one (on its very first square, there is no previous square to avoid). Every regular pavement square on this map offers at least one such valid move.\n\nRolo begins its journey at x = 1, y = 2 with exactly 5 time units available. Each step consumes 1 time unit and yields a utility of -0.01. If a step carries Rolo onto a square containing an eatery, Rolo gains that eatery's quality score as utility, and its journey ends immediately at that eatery. If Rolo has taken 5 - 1 steps and still stands on a regular pavement square, it makes one final choice there, which costs -0.01 utility but moves it nowhere, and its journey ends without visiting any eatery.\n\nThe true quality scores of the eateries are: The Compass has 3, The Beacon has 3, The Anchor has 4, The Driftwood has 5, and The Ember has 0. However, Rolo initially knows only the quality of The Compass. Regarding the others, Rolo believes that The Beacon and The Anchor each independently have an integer quality drawn uniformly from 0 to 5. Furthermore, Rolo believes that between The Driftwood and The Ember, one has a quality of 5 and the other has a quality of 0, with both assignments being equally likely. These three uncertainties are independent in Rolo's mind.\n\nWhenever Rolo stands on any square, including its starting position, its sensors detect the exact quality of every eatery located on an adjacent square (directly left, right, above, or below), and Rolo remembers those qualities permanently. Detecting either The Driftwood or The Ember reveals which of the two is the high-quality one. Any eatery whose quality Rolo has not yet sensed remains subject to its initial beliefs described above.\n\nRolo plans its route by looking ahead. In its planning, the expected utility of a move in a given situation—defined by its current square, the square it just came from, the remaining time units, and everything it currently knows—is calculated as the move's own utility plus what comes next: if the move lands on an eatery, it adds that eatery's quality, averaged over Rolo's current belief if the quality is unknown; otherwise, unless the journey would end, it adds the expected utility of the move Rolo anticipates choosing in the resulting next situation, averaged over that anticipated choice.\n\nRolo suffers from a specific cognitive limitation: it is update-myopic with a bound of 1. This means that when planning, Rolo expects to learn new information only from what its sensors will detect exactly 1 move ahead (the qualities of eateries adjacent to the destination square), averaging over what it might discover there according to its current beliefs. It assumes that after that single upcoming move, it will learn absolutely nothing more, so its imagined future self retains only the knowledge expected after that first step. In reality, however, Rolo's sensors work perfectly at every square it actually reaches as described above, and it formulates a completely fresh plan in this same limited manner before making every real move.\n\nIn every situation, whether occurring in reality or imagined during planning, Rolo selects among its valid moves with a probability proportional to exp(3 times the move's expected utility, computed using the knowledge it possesses in that situation), and it assumes its future selves will make choices in this exact same way.\n\nWhat is the probability that Rolo's journey ends at The Beacon?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the eatery where Rolo's journey ends, \"The Compass\", \"The Beacon\", \"The Anchor\", \"The Driftwood\" or \"The Ember\", or \"none\" if its journey ends without reaching an eatery\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nA robot named Rolo navigates a city map laid out as a grid of squares. The horizontal axis x runs from 0 on the west side to 3 on the east side, and the vertical axis y runs from 0 on the south side to 7 on the north side. The walkable squares are as follows: on row y = 7, only x = 1 and x = 2; on row y = 6, x = 0 (which holds the eatery called The Anchor), x = 1, and x = 2; on row y = 5, only x = 1; on row y = 4, x = 1 and x = 2 (which holds the eatery called The Beacon); on row y = 3, x = 0 (which holds the eatery called The Compass) and x = 1; on row y = 2, x = 1 and x = 3 (which holds the eatery called The Driftwood); on row y = 1, x = 1, x = 2, and x = 3; on row y = 0, only x = 3 (which holds the eatery called The Ember). Every other square on the grid is a solid wall. Any walkable square that does not contain an eatery is just a regular pavement square.\n\nRolo moves one square at a time, choosing to step left (decreasing x by one), right (increasing x by one), up (increasing y by one), or down (decreasing y by one). When standing on a regular pavement square, Rolo may only pick a move that leads to another walkable square, and it is forbidden from stepping directly back to the square it occupied immediately before its current one (on its very first square, there is no previous square to avoid). Every regular pavement square on this map offers at least one such valid move.\n\nRolo begins its journey at x = 1, y = 2 with exactly 5 time units available. Each step consumes 1 time unit and yields a utility of -0.01. If a step carries Rolo onto a square containing an eatery, Rolo gains that eatery's quality score as utility, and its journey ends immediately at that eatery. If Rolo has taken 5 - 1 steps and still stands on a regular pavement square, it makes one final choice there, which costs -0.01 utility but moves it nowhere, and its journey ends without visiting any eatery.\n\nThe true quality scores of the eateries are: The Compass has 3, The Beacon has 3, The Anchor has 4, The Driftwood has 5, and The Ember has 0. However, Rolo initially knows only the quality of The Compass. Regarding the others, Rolo believes that The Beacon and The Anchor each independently have an integer quality drawn uniformly from 0 to 5. Furthermore, Rolo believes that between The Driftwood and The Ember, one has a quality of 5 and the other has a quality of 0, with both assignments being equally likely. These three uncertainties are independent in Rolo's mind.\n\nWhenever Rolo stands on any square, including its starting position, its sensors detect the exact quality of every eatery located on an adjacent square (directly left, right, above, or below), and Rolo remembers those qualities permanently. Detecting either The Driftwood or The Ember reveals which of the two is the high-quality one. Any eatery whose quality Rolo has not yet sensed remains subject to its initial beliefs described above.\n\nRolo plans its route by looking ahead. In its planning, the expected utility of a move in a given situation—defined by its current square, the square it just came from, the remaining time units, and everything it currently knows—is calculated as the move's own utility plus what comes next: if the move lands on an eatery, it adds that eatery's quality, averaged over Rolo's current belief if the quality is unknown; otherwise, unless the journey would end, it adds the expected utility of the move Rolo anticipates choosing in the resulting next situation, averaged over that anticipated choice.\n\nRolo suffers from a specific cognitive limitation: it is update-myopic with a bound of 1. This means that when planning, Rolo expects to learn new information only from what its sensors will detect exactly 1 move ahead (the qualities of eateries adjacent to the destination square), averaging over what it might discover there according to its current beliefs. It assumes that after that single upcoming move, it will learn absolutely nothing more, so its imagined future self retains only the knowledge expected after that first step. In reality, however, Rolo's sensors work perfectly at every square it actually reaches as described above, and it formulates a completely fresh plan in this same limited manner before making every real move.\n\nIn every situation, whether occurring in reality or imagined during planning, Rolo selects among its valid moves with a probability proportional to exp(3 times the move's expected utility, computed using the knowledge it possesses in that situation), and it assumes its future selves will make choices in this exact same way.\n\nWhat is the probability that Rolo's journey ends at The Beacon?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the eatery where Rolo's journey ends, \"The Compass\", \"The Beacon\", \"The Anchor\", \"The Driftwood\" or \"The Ember\", or \"none\" if its journey ends without reaching an eatery\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "This is a planning model with a myopic agent; I'll implement it with exact inner computations.\n\n**Map.** Walkable squares: (1,7),(2,7); (0,6),(1,6),(2,6); (1,5); (1,4),(2,4); (0,3),(1,3); (1,2),(3,2); (1,1),(2,1),(3,1); (3,0). Eateries: Anchor (0,6), Beacon (2,4), Compass (0,3), Driftwood (3,2), Ember (3,0).\n\n**Knowledge state.** Each unknown quality is either known or unknown. The state is: Beacon value (null if unknown), Anchor value (null if unknown), and the Driftwood/Ember assignment (null if unknown, otherwise the Driftwood value of 5 or 0). The Compass is always known.\n\n**Sensing.** At a square, adjacent eateries are revealed using the true values. Adjacent to Beacon (2,4): (1,4),(2,5 is a wall),(2,3 is a wall),(3,4 is a wall). Adjacent to Anchor (0,6): (1,6). Adjacent to Compass (0,3): (1,3). Adjacent to Driftwood (3,2): (3,1) (and (2,2),(3,3) are not walkable). Adjacent to Ember (3,0): (3,1). Both Driftwood and Ember are revealed from (3,1).\n\n**Planning.** The function `EU(pos, prev, t, know)` is the expected utility of the move choices, where t is the remaining time. A choice is made in the real situation with knowledge `know`. For each valid move, the utility is -0.01 plus:\n- if the destination is an eatery, the expected quality under `know`;\n- otherwise, if t-1 > 0, the average over the possible newly sensed information at the destination, of the value of the next state. The future self has knowledge updated with the sensed info (the average is over beliefs), but nothing more is learned after that.\n\nFor the bound of 1, the planning of a move into the destination d proceeds as follows: I average over the sensed values at d (under beliefs), giving `know'`, then compute the continuation with the \"no more learning\" planner `EUnl`, which uses `know'` fixed with no further sensing. The imagined future self in `EUnl` plans without learning and moves softmax.\n\nThe final choice when t=1 on a pavement square costs -0.01. I treat t as the number of remaining time units and at t=1 the value is -0.01. A move where t=1 is only possible as the \"final choice\", which ends the journey.\n\nI write `Q(pos, prev, t, know, learn)`, where `learn` says whether sensing is applied at the destination in this level. The real agent calls `Q` with learn=true. Inside, the destination expectation averages over sensing outcomes and then continues with learn=false. In learn=false mode, the continuation uses fixed `know`, and the expected eatery value is under `know` beliefs.\n\nThe real simulation: at each step, the real agent has the true info sensed at its position (knowledge updated from the true values), picks a move via softmax of Q, and moves. The result is on an eatery, or \"none\" when t=1.\n\n```javascript\nvar pavement = [[1,7],[2,7],[1,6],[2,6],[1,5],[1,4],[1,3],[1,2],[1,1],[2,1],[3,1]];\nvar eat = {\"0,6\":\"Anchor\",\"2,4\":\"Beacon\",\"0,3\":\"Compass\",\"3,2\":\"Driftwood\",\"3,0\":\"Ember\"};\nvar walk = function(x,y){\n  var k = x+\",\"+y;\n  return (eat[k]!==undefined) || any(function(p){return p[0]==x && p[1]==y;}, pavement);\n};\nvar key = function(x,y){return x+\",\"+y;};\nvar truth = {Beacon:3, Anchor:4, Driftwood:5};\n// know: {B, A, D} each null if unknown\nvar sense = function(x,y,know,tr){\n  var k1 = (x==1&&y==4) ? tr.B : know.B;\n  var a1 = (x==1&&y==6) ? tr.A : know.A;\n  var d1 = (x==3&&y==1) ? tr.D : know.D;\n  return {B:k1, A:a1, D:d1};\n};\nvar truthK = {B:3, A:4, D:5};\nvar vals = function(know, name){\n  if (name==\"Compass\") return [[3,1]];\n  if (name==\"Beacon\") return know.B!==null ? [[know.B,1]] : map(function(v){return [v,1/6];}, [0,1,2,3,4,5]);\n  if (name==\"Anchor\") return know.A!==null ? [[know.A,1]] : map(function(v){return [v,1/6];}, [0,1,2,3,4,5]);\n  if (name==\"Driftwood\") return know.D!==null ? [[know.D,1]] : [[5,0.5],[0,0.5]];\n  return know.D!==null ? [[5-know.D,1]] : [[5,0.5],[0,0.5]];\n};\nvar expQ = function(know,name){\n  return sum(map(function(p){return p[0]*p[1];}, vals(know,name)));\n};\nvar moves = function(x,y,px,py){\n  var c = [[x-1,y],[x+1,y],[x,y+1],[x,y-1]];\n  return filter(function(m){return walk(m[0],m[1]) && !(m[0]==px && m[1]==py);}, c);\n};\n// possible sensing outcomes at destination (distribution over know')\nvar outcomes = function(x,y,know){\n  var bs = (x==1&&y==4 && know.B===null) ? vals(know,\"Beacon\") : [[know.B,1]];\n  var as = (x==1&&y==6 && know.A===null) ? vals(know,\"Anchor\") : [[know.A,1]];\n  var ds = (x==3&&y==1 && know.D===null) ? [[5,0.5],[0,0.5]] : [[know.D,1]];\n  return [bs,as,ds];\n};\nvar Q = function(x,y,px,py,t,know,learn){\n  var ms = moves(x,y,px,py);\n  return map(function(m){\n    var name = eat[key(m[0],m[1])];\n    if (name!==undefined) return -0.01 + expQ(know,name);\n    if (t-1<=0) return -0.01 + 0; // not reached normally\n    var cont = function(kn){\n      return choiceEU(m[0],m[1],x,y,t-1,kn,false);\n    };\n    if (!learn) return -0.01 + cont(know);\n    var o = outcomes(m[0],m[1],know);\n    return -0.01 + sum(map(function(b){return sum(map(function(a){return sum(map(function(d){\n      return b[1]*a[1]*d[1]*cont({B:b[0],A:a[0],D:d[0]});\n    }, o[2]));}, o[1]));}, o[0]));\n  }, ms);\n};\nvar choiceEU = function(x,y,px,py,t,know,learn){\n  if (t==1) return -0.01;\n  var qs = Q(x,y,px,py,t,know,learn);\n  var ws = map(function(q){return Math.exp(3*q);}, qs);\n  var z = sum(ws);\n  return sum(map(function(i){return ws[i]/z*qs[i];}, _.range(qs.length)));\n};\nvar step = function(x,y,px,py,t,know){\n  var kn = sense(x,y,know,truthK);\n  if (t==1) return \"none\";\n  var ms = moves(x,y,px,py);\n  var qs = Q(x,y,px,py,t,kn,true);\n  var ws = map(function(q){return Math.exp(3*q);}, qs);\n  var i = categorical({vs:_.range(ms.length), ps:ws});\n  var m = ms[i];\n  var name = eat[key(m[0],m[1])];\n  if (name!==undefined) return name;\n  return step(m[0],m[1],x,y,t-1,kn);\n};\nvar model = function(){\n  return step(1,2,-1,-1,5,{B:null,A:null,D:null});\n};\n```",
+   "usage": {
+    "input_tokens": 2237,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2725,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 18.42,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:16:51-05:00",
+   "code": "var pavement = [[1,7],[2,7],[1,6],[2,6],[1,5],[1,4],[1,3],[1,2],[1,1],[2,1],[3,1]];\nvar eat = {\"0,6\":\"Anchor\",\"2,4\":\"Beacon\",\"0,3\":\"Compass\",\"3,2\":\"Driftwood\",\"3,0\":\"Ember\"};\nvar walk = function(x,y){\n  var k = x+\",\"+y;\n  return (eat[k]!==undefined) || any(function(p){return p[0]==x && p[1]==y;}, pavement);\n};\nvar key = function(x,y){return x+\",\"+y;};\nvar truth = {Beacon:3, Anchor:4, Driftwood:5};\n// know: {B, A, D} each null if unknown\nvar sense = function(x,y,know,tr){\n  var k1 = (x==1&&y==4) ? tr.B : know.B;\n  var a1 = (x==1&&y==6) ? tr.A : know.A;\n  var d1 = (x==3&&y==1) ? tr.D : know.D;\n  return {B:k1, A:a1, D:d1};\n};\nvar truthK = {B:3, A:4, D:5};\nvar vals = function(know, name){\n  if (name==\"Compass\") return [[3,1]];\n  if (name==\"Beacon\") return know.B!==null ? [[know.B,1]] : map(function(v){return [v,1/6];}, [0,1,2,3,4,5]);\n  if (name==\"Anchor\") return know.A!==null ? [[know.A,1]] : map(function(v){return [v,1/6];}, [0,1,2,3,4,5]);\n  if (name==\"Driftwood\") return know.D!==null ? [[know.D,1]] : [[5,0.5],[0,0.5]];\n  return know.D!==null ? [[5-know.D,1]] : [[5,0.5],[0,0.5]];\n};\nvar expQ = function(know,name){\n  return sum(map(function(p){return p[0]*p[1];}, vals(know,name)));\n};\nvar moves = function(x,y,px,py){\n  var c = [[x-1,y],[x+1,y],[x,y+1],[x,y-1]];\n  return filter(function(m){return walk(m[0],m[1]) && !(m[0]==px && m[1]==py);}, c);\n};\n// possible sensing outcomes at destination (distribution over know')\nvar outcomes = function(x,y,know){\n  var bs = (x==1&&y==4 && know.B===null) ? vals(know,\"Beacon\") : [[know.B,1]];\n  var as = (x==1&&y==6 && know.A===null) ? vals(know,\"Anchor\") : [[know.A,1]];\n  var ds = (x==3&&y==1 && know.D===null) ? [[5,0.5],[0,0.5]] : [[know.D,1]];\n  return [bs,as,ds];\n};\nvar Q = function(x,y,px,py,t,know,learn){\n  var ms = moves(x,y,px,py);\n  return map(function(m){\n    var name = eat[key(m[0],m[1])];\n    if (name!==undefined) return -0.01 + expQ(know,name);\n    if (t-1<=0) return -0.01 + 0; // not reached normally\n    var cont = function(kn){\n      return choiceEU(m[0],m[1],x,y,t-1,kn,false);\n    };\n    if (!learn) return -0.01 + cont(know);\n    var o = outcomes(m[0],m[1],know);\n    return -0.01 + sum(map(function(b){return sum(map(function(a){return sum(map(function(d){\n      return b[1]*a[1]*d[1]*cont({B:b[0],A:a[0],D:d[0]});\n    }, o[2]));}, o[1]));}, o[0]));\n  }, ms);\n};\nvar choiceEU = function(x,y,px,py,t,know,learn){\n  if (t==1) return -0.01;\n  var qs = Q(x,y,px,py,t,know,learn);\n  var ws = map(function(q){return Math.exp(3*q);}, qs);\n  var z = sum(ws);\n  return sum(map(function(i){return ws[i]/z*qs[i];}, _.range(qs.length)));\n};\nvar step = function(x,y,px,py,t,know){\n  var kn = sense(x,y,know,truthK);\n  if (t==1) return \"none\";\n  var ms = moves(x,y,px,py);\n  var qs = Q(x,y,px,py,t,kn,true);\n  var ws = map(function(q){return Math.exp(3*q);}, qs);\n  var i = categorical({vs:_.range(ms.length), ps:ws});\n  var m = ms[i];\n  var name = eat[key(m[0],m[1])];\n  if (name!==undefined) return name;\n  return step(m[0],m[1],x,y,t-1,kn);\n};\nvar model = function(){\n  return step(1,2,-1,-1,5,{B:null,A:null,D:null});\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.999984,
+    "detail": null,
+    "seconds": 0.59,
+    "candidate_top": [
+     [
+      "\"Compass\"",
+      0.647708
+     ],
+     [
+      "\"Driftwood\"",
+      0.216217
+     ],
+     [
+      "\"Beacon\"",
+      0.136059
+     ],
+     [
+      "\"none\"",
+      1.6e-05
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0,
+    "abs_error": 0.136059
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.999984,
+  "detail": null,
+  "seconds": 0.59,
+  "candidate_top": [
+   [
+    "\"Compass\"",
+    0.647708
+   ],
+   [
+    "\"Driftwood\"",
+    0.216217
+   ],
+   [
+    "\"Beacon\"",
+    0.136059
+   ],
+   [
+    "\"none\"",
+    1.6e-05
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0,
+  "abs_error": 0.136059
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "wrong_distribution",
+   "tv": 0.999984,
+   "detail": null,
+   "seconds": 0.7,
+   "candidate_top": [
+    [
+     "\"Compass\"",
+     0.647708
+    ],
+    [
+     "\"Driftwood\"",
+     0.216217
+    ],
+    [
+     "\"Beacon\"",
+     0.136059
+    ],
+    [
+     "\"none\"",
+     1.6e-05
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.136059
+  }
+ }
+}

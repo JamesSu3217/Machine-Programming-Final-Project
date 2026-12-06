@@ -1,0 +1,106 @@
+{
+  "seed": "S12",
+  "instance": "S12-2",
+  "title": "Which object did the speaker mean by \"blue\"?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "prior": {
+      "kind": "simplex",
+      "original": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333334
+      ],
+      "value": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 4
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are three objects: a blue square, a blue circle and a green square."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker wants to refer to one of the objects. The object the speaker has in mind is the blue square with probability {prior[0]}, the blue circle with probability {prior[1]} and the green square with probability {prior[2]}; everyone involved knows these probabilities."
+    },
+    {
+      "id": "F3",
+      "text": "The speaker says exactly one word, chosen from: blue, green, square, circle. A word is true of an object if it names the object's color or its shape."
+    },
+    {
+      "id": "F4",
+      "text": "A literal listener who hears a word considers only the objects the word is true of, and picks one of them with probability proportional to its probability in F2."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker chooses a word with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener picks the object the speaker has in mind on hearing that word. A word that is false of that object is never chosen."
+    },
+    {
+      "id": "F6",
+      "text": "A pragmatic listener hears the speaker say \"blue\". The pragmatic listener knows F1 to F5 and works out which object the speaker had in mind."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that, according to the pragmatic listener, the speaker had the blue square in mind?"
+  },
+  "return_spec": "an object {shape: ..., color: ...}: the object the pragmatic listener concludes the speaker had in mind, with shape \"square\" or \"circle\" and color \"blue\" or \"green\"",
+  "query": "function(v) { return v.shape === \"square\" && v.color === \"blue\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the objects' prior probabilities are {prior[0]}, {prior[1]} and {prior[2]} instead of one third each, and the speaker's exponent (alpha) is {alpha} instead of 1",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max over the utility log L0 is written as a power of the literal listener's probability (exp(alpha log p) = p to the power alpha), with all four words equally likely beforehand",
+      "why": "the same model in plain words; the source draws the word uniformly and scores it with alpha log L0"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the pragmatic listener's interpretation of \"blue\"; the literal listener's and the speaker's distributions, which the source also prints, are steps on the way",
+      "why": "the seed's note takes the complete L0/S1/L1 model; the section asks why the pragmatic listener's interpretation differs from the literal one"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 12,
+    "evidence": 1
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hidden combinations = 3 objects the listener considers x 4 words the speaker considers",
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:01",
+    "draws": 4,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.6000000000000001,
+    "answer_with_new_numbers": 0.9628624845027483,
+    "answer_of_first_instance": 0.781060816439878,
+    "rejected_reasons": {
+      "answer changes by only 1%": 1,
+      "answer changes by less than 20% from the first instance's": 2
+    }
+  }
+}

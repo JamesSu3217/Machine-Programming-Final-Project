@@ -1,0 +1,22 @@
+var meaning = function(words, state) {
+  return words == 'all' ? state == 3 : (words == 'some' ? state > 0 : state == 0);
+};
+var literalListener = function(words) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = uniformDraw([0, 1, 2, 3]);
+    condition(meaning(words, state));
+    return state;
+  });
+};
+var speaker = function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var words = uniformDraw(['all', 'some', 'none']);
+    condition(sample(literalListener(words)) == state);
+    return words;
+  });
+};
+var model = function() {
+  var state = uniformDraw([0, 1, 2, 3]);
+  observe(speaker(state), 'some');
+  return state;
+};

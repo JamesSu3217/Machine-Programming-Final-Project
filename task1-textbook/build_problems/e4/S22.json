@@ -1,0 +1,46 @@
+{
+ "seed": "S22",
+ "source": "probmods2/chapters/occams-razor.md, lines 425-480 (Example: Scene Inference, up to the end of the first code block)",
+ "source_file": "probmods2/chapters/occams-razor.md",
+ "original": "# Example: Scene Inference\nImagine you are in a world of colored blocks that typically looks something like this:\n\n<img src='{{site.baseurl}}/assets/img/blocks-world.png' width='200' />\n\nAnd one day you see this 1x2 red patch... is it one 1x2 block or two 1x1 blocks?\n\n<img src='{{site.baseurl}}/assets/img/blocks.png' width='400' />\n\nWe can model this inference by building a generative model of scenes. To do so we use simple models of geometry and of rendering geometric objects to an image (in this case by layering them):\n\n~~~~\nvar xSize = 4, ySize = 2\nvar background = reduce(function(x,acc){return acc.concat(x)}, [],\n                        map(function(x){return map(function(y){return {x:x,y:y,color:0}},\n                                                   _.range(ySize))},_.range(xSize)))\n\n// layer an object onto a \"background\" image. Note that the object occludes the background.\nvar layer = function(object, image) {\n  return map(function(pixel){\n    var hitsObject = (pixel.x >= object.xLoc) &&\n        (pixel.x < (object.xLoc+object.hSize)) &&\n        (pixel.y >= object.yLoc) &&\n        (pixel.y < (object.yLoc+object.vSize))\n    var color = hitsObject ? object.color : pixel.color\n    return {x:pixel.x, y:pixel.y, color: color}\n  }, image)\n}\n\n// prior distribution over objects' properties:\nvar sampleProperties = function() {\n  return {xLoc: randomInteger(xSize), yLoc: randomInteger(ySize),\n          hSize: 1, vSize: flip()?1:2, color: 1}\n}\n\n// Now we infer how many objects there are, given an ambiguous observed image:\nvar observedImage = layer({xLoc:1,yLoc:0,hSize:1,vSize:2,color:1},background)\n\nvar results = Infer({method: 'enumerate'}, function() {\n  // sample how many objects\n  var numObjects = flip() ? 1 : 2;\n\n  // sample the objects\n  var obj1 = sampleProperties()\n  var obj2 = sampleProperties()\n\n  // only render the second object if there are two\n  var image1 = layer(obj1,background)\n  var image = numObjects > 1 ? layer(obj2, image1) : image1\n\n  condition(_.isEqual(image, observedImage));\n  return numObjects;\n})\n\nviz(results)\n~~~~",
+ "question": "In the model defined by the code above, what is the posterior probability that there is exactly one object (numObjects is 1), given the observed image? Give the exact value under the model.",
+ "replacements": [
+  {
+   "old": "var numObjects = flip() ? 1 : 2;",
+   "new": "var numObjects = flip(0.15) ? 1 : 2;",
+   "param": "pOne",
+   "why": "flip() is flip(0.5); the first instance's probability of one object is 0.15"
+  },
+  {
+   "old": "vSize: flip()?1:2",
+   "new": "vSize: flip(0.55)?1:2",
+   "param": "pTall",
+   "why": "flip() is flip(0.5); the first instance's probability of a tall (vSize 2) object is 0.45, so vSize is 1 with probability 0.55"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(results)",
+   "query": "function(v) { return v === 1 ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "xSize": 4,
+    "ySize": 2,
+    "tallHeight": 2,
+    "pOne": 0.5,
+    "pTall": 0.5
+   },
+   "numbers": {
+    "xSize": 4,
+    "ySize": 2,
+    "tallHeight": 2,
+    "pOne": 0.15,
+    "pTall": 0.45
+   }
+  }
+ ],
+ "notes": "Same model as the first instance; only the two probabilities change."
+}

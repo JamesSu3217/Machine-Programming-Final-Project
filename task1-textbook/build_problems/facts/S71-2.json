@@ -1,0 +1,235 @@
+{
+  "seed": "S71",
+  "instance": "S71-2",
+  "title": "Searching for dinner, one step of foresight",
+  "category": "compute",
+  "track": "hard_original",
+  "target_tier": "T3",
+  "params": {
+    "c2": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "c3": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "c4": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "c5": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "c6": {
+      "kind": "fixed",
+      "original": 6
+    },
+    "c7": {
+      "kind": "fixed",
+      "original": 7
+    },
+    "startX": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "startY": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "T": {
+      "kind": "integer",
+      "original": 17,
+      "min": 5,
+      "max": 5,
+      "value": 5
+    },
+    "timeCost": {
+      "kind": "fixed",
+      "original": -0.01
+    },
+    "qualityA": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "top": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "great": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "bad": {
+      "kind": "fixed",
+      "original": 0
+    },
+    "trueB": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "trueC": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "bound": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1000,
+      "min": 1,
+      "max": 5,
+      "value": 3
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A town map is a grid of squares with x = 0 to {c3} from west to east and y = 0 to {c7} from south to north. The open squares are, by row: y = {c7}: x = 1, {c2}; y = {c6}: x = 0 (restaurant C), 1, {c2}; y = {c5}: x = 1; y = {c4}: x = 1, {c2} (restaurant B); y = {c3}: x = 0 (restaurant A), 1; y = {c2}: x = 1, {c3} (restaurant D); y = 1: x = 1, {c2}, {c3}; y = 0: x = {c3} (restaurant E). All other squares are walls. Open squares that are not restaurants are ordinary squares."
+    },
+    {
+      "id": "F2",
+      "text": "An agent walks one square per move: left (x minus one), right (x plus one), up (y plus one) or down (y minus one). On an ordinary square it can choose only moves that take it to a different open square and not straight back to the square it was on just before (on its start square there is no such earlier square). Every ordinary square of this map leaves at least one such move."
+    },
+    {
+      "id": "F3",
+      "text": "The agent starts at x = {startX}, y = {startY} with {T} time units. Each move uses one time unit and has utility {timeCost}. When a move takes it onto a restaurant, it receives that restaurant's quality as utility and its walk ends there. If after {T} - 1 moves it is still on an ordinary square, it makes one last choice there, which has utility {timeCost} and moves it nowhere, and its walk ends without a restaurant."
+    },
+    {
+      "id": "F4",
+      "text": "In fact restaurant A has quality {qualityA}, B has {trueB}, C has {trueC}, D has {great} and E has {bad}. The agent knows only A's quality. It believes that B and C each have one of the integer qualities 0 to {top}, each equally likely, and that one of D and E has quality {great} and the other {bad}, each way round equally likely; these three unknowns are independent in its belief."
+    },
+    {
+      "id": "F5",
+      "text": "Whenever the agent stands on a square (its start square included), it sees the quality of every restaurant on a neighbouring square (left, right, above or below it) and knows that quality from then on; seeing D or E settles which of the two is the good one. A quality it has not seen keeps the belief of F4."
+    },
+    {
+      "id": "F6",
+      "text": "The agent plans ahead. In its plan, the expected utility of a move in a situation (its square, the square before it, the time units left, and what it knows) is the move's utility plus what follows: if the move takes it onto a restaurant, that restaurant's quality, averaged over its belief at that point when the quality is unknown; otherwise, unless its walk ends, the expected utility of the move it expects to choose in the next situation, averaged over that choice."
+    },
+    {
+      "id": "F7",
+      "text": "The agent is update-myopic with bound {bound}, that is, in its plan it expects to learn only from what it will see {bound} move ahead: the qualities of the restaurants next to the square its move leads to, averaging over what it might see there under its belief. It assumes that after that it will learn nothing more, so its imagined later self keeps the knowledge it expects to have after that first move. In reality it sees qualities as described in F5 at every square it reaches and plans afresh, in this same way, before every move."
+    },
+    {
+      "id": "F8",
+      "text": "In every situation, real or imagined in its plan, the agent chooses among its available moves with probability proportional to exp({alpha} times the move's expected utility, computed with what it knows there), and it expects its later self to choose this way too."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the agent's walk ends at restaurant B?"
+  },
+  "return_spec": "a string: the restaurant where the agent's walk ends, \"A\", \"B\", \"C\", \"D\" or \"E\", or \"none\" if its walk ends without reaching a restaurant",
+  "query": "function(v) { return v === \"B\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the soft-max exponent alpha is {alpha} instead of 1000; the map, the qualities (true and believed), the time cost of -0.01 and the bound 1 are kept; the time limit is {T} units instead of 17 (see the shrink entry)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with alpha 1000 the walk is deterministic; the agent's belief has no probability other than equal chances, and the qualities, time and bound fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the agent is the update-myopic agent of the section's second code block (bound 1); the first block's optimal POMDP agent is left out",
+      "why": "the seed's eligibility note names the agent that updates myopically; the plan keeps one situation per problem"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the probability that the walk ends at B, and a program returns where the walk ends",
+      "why": "the source simulates one walk and draws it; with alpha 1000 it ends at B, the nearby restaurant that the agent checks instead of looking at D and E; with the new alpha the walk is random, and where it ends is the quantity the section is about"
+    },
+    {
+      "kind": "other",
+      "what": "the webppl-agents restaurant-search POMDP and the update-myopic agent are written out in F1 to F8 (the map with y = 0 at the bottom of the source's grid, no going straight back, seeing the qualities of neighbouring restaurants, the walk ending at a restaurant or after the time runs out, the agent's belief, its plan that expects to learn only on the next square)",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the agent's belief is described by known and unknown qualities instead of the library's distribution over the five qualities",
+      "why": "the prior is a product of independent uniform beliefs and seeing a restaurant reveals its exact quality, so conditioning on what was seen leaves exactly this belief"
+    },
+    {
+      "kind": "other",
+      "what": "the map is not shrunk; the time limit is shrunk only for the second instance (see the shrink entry)",
+      "why": "at the source's size the walk has 25 possible routes and the agent's plans about a thousand situations, which exact enumeration handles; the note allowed shrinking only to make the computation feasible, and this instance's shorter time limit comes from the second-instance size rule"
+    },
+    {
+      "kind": "other",
+      "what": "the library's fallback for a square with no allowed move (only left) and the formal action at a restaurant are not stated",
+      "why": "no ordinary square of this map is a dead end, and at a restaurant the walk is over"
+    },
+    {
+      "kind": "shrink",
+      "what": "the time limit T (time units, so at most T - 1 moves): 16 in the first instance (17 in the source; the first instance was lowered to 16 by the convergence rule on 2026-12-01), {T} here; the map, the start, the qualities, the agent's belief and the bound are unchanged. With 4 moves the agent can reach A, B, D and E but not C (5 moves away), so C's quality never affects the walk or a plan; C stays on the map and in the agent's belief as in the source. The new size does not equal the source's (17)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 60; 6 time units would give 7 routes x 72 = 504, since C can then be reached); numbers the two instances share are kept. The time limit is the model's natural size knob (its horizon); removing one more unit changes the key answer by 28%, so it passes the convergence rule"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 60,
+    "evidence": 1
+  },
+  "knobs_note": "hidden combinations = 5 routes the walk can take within 5 time units (the sum behind the answer, counted in verify/S71-2.py) x 12 combinations of the unknown qualities that can affect a plan (6 for B x 2 for D and E; C is 5 moves away and cannot be reached in 4 moves, so its 6 values never change anything, checked by solving with C's quality known); a forward simulation, so evidence = 1 (as for the other forward problems). At the first instance's 16 units: 21 routes x 72 = 1512",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "constraints": [],
+    "min_relative_change": null
+  },
+  "source_extra": [
+    {
+      "file": "materials/agentmodels/chapters/5c-myopic.md",
+      "lines": [
+        176,
+        222
+      ],
+      "why": "the chapter's definition of the update-myopic agent (learning only before the bound)"
+    },
+    {
+      "file": "materials/agentmodels/chapters/5c-myopic.md",
+      "lines": [
+        459,
+        560
+      ],
+      "why": "the restaurant search problem and both code blocks"
+    },
+    {
+      "file": "materials/webppl-agents/src/extra/makeRestaurantSearchPOMDP.wppl",
+      "why": "the map, the start, the true qualities and the utility (quality at a restaurant, time cost elsewhere)"
+    },
+    {
+      "file": "materials/webppl-agents/src/environments/makeGridWorldPOMDP.wppl",
+      "lines": [
+        19,
+        116
+      ],
+      "why": "seeing the neighbouring restaurants' qualities"
+    },
+    {
+      "file": "materials/webppl-agents/src/environments/makeGridWorldMDP.wppl",
+      "lines": [
+        1,
+        170
+      ],
+      "why": "moves, no going back, time and the end at a restaurant"
+    },
+    {
+      "file": "materials/webppl-agents/src/agents/makePOMDPAgent.wppl",
+      "lines": [
+        326,
+        456
+      ],
+      "why": "the library's update-myopic agent (belief not updated in the plan beyond the bound)"
+    },
+    {
+      "file": "materials/webppl-agents/src/simulation/simulatePOMDP.wppl",
+      "why": "the real walk: belief updated at every step, a fresh plan before every move"
+    }
+  ]
+}

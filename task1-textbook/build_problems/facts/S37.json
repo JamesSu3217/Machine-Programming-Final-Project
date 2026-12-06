@@ -1,0 +1,187 @@
+{
+  "seed": "S37",
+  "title": "Loyal to the chocolate arm",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "pulls": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "high": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "low": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "pChampagneLover": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.85
+    },
+    "pInformed": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.8
+    },
+    "pBelief": {
+      "kind": "probability",
+      "original": 0.05,
+      "value": 0.3
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1000,
+      "min": 1,
+      "max": 5,
+      "value": 4
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An agent plays a machine with two arms, arm 0 and arm 1. It pulls an arm {pulls} times in a row, choosing each time which arm to pull."
+    },
+    {
+      "id": "F2",
+      "text": "Each arm gives the same prize every time it is pulled. Arm 0 gives chocolate and arm 1 gives champagne. The agent knows that arm 0 gives chocolate; what it believes about arm 1 is given in F4."
+    },
+    {
+      "id": "F3",
+      "text": "The agent is one of two kinds. A champagne lover has utility {high} for champagne and {low} for chocolate; a chocolate lover has utility {high} for chocolate and {low} for champagne. For both kinds, getting nothing has utility 0. Beforehand we take the agent to be a champagne lover with probability {pChampagneLover} and a chocolate lover otherwise."
+    },
+    {
+      "id": "F4",
+      "text": "The agent's belief about arm 1 before the first pull is one of two kinds. An informed agent knows that arm 1 gives champagne. A misinformed agent believes that arm 1 gives champagne (on every pull) with probability {pBelief} and nothing (on every pull) otherwise. Beforehand we take the agent to be informed with probability {pInformed}, independently of its utilities."
+    },
+    {
+      "id": "F5",
+      "text": "When the agent pulls arm 1, it sees the prize and so learns what arm 1 gives. Pulling arm 0 teaches it nothing about arm 1."
+    },
+    {
+      "id": "F6",
+      "text": "The utilities of the prizes from all {pulls} pulls count, and nothing else does."
+    },
+    {
+      "id": "F7",
+      "text": "The agent plans ahead: the expected utility of a pull is the expected total utility of the prizes still to be received (this pull's and those of the later pulls), averaging over its current belief about arm 1 and over its own later choices, which it makes with the belief it will hold at that time."
+    },
+    {
+      "id": "F8",
+      "text": "At each pull the agent chooses an arm with probability proportional to exp({alpha} times the arm's expected utility), and it knows it will choose this way later too."
+    },
+    {
+      "id": "F9",
+      "text": "We observe that the agent pulls arm 0 on all {pulls} pulls."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Given these observations, what is the probability that the agent is a chocolate lover?"
+  },
+  "return_spec": "an object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if the agent is a chocolate lover (false if a champagne lover), isInformed is true if its belief before the first pull is the informed one (false if misinformed)",
+  "query": "function(v) { return v.likesChocolate ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the prior probability of a champagne lover is {pChampagneLover} and of an informed agent {pInformed} instead of 0.5 each, the misinformed agent's belief in champagne is {pBelief} instead of 0.05, and the soft-max exponent alpha is {alpha} instead of 1000; the utilities (5, 3 and 0) and the horizon are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with alpha 1000 the agent's choices are almost deterministic; the utilities and the horizon fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the situation is the section's second example (code block at line 864: the agent's belief is unknown, informed or misinformed, and so are its utilities); the drawn first example (line 748: belief known, agent seen pulling arm 1 five times) and the third (line 980: alpha 100, a misinformed belief of 0.2 in champagne, horizons 5 to 9) are left out",
+      "why": "the seed's eligibility note asks for inferring both beliefs and preferences, and in the first example the belief is fixed (a Delta), so it is first done in the second example; the plan keeps one situation per problem"
+    },
+    {
+      "kind": "other",
+      "what": "the webppl-agents bandit and optimal POMDP agent are written out in F1 to F8 (each arm's prize fixed, the agent learning arm 1's prize when it pulls it, planning over its own future soft-max choices)",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the source's horizon numberOfTrials = 5 is stated as {pulls} pulls whose prizes count, and the observation is the {pulls} pulls of arm 0; the source's fifth observed action is left out",
+      "why": "in the library a prize counts at the state after the pull, and the state reached after the fourth pull ends the game (terminateAfterAction when one time step is left); the action taken there has no effect, so every agent picks either arm with probability one half and it does not change the posterior"
+    },
+    {
+      "kind": "other",
+      "what": "the observation is every pull of the agent (arm 0 each time), as in the source's code, which conditions on the whole sequence simulated for an agent that always pulls arm 0; the chapter's text speaks only of the first action",
+      "why": "the source's printed posterior is computed by the code; with alpha 1000 the later pulls hardly matter, with the new alpha they do"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the posterior probability that the agent is a chocolate lover; whether it is informed is returned with it",
+      "why": "the source shows the joint posterior of likesChocolate and isInformed; the plan keeps one key question, the first quantity"
+    }
+  ],
+  "knobs": {
+    "normalizations": 23,
+    "table_cells": 2.086957
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "constraints": [],
+    "min_relative_change": 0.2
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (48 in 23 normalizations), written as normalizations times the average table size: the posterior over the four agent types (4 cells), and one normalization of two arms per decision situation (agent kind, belief that arm 1 gives champagne, pulls left; 11 per kind), counted in verify/S37.py",
+  "source_extra": [
+    {
+      "file": "materials/webppl-agents/src/environments/makeBanditPOMDP.wppl",
+      "lines": [
+        1,
+        70
+      ],
+      "why": "the library's bandit: prize received at the next state, termination when one time step is left"
+    },
+    {
+      "file": "materials/webppl-agents/src/extra/makeBanditAgent.wppl",
+      "lines": [
+        1,
+        14
+      ],
+      "why": "the bandit utility: the prize at the current state, 0 at the start"
+    },
+    {
+      "file": "materials/webppl-agents/src/agents/makePOMDPAgent.wppl",
+      "lines": [
+        93,
+        261
+      ],
+      "why": "the library's belief update and optimal POMDP agent (soft-max with its own future choices)"
+    },
+    {
+      "file": "materials/webppl-agents/src/simulation/simulatePOMDP.wppl",
+      "lines": [
+        56,
+        78
+      ],
+      "why": "the observed sequence: one state-observation-action triple per time step, the last one at the final state"
+    },
+    {
+      "file": "materials/agentmodels/chapters/4-reasoning-about-agents.md",
+      "lines": [
+        838,
+        960
+      ],
+      "why": "the second example of the section (unknown belief and utilities), whose situation is used"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:34:32",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.6666666666666667,
+    "answer_with_new_numbers": 0.8768924550318362,
+    "rejected_reasons": {
+      "equals the source's number": 2
+    }
+  }
+}

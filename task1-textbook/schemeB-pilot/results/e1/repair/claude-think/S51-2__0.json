@@ -1,0 +1,82 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S51-2",
+ "level": 2,
+ "category": "compute: Blickets and backward blocking",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a psychology lab, researcher Elena is testing two wooden cubes named the Red cube and the Blue cube using a special machine called the Gizmo. Each cube has a 0.1 chance of being a \"blicket,\" a hidden property that belongs to the cube permanently and never changes from one test to another. Whether the Red cube is a blicket has no bearing on whether the Blue cube is one.\n\nDuring any test run, Elena places some combination of the cubes onto the Gizmo. If a cube sitting on the Gizmo is a blicket, it causes the Gizmo to activate with probability 0.65. If a cube sitting on the Gizmo is not a blicket, it causes the Gizmo to activate with probability 0.25. Furthermore, regardless of what is placed on it, the Gizmo has a 0.25 probability of activating entirely on its own during any given test run. The Gizmo activates during a test run if at least one of these possible triggers—the individual chances from each cube currently on the machine, plus the machine's own spontaneous chance—succeeds in activating it. Once we know which cubes are blickets, all of these activation triggers operate completely independently of one another, both within a single test run and across different test runs.\n\nOn the first test run, Elena places both the Red cube and the Blue cube onto the Gizmo together, and the Gizmo activates. On the second test run, she places only the Blue cube onto the Gizmo, and the Gizmo activates again.\n\nWhat is the probability that the Red cube is a blicket?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a boolean: true if the Red cube is a blicket, false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a psychology lab, researcher Elena is testing two wooden cubes named the Red cube and the Blue cube using a special machine called the Gizmo. Each cube has a 0.1 chance of being a \"blicket,\" a hidden property that belongs to the cube permanently and never changes from one test to another. Whether the Red cube is a blicket has no bearing on whether the Blue cube is one.\n\nDuring any test run, Elena places some combination of the cubes onto the Gizmo. If a cube sitting on the Gizmo is a blicket, it causes the Gizmo to activate with probability 0.65. If a cube sitting on the Gizmo is not a blicket, it causes the Gizmo to activate with probability 0.25. Furthermore, regardless of what is placed on it, the Gizmo has a 0.25 probability of activating entirely on its own during any given test run. The Gizmo activates during a test run if at least one of these possible triggers—the individual chances from each cube currently on the machine, plus the machine's own spontaneous chance—succeeds in activating it. Once we know which cubes are blickets, all of these activation triggers operate completely independently of one another, both within a single test run and across different test runs.\n\nOn the first test run, Elena places both the Red cube and the Blue cube onto the Gizmo together, and the Gizmo activates. On the second test run, she places only the Blue cube onto the Gizmo, and the Gizmo activates again.\n\nWhat is the probability that the Red cube is a blicket?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a boolean: true if the Red cube is a blicket, false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model samples each cube's blicket status once, since it is permanent. A test run activates the Gizmo if any trigger succeeds. The triggers are the spontaneous 0.25 chance and one trigger per cube on the machine, with chance 0.65 for a blicket and 0.25 for a non-blicket.\n\nBecause the triggers are independent given the cubes' types, I simulate each one with its own `flip` and take the OR. Both observed activations are enforced with `condition`.\n\n```javascript\nvar model = function() {\n  var red = flip(0.1);\n  var blue = flip(0.1);\n\n  var activate = function(cubes) {\n    var spont = flip(0.25);\n    var cubeTriggers = map(function(isBlicket) {\n      return flip(isBlicket ? 0.65 : 0.25);\n    }, cubes);\n    return spont || any(function(x) { return x; }, cubeTriggers);\n  };\n\n  var test1 = activate([red, blue]);\n  var test2 = activate([blue]);\n\n  condition(test1);\n  condition(test2);\n\n  return red;\n};\n```",
+   "usage": {
+    "input_tokens": 1131,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 356,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 2.86,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:17:33-05:00",
+   "code": "var model = function() {\n  var red = flip(0.1);\n  var blue = flip(0.1);\n\n  var activate = function(cubes) {\n    var spont = flip(0.25);\n    var cubeTriggers = map(function(isBlicket) {\n      return flip(isBlicket ? 0.65 : 0.25);\n    }, cubes);\n    return spont || any(function(x) { return x; }, cubeTriggers);\n  };\n\n  var test1 = activate([red, blue]);\n  var test2 = activate([blue]);\n\n  condition(test1);\n  condition(test2);\n\n  return red;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.83,
+    "candidate_top": [
+     [
+      "false",
+      0.870758
+     ],
+     [
+      "true",
+      0.129242
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.12924231900615832,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.83,
+  "candidate_top": [
+   [
+    "false",
+    0.870758
+   ],
+   [
+    "true",
+    0.129242
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.12924231900615832,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

@@ -1,0 +1,163 @@
+{
+  "seed": "S25",
+  "title": "Where is she going for lunch?",
+  "category": "compute",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "c2": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "c3": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "c4": {
+      "kind": "fixed",
+      "original": 4
+    },
+    "c5": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "c6": {
+      "kind": "fixed",
+      "original": 6
+    },
+    "c7": {
+      "kind": "fixed",
+      "original": 7
+    },
+    "T": {
+      "kind": "fixed",
+      "original": 11
+    },
+    "stay": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "timeCost": {
+      "kind": "fixed",
+      "original": -0.04
+    },
+    "base": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "favourite": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 2,
+      "min": 1,
+      "max": 5,
+      "value": 1
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A town map is a grid of squares with x = 0 to {c5} from west to east and y = 0 to {c7} from south to north. The open squares are, by row: y = {c7}: x = {c4} (the Veg restaurant); y = {c6}: x = {c3}, {c4}, {c5}; y = {c5}: x = {c2} (the Donut N restaurant), {c3}, {c5}; y = {c4}: x = {c3}, {c5}; y = {c3}: x = {c3}, {c4}, {c5}; y = {c2}: x = {c3}, {c5} (the Noodle restaurant); y = 1: x = 0, 1, {c2}, {c3}; y = 0: x = 0 (the Donut S restaurant), {c3}. All other squares are walls."
+    },
+    {
+      "id": "F2",
+      "text": "A person walks one square per step: left (x minus one), right (x plus one), up (y plus one) or down (y minus one). On an ordinary square she chooses only among moves that take her to a different open square and not straight back to the square she was on just before. If no move qualifies (a dead end), she can only choose left; if left is blocked, she stays where she is, and the step still uses a time unit."
+    },
+    {
+      "id": "F3",
+      "text": "She has {T} time units. Each step taken from an ordinary square uses one. Once she has used {T} - 1 of them, her next step is her last, wherever she is: only that step's utility counts and her walk ends after it. So if the step that used her ({T} - 1)th time unit took her onto a restaurant, she spends only one step there."
+    },
+    {
+      "id": "F4",
+      "text": "Otherwise, when she reaches a restaurant she stays there for {stay} steps, during which no time units are used, and then her walk ends."
+    },
+    {
+      "id": "F5",
+      "text": "Each step taken from an ordinary square has utility {timeCost}. Each step spent at a restaurant has utility {base}, except at her favourite: if her favourite food is donuts, both donut restaurants give {favourite} per step; if it is vegetables, Veg gives {favourite}; if it is noodles, Noodle gives {favourite}. Her favourite is donuts, vegetables or noodles, each equally likely beforehand."
+    },
+    {
+      "id": "F6",
+      "text": "She plans ahead. The expected utility of a move in a situation (her square, the square before it, the time units left, and her steps at a restaurant so far) is its utility plus, unless her walk ends there, the expected utility of the move she will choose in the next situation, averaging over her own next choice."
+    },
+    {
+      "id": "F7",
+      "text": "In every situation she chooses among her available moves with probability proportional to exp({alpha} times the move's expected utility), and she knows she will choose this way later too."
+    },
+    {
+      "id": "F8",
+      "text": "She is seen starting at x = {c3}, y = 1 with {T} time units and walking left, left, left, then down, which brings her to the Donut S restaurant, where she stays."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that her favourite food is donuts?"
+  },
+  "return_spec": "a string: her favourite, \"donut\", \"veg\" or \"noodle\"",
+  "query": "function(v) { return v === \"donut\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the soft-max exponent alpha is {alpha} instead of 2; the utilities (1 per restaurant step, 2 at the favourite, -0.04 per ordinary step), the time limit and the stay of 2 steps are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the utilities, the time and the stay fix the world's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the webppl-agents grid world is written out in F1 to F7: the map with y = 0 at the bottom of the source's picture, no going straight back, the stay of 2 steps at a restaurant without using time, and the soft-max agent planning with its own future choices",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the grid is not shrunk",
+      "why": "the posterior needs only the agent's plan, which is exact at full size; the note allowed shrinking only to make the computation feasible"
+    },
+    {
+      "kind": "other",
+      "what": "the observed route is given as moves; the two forced steps at the restaurant (the only action available there) are part of 'stays there'",
+      "why": "the source conditions on the whole state-action sequence; at a restaurant the agent has one available action, so those steps have probability 1"
+    },
+    {
+      "kind": "other",
+      "what": "F2 includes the library's fallback at a dead end (only left is available; a blocked move keeps the agent in place)",
+      "why": "the library's stateToActions returns the first action when no action qualifies; the square x = 3, y = 0 is such a dead end"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 3,
+    "evidence": 4
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:06",
+    "draws": 7,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.9244768010926582,
+    "answer_with_new_numbers": 0.6875563102983747,
+    "rejected_reasons": {
+      "answer changes by only 8%": 6,
+      "equals the source's number": 1
+    }
+  },
+  "source_extra": [
+    {
+      "file": "materials/webppl-agents/src/environments/makeGridWorldMDP.wppl",
+      "why": "the library's grid world: noReverse, maxTimeAtRestaurant, time and termination, stateToActions"
+    },
+    {
+      "file": "materials/webppl-agents/src/agents/makeMDPAgent.wppl",
+      "lines": [
+        1,
+        56
+      ],
+      "why": "the library's soft-max MDP agent"
+    }
+  ]
+}

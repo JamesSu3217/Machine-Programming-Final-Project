@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S37",
+ "level": 3,
+ "category": "nested: Loyal to the chocolate arm",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya plays a machine with arm 0 and arm 1, choosing an arm for each of 4 consecutive pulls. Each arm always gives the same prize: arm 0 gives chocolate, and arm 1 gives champagne. Maya knows what arm 0 gives.\n\nMaya is either a champagne lover, who values champagne at 5 and chocolate at 3, or a chocolate lover, who values chocolate at 5 and champagne at 3. For either kind of lover, nothing has utility 0. Before watching her play, we regard her as a champagne lover with probability 0.85 and a chocolate lover otherwise.\n\nBefore her first pull, Maya is either informed or misinformed about arm 1. If informed, she knows it gives champagne. If misinformed, she believes it gives champagne on every pull with probability 0.3 and nothing on every pull otherwise. Beforehand, we regard her as informed with probability 0.8, independently of her utilities. When she pulls arm 1, she sees the prize and learns what that arm gives; pulling arm 0 tells her nothing about arm 1.\n\nOnly the utilities of the prizes from all 4 pulls count. Maya plans ahead: for each possible arm at a pull, its expected utility is the expected total utility of the prizes still to be received, including that pull and later pulls. She averages over her current belief about arm 1 and over her later choices, made using the beliefs she will hold then. At each pull, she chooses an arm with probability proportional to exp(4 times that arm's expected utility), and she knows she will choose in the same way later.\n\nWe observe Maya pull arm 0 on all 4 pulls. Given these observations, what is the probability that Maya is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Maya is a chocolate lover and false if she is a champagne lover; isInformed is true if her belief before the first pull is informed and false if it is misinformed.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya plays a machine with arm 0 and arm 1, choosing an arm for each of 4 consecutive pulls. Each arm always gives the same prize: arm 0 gives chocolate, and arm 1 gives champagne. Maya knows what arm 0 gives.\n\nMaya is either a champagne lover, who values champagne at 5 and chocolate at 3, or a chocolate lover, who values chocolate at 5 and champagne at 3. For either kind of lover, nothing has utility 0. Before watching her play, we regard her as a champagne lover with probability 0.85 and a chocolate lover otherwise.\n\nBefore her first pull, Maya is either informed or misinformed about arm 1. If informed, she knows it gives champagne. If misinformed, she believes it gives champagne on every pull with probability 0.3 and nothing on every pull otherwise. Beforehand, we regard her as informed with probability 0.8, independently of her utilities. When she pulls arm 1, she sees the prize and learns what that arm gives; pulling arm 0 tells her nothing about arm 1.\n\nOnly the utilities of the prizes from all 4 pulls count. Maya plans ahead: for each possible arm at a pull, its expected utility is the expected total utility of the prizes still to be received, including that pull and later pulls. She averages over her current belief about arm 1 and over her later choices, made using the beliefs she will hold then. At each pull, she chooses an arm with probability proportional to exp(4 times that arm's expected utility), and she knows she will choose in the same way later.\n\nWe observe Maya pull arm 0 on all 4 pulls. Given these observations, what is the probability that Maya is a chocolate lover?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {likesChocolate: ..., isInformed: ...}: likesChocolate is true if Maya is a chocolate lover and false if she is a champagne lover; isInformed is true if her belief before the first pull is informed and false if it is misinformed.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Setup: Maya's belief about arm 1 is one of three states: informed (knows champagne), believes champagne (prob 0.3), believes nothing (prob 0.7). If misinformed, her belief is a distribution over the two hypotheses, and it is updated only by pulling arm 1, which reveals the truth.\n\nSince arm 1 truly gives champagne, pulling it reveals champagne. The state is therefore either \"knows\" (value known) or \"uncertain\" with p = 0.3.\n\nDefine the expected-utility computation by recursion over the remaining pulls and the state.\n\nUtilities: for a champagne lover, u(choc) = 3, u(champ) = 5; for a chocolate lover, the reverse.\n\nState: known (true or false) or uncertain with p. Informed means known champagne.\n\nV(n, state) is the expected total utility with n pulls left, with the agent choosing softmax over the arms' Q values.\n- Q(arm 0) = uc + V(n-1, state), since pulling arm 0 leaves the state unchanged.\n- Q(arm 1), known champagne: ug + V(n-1, known).\n- Q(arm 1), uncertain: with probability p the arm gives champagne (utility ug, and the state becomes known); with probability 1-p it gives nothing (utility 0). Either way she learns the truth. But the truth in the world is champagne, so the real outcome is champagne. In planning she averages over her belief: with prob p, ug + V(n-1, known champagne); with prob 1-p, 0 + V(n-1, known nothing).\n- Known nothing: arm 1 gives 0, so Q(arm 1) = 0 + V(n-1, known nothing).\n\nRepresent the state as the belief probability p that arm 1 gives champagne: informed means p = 1, uncertain means p = 0.3, and after a pull p becomes 1 or 0. A single function V(n, p, uc, ug) covers all cases.\n\nLikelihood: the probability of the observed sequence of arm 0 four times. The state stays the same after arm 0, so the probability is the product over pulls of softmax P(arm 0) at (n, p), for n = 4 down to 1. I use factor with the log of that probability.\n\n```javascript\nvar softmaxP0 = function(q0, q1) {\n  return Math.exp(4 * q0) / (Math.exp(4 * q0) + Math.exp(4 * q1));\n};\n\nvar V = function(n, p, uc, ug) {\n  if (n === 0) { return 0; }\n  var q = Q(n, p, uc, ug);\n  var p0 = softmaxP0(q[0], q[1]);\n  return p0 * q[0] + (1 - p0) * q[1];\n};\n\nvar Q = function(n, p, uc, ug) {\n  var vSame = V(n - 1, p, uc, ug);\n  var q0 = uc + vSame;\n  var q1 = (p === 1)\n    ? ug + V(n - 1, 1, uc, ug)\n    : (p === 0)\n      ? 0 + V(n - 1, 0, uc, ug)\n      : p * (ug + V(n - 1, 1, uc, ug)) + (1 - p) * (0 + V(n - 1, 0, uc, ug));\n  return [q0, q1];\n};\n\nvar model = function() {\n  var likesChocolate = flip(0.15);\n  var isInformed = flip(0.8);\n  var uc = likesChocolate ? 5 : 3;\n  var ug = likesChocolate ? 3 : 5;\n  var p = isInformed ? 1 : 0.3;\n  var logLik = sum(map(function(n) {\n    var q = Q(n, p, uc, ug);\n    return Math.log(softmaxP0(q[0], q[1]));\n  }, [1, 2, 3, 4]));\n  factor(logLik);\n  return {likesChocolate: likesChocolate, isInformed: isInformed};\n};\n```",
+   "usage": {
+    "input_tokens": 1264,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1302,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 9.63,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:11:57-05:00",
+   "code": "var softmaxP0 = function(q0, q1) {\n  return Math.exp(4 * q0) / (Math.exp(4 * q0) + Math.exp(4 * q1));\n};\n\nvar V = function(n, p, uc, ug) {\n  if (n === 0) { return 0; }\n  var q = Q(n, p, uc, ug);\n  var p0 = softmaxP0(q[0], q[1]);\n  return p0 * q[0] + (1 - p0) * q[1];\n};\n\nvar Q = function(n, p, uc, ug) {\n  var vSame = V(n - 1, p, uc, ug);\n  var q0 = uc + vSame;\n  var q1 = (p === 1)\n    ? ug + V(n - 1, 1, uc, ug)\n    : (p === 0)\n      ? 0 + V(n - 1, 0, uc, ug)\n      : p * (ug + V(n - 1, 1, uc, ug)) + (1 - p) * (0 + V(n - 1, 0, uc, ug));\n  return [q0, q1];\n};\n\nvar model = function() {\n  var likesChocolate = flip(0.15);\n  var isInformed = flip(0.8);\n  var uc = likesChocolate ? 5 : 3;\n  var ug = likesChocolate ? 3 : 5;\n  var p = isInformed ? 1 : 0.3;\n  var logLik = sum(map(function(n) {\n    var q = Q(n, p, uc, ug);\n    return Math.log(softmaxP0(q[0], q[1]));\n  }, [1, 2, 3, 4]));\n  factor(logLik);\n  return {likesChocolate: likesChocolate, isInformed: isInformed};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.69,
+    "candidate_top": [
+     [
+      "{\"isInformed\":true,\"likesChocolate\":true}",
+      0.701326
+     ],
+     [
+      "{\"isInformed\":false,\"likesChocolate\":true}",
+      0.175567
+     ],
+     [
+      "{\"isInformed\":false,\"likesChocolate\":false}",
+      0.123108
+     ],
+     [
+      "{\"isInformed\":true,\"likesChocolate\":false}",
+      0.0
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.8768924550318399,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.69,
+  "candidate_top": [
+   [
+    "{\"isInformed\":true,\"likesChocolate\":true}",
+    0.701326
+   ],
+   [
+    "{\"isInformed\":false,\"likesChocolate\":true}",
+    0.175567
+   ],
+   [
+    "{\"isInformed\":false,\"likesChocolate\":false}",
+    0.123108
+   ],
+   [
+    "{\"isInformed\":true,\"likesChocolate\":false}",
+    0.0
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.8768924550318399,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

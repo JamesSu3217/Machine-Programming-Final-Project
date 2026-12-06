@@ -1,0 +1,16 @@
+// S73 Ivy League football teams (Grinstead & Snell 11.5, exercise 2), waiting at most `years` years.
+// Numbers come from PARAMS.
+var levels = ["strong", "average", "weak"];
+var rows = {strong: PARAMS.fromStrong, average: PARAMS.fromAverage, weak: PARAMS.fromWeak};
+var wait = function(now, waited) {
+  // `now` is this year's strength; draw next year's
+  var next = categorical({ps: rows[now], vs: levels});
+  if (next === "strong") { return {years: waited + 1, strong: true}; }
+  if (waited + 1 === PARAMS.years) { return {years: waited + 1, strong: false}; }
+  return wait(next, waited + 1);
+};
+var model = function() {
+  var x = wait("strong", 0);
+  var y = wait("weak", 0);
+  return {x: x, y: y};
+};

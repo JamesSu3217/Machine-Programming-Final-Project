@@ -1,0 +1,134 @@
+{
+  "seed": "S01",
+  "title": "Did the students pass?",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "costs": {
+      "kind": "fixed",
+      "original": [
+        1,
+        1,
+        1.5,
+        2,
+        0,
+        1
+      ]
+    },
+    "qudPrior": {
+      "kind": "simplex",
+      "original": [
+        0.8,
+        0.1,
+        0.1
+      ],
+      "value": [
+        0.55,
+        0.35,
+        0.1
+      ]
+    },
+    "lambda": {
+      "kind": "integer",
+      "original": 5,
+      "min": 2,
+      "max": 7,
+      "value": 7
+    },
+    "levels": {
+      "kind": "fixed",
+      "original": 5
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are three possible worlds about a group of students: none of them passed (\"none\"), some but not all passed (\"justSome\"), and all passed (\"all\"). Each world is equally likely beforehand."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker says one of six messages: \"some\" (some of the students passed), \"all\" (all of them passed), \"no\" (none passed), \"not all\" (not all passed), \"the\" (the students passed) and \"not the\" (the students didn't pass). Each message is equally likely beforehand. Their costs are {costs[0]}, {costs[1]}, {costs[2]}, {costs[3]}, {costs[4]} and {costs[5]} respectively."
+    },
+    {
+      "id": "F3",
+      "text": "There are two lexica, A and B, each equally likely. In both, \"some\" is true in justSome and all, \"all\" is true in all, \"no\" is true in none, and \"not all\" is true in none and justSome. In lexicon A, \"the\" is true in justSome and all, and \"not the\" is true in none. In lexicon B, \"the\" is true in all, and \"not the\" is true in none and justSome."
+    },
+    {
+      "id": "F4",
+      "text": "There are three questions under discussion (QUDs): \"what?\" distinguishes all three worlds; \"some?\" only distinguishes none from the other two; \"all?\" only distinguishes all from the other two. Their prior probabilities are {qudPrior[0]} for \"what?\", {qudPrior[1]} for \"some?\" and {qudPrior[2]} for \"all?\". The answer to a QUD in a world is the group of worlds the QUD does not distinguish from it."
+    },
+    {
+      "id": "F5",
+      "text": "Literal listener: given a message and a lexicon, it picks a world uniformly among the worlds where the message is true in that lexicon, and a QUD from the QUD prior, independently; its result is the pair (QUD, answer to the QUD in that world)."
+    },
+    {
+      "id": "F6",
+      "text": "Speaker of level 1: knowing the world and the QUD, it chooses a message with probability proportional to exp({lambda} (U - c)), where c is the message's cost and U is the average, over the two lexica, of the natural logarithm of the probability that the literal listener with that lexicon gives the true pair (QUD, answer to the QUD in the true world). A message for which that probability is 0 in either lexicon is never chosen."
+    },
+    {
+      "id": "F7",
+      "text": "Listener of level 1: on hearing a message, it takes the world uniformly and the QUD from the QUD prior, independently, and updates on the level-1 speaker having chosen that message; its result is the pair (QUD, world)."
+    },
+    {
+      "id": "F8",
+      "text": "For each level k above 1, up to {levels}: the speaker of level k, knowing the world and the QUD, chooses a message with probability proportional to exp({lambda} (log P - c)), where P is the probability that the listener of level k - 1 gives the true pair (QUD, world) on hearing it and c is its cost (a message with P equal to 0 is never chosen); the listener of level k is like the level-1 listener but updates on the speaker of level k."
+    },
+    {
+      "id": "F9",
+      "text": "The listener of level {levels} hears the message \"the\"."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the listener of level {levels}, that the world is \"all\" (all the students passed)?"
+  },
+  "return_spec": "an object {qud: ..., w: ...}: qud is \"what?\", \"some?\" or \"all?\" and w is \"none\", \"justSome\" or \"all\", the listener of level {levels}'s inference on hearing \"the\"",
+  "query": "function(v) { return v.w === \"all\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the speaker's rationality lambda is {lambda} instead of 5 and the QUD prior is {qudPrior[0]}, {qudPrior[1]}, {qudPrior[2]} instead of 0.8, 0.1, 0.1; the message costs are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the costs encode which messages are simpler and are not probabilities"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the level-5 listener's interpretation of \"the\" (the probability of the world all); the source prints the level-5 listener's table for all six messages",
+      "why": "the seed's note: the phenomenon is the homogeneity of plural definites, so the rows for \"the\" are the question; each message is a different observation, and the first \"the\" row is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the QUD prior \"what? is likely\" is used, as in the code as written; the alternative prior that the code lets one switch to by hand is left out; the page's first version of the model is the same model written differently",
+      "why": "the code runs with this prior; the seed's note takes the page's complete model"
+    },
+    {
+      "kind": "other",
+      "what": "the QUD values are described as the group of worlds a QUD does not distinguish (\"some?\" and \"all?\" answer yes or no, \"what?\" names the world)",
+      "why": "the same model in plain words"
+    }
+  ],
+  "knobs": {
+    "normalizations": 87,
+    "table_cells": 7.448276
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:30:42",
+    "draws": 4,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.9077053375665243,
+    "answer_with_new_numbers": 0.6970432867659739,
+    "rejected_reasons": {
+      "answer changes by only 14%": 1,
+      "answer changes by only 5%": 1,
+      "answer changes by only 4%": 1
+    }
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (648 in 87 normalizations), written as normalizations times the average table size"
+}

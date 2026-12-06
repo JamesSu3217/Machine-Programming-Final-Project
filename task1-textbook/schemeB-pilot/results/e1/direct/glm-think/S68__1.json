@@ -1,0 +1,34 @@
+{
+ "mode": "direct",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 1,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nQuestion: According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "Looking at this problem, I need to find P(new noun-head phrase is complement-first | data) = E[1 - x_N | data].\n\n**Key observation:** Given L, the four category head-direction parameters (x_D, x_N, x_T, x_V) are independent. The observed data only involves categories D, V, T. So x_N is independent of the data given L, meaning:\n$$E[x_N \\mid \\text{data}] = E_L[E[x_N \\mid L] \\mid \\text{data}] = E[L \\mid \\text{data}]$$\n\nThus the answer is **1 - E[L | data]**.\n\n**Classifying the eight phrases:**\n- D head: [det,noun] = head-first; [noun,det]×2 = complement-first → 1 HF, 2 CF\n- V head: [verb,adv]×2 = head-first → 2 HF, 0 CF  \n- T head: [tense,verb]×2 = head-first; [verb,tense] = complement-first → 2 HF, 1 CF\n- N: no observations\n\n**Likelihood per category:** For a category with a HF and b CF observations, integrating over x ~ beta-binomial(10, L, 1-L)/10:\n$$f_{a,b}(L) = E[(K/10)^a(1-K/10)^b \\mid L]$$\n\nUsing beta-binomial moments (via Binomial(10,p) with p~Beta(L,1-L)):\n- E[K] = 10L, E[K²] = 45L²+55L, E[K³] = 120L³+495L²+385L\n\nComputing each:\n- f_D = E[(K/10)(1-K/10)²] = 0.12L³ - 0.405L² + 0.285L = **0.12·L(1-L)(2.375-L)**\n- f_V = E[(K/10)²] = 0.45L² + 0.55L = **L(0.45L+0.55)**\n- f_T = E[(K/10)²(1-K/10)] = -0.12L³ - 0.045L² + 0.165L = **0.12·L(1-L)(L+1.375)**\n\nSo weight(L) ∝ L³(1-L)²(2.375-L)(L+1.375)(0.45L+0.55), for L ∈ {0.1,...,0.9}.\n\n**Computing g(L) at each value:**\n\n| L | g(L) |\n|---|------|\n| 0.1 | 0.00161724 |\n| 0.2 | 0.01122509 |\n| 0.3 | 0.03149803 |\n| 0.4 | 0.05896181 |\n| 0.5 | 0.08514404 |\n| 0.6 | 0.09934661 |\n| 0.7 | 0.09280805 |\n| 0.8 | 0.06384269 |\n| 0.9 | 0.02336169 |\n\nSum = 0.46780525\n\nΣ L·g(L) = 0.27468617\n\n**E[L | data]** = 0.27468617 / 0.46780525 ≈ **0.58718**\n\n**Answer** = 1 - 0.58718 = **0.41282**\n\nThis makes sense: the data has 5 head-first out of 8 phrases, slightly favoring head-first, so L's posterior mean is ~0.587, and the complement-first probability for the unobserved noun category is ~0.413.\n\nFINAL ANSWER: 0.41282",
+ "usage": {
+  "completion_tokens": 19657,
+  "completion_tokens_details": {
+   "reasoning_tokens": 18783
+  },
+  "prompt_tokens": 714,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  },
+  "total_tokens": 20371
+ },
+ "latency_s": 134.13,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T17:35:20-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.41282,
+  "abs_error": 1e-06
+ }
+}

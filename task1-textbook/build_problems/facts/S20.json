@@ -1,0 +1,117 @@
+{
+  "seed": "S20",
+  "title": "Which coin is she tossing?",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "coins": {
+      "kind": "fixed",
+      "original": 8
+    },
+    "tosses": {
+      "kind": "fixed",
+      "original": 40
+    },
+    "coinProbs": {
+      "kind": "probabilities",
+      "original": [
+        0.5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.35,
+        0.05,
+        0.4,
+        0.6,
+        0.8,
+        0.85,
+        0.55
+      ]
+    },
+    "heads": {
+      "kind": "integer",
+      "original": null,
+      "min": 0,
+      "max": 40,
+      "value": 27
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "len(set(coinProbs)) == len(coinProbs)"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are {coins} coins, called A, B, C, D, E, F, G and H. Coin A has heads on both sides. Coins B, C, D, E, F, G and H land heads with probabilities {coinProbs[0]}, {coinProbs[1]}, {coinProbs[2]}, {coinProbs[3]}, {coinProbs[4]}, {coinProbs[5]} and {coinProbs[6]} respectively."
+    },
+    {
+      "id": "F2",
+      "text": "A friend chooses one of the {coins} coins at random, each equally likely, and from then on uses only that coin."
+    },
+    {
+      "id": "F3",
+      "text": "She tosses the chosen coin {tosses} times and reports every result. Given the coin, the tosses are independent of each other."
+    },
+    {
+      "id": "F4",
+      "text": "Of the {tosses} reported results, {heads} are heads and the rest are tails."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that her next toss of the same coin lands heads?"
+  },
+  "return_spec": "an object {coin: ..., next: ...}: coin is the letter of the chosen coin (\"A\" to \"H\") and next is true if the next toss lands heads",
+  "query": "function(v) { return v.next ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "there are {coins} coins instead of 2: coin A is the source's two-headed coin, coin B the source's fair coin, and the six coins C to H are added; the condition is all {tosses} reported results instead of the last one or two",
+      "why": "Yibo, 2026-11-23: the source's part (a) does not depend on the number of tosses, so the seed is generalized to several coins and a reported series of tosses; this scales it toward tier T4 (tosses times coins = {tosses} x {coins})"
+    },
+    {
+      "kind": "other",
+      "what": "parts (a) and (c), which condition on the last one or two tosses, become one question that conditions on all reported results; parts (b) (the transition matrix) and (d) (is it a Markov chain?) are left out",
+      "why": "(a) and (c) are the same question with one and two reported tosses; (b) and (d) ask for no probability"
+    },
+    {
+      "kind": "renumber",
+      "what": "the source's fair coin becomes coin B with heads probability {coinProbs[0]}; the six added coins and the number of reported heads ({heads}) are drawn by the same rules; the choice of coin stays uniform",
+      "why": "numbers are always replaced and no probability is exactly 0.5 (CONSTRUCTION_PLAN.md section 5, step 3); the coins' probabilities are kept different so that each coin is distinct"
+    },
+    {
+      "kind": "other",
+      "what": "the reported results are given as a count of heads among the {tosses} tosses",
+      "why": "given the coin, the order of the results does not change the answer, and a count cannot be miscopied the way a long list of results can"
+    }
+  ],
+  "knobs": {
+    "steps": 40,
+    "states": 8
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:02",
+    "draws": 9,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "constraint failed": 8
+    }
+  }
+}

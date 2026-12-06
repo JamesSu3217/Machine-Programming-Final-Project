@@ -1,0 +1,120 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S03-2",
+ "level": 1,
+ "category": "compute: Passengers leaving an elevator",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the Maplewood Office Building, an elevator carries 3 passengers: Alice, Ben, and Clara. After they get on, the elevator stops at 7 floors. Each of the 3 passengers gets off at exactly one of those 7 floors. Each passenger's floor is chosen at random, with each of the 7 floors being equally likely, and their choices are made independently of one another. What is the probability that all 3 passengers get off at different floors, meaning no two of them get off at the same floor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of different floors at which at least one passenger gets off\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn the Maplewood Office Building, an elevator carries 3 passengers: Alice, Ben, and Clara. After they get on, the elevator stops at 7 floors. Each of the 3 passengers gets off at exactly one of those 7 floors. Each passenger's floor is chosen at random, with each of the 7 floors being equally likely, and their choices are made independently of one another. What is the probability that all 3 passengers get off at different floors, meaning no two of them get off at the same floor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of different floors at which at least one passenger gets off\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var floors = [aliceFloor, benFloor, claraFloor];\n  var uniqueFloors = unique(floors);\n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};\n```",
+   "usage": {
+    "completion_tokens": 83,
+    "prompt_tokens": 529,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 612
+   },
+   "latency_s": 1.63,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:17:46-05:00",
+   "code": "var model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var floors = [aliceFloor, benFloor, claraFloor];\n  var uniqueFloors = unique(floors);\n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: unique is not defined (line 13)",
+    "seconds": 0.58
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: unique is not defined (line 13)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var floors = [aliceFloor, benFloor, claraFloor];\n  var uniqueFloors = filter(function(f) {\n    return fold(function(a, b) {\n      return a || (f === b);\n    }, false, floors) && true;\n  }, floors);\n  \n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};\n```",
+   "usage": {
+    "completion_tokens": 115,
+    "prompt_tokens": 681,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 796
+   },
+   "latency_s": 2.14,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:20:00-05:00",
+   "code": "var model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var floors = [aliceFloor, benFloor, claraFloor];\n  var uniqueFloors = filter(function(f) {\n    return fold(function(a, b) {\n      return a || (f === b);\n    }, false, floors) && true;\n  }, floors);\n  \n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: fold is not defined (line 7)",
+    "seconds": 0.55
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: fold is not defined (line 7)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var uniqueFloors = filter(function(f) {\n    return f !== benFloor && f !== claraFloor;\n  }, [aliceFloor, benFloor, claraFloor]);\n  \n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};\n```",
+   "usage": {
+    "completion_tokens": 94,
+    "prompt_tokens": 865,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 959
+   },
+   "latency_s": 1.66,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:21:37-05:00",
+   "code": "var model = function() {\n  var aliceFloor = randomInteger(7);\n  var benFloor = randomInteger(7);\n  var claraFloor = randomInteger(7);\n  \n  var uniqueFloors = filter(function(f) {\n    return f !== benFloor && f !== claraFloor;\n  }, [aliceFloor, benFloor, claraFloor]);\n  \n  var numDifferent = uniqueFloors.length;\n  \n  return numDifferent;\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.979592,
+    "detail": null,
+    "seconds": 0.54,
+    "candidate_top": [
+     [
+      "1",
+      0.734694
+     ],
+     [
+      "0",
+      0.265306
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0,
+    "abs_error": 0.612245
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.979592,
+  "detail": null,
+  "seconds": 0.54,
+  "candidate_top": [
+   [
+    "1",
+    0.734694
+   ],
+   [
+    "0",
+    0.265306
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0,
+  "abs_error": 0.612245
+ },
+ "n_attempts": 3
+}

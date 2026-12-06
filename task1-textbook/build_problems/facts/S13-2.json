@@ -1,0 +1,204 @@
+{
+  "seed": "S13",
+  "instance": "S13-2",
+  "title": "The additional bet at craps",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "die": {
+      "kind": "simplex",
+      "original": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "value": [
+        0.05,
+        0.05,
+        0.1,
+        0.35,
+        0.4,
+        0.05
+      ]
+    },
+    "faces": {
+      "kind": "fixed",
+      "original": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "bet": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "seven": {
+      "kind": "fixed",
+      "original": 7
+    },
+    "eleven": {
+      "kind": "fixed",
+      "original": 11
+    },
+    "crapsSums": {
+      "kind": "fixed",
+      "original": [
+        2,
+        3,
+        12
+      ]
+    },
+    "points410": {
+      "kind": "fixed",
+      "original": [
+        4,
+        10
+      ]
+    },
+    "odds410": {
+      "kind": "fixed",
+      "original": [
+        2,
+        1
+      ]
+    },
+    "points59": {
+      "kind": "fixed",
+      "original": [
+        5,
+        9
+      ]
+    },
+    "odds59": {
+      "kind": "fixed",
+      "original": [
+        3,
+        2
+      ]
+    },
+    "points68": {
+      "kind": "fixed",
+      "original": [
+        6,
+        8
+      ]
+    },
+    "odds68": {
+      "kind": "fixed",
+      "original": [
+        6,
+        5
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A player plays one game of craps with a pair of dice. Each die shows one of the numbers {faces[0]}, {faces[1]}, {faces[2]}, {faces[3]}, {faces[4]} and {faces[5]}. The two dice are loaded in the same way: each of them shows {faces[0]}, {faces[1]}, {faces[2]}, {faces[3]}, {faces[4]} and {faces[5]} with probabilities {die[0]}, {die[1]}, {die[2]}, {die[3]}, {die[4]} and {die[5]} respectively."
+    },
+    {
+      "id": "F2",
+      "text": "A roll means rolling both dice; only the sum of the two numbers shown matters. The two dice fall independently of each other, and different rolls are independent of each other."
+    },
+    {
+      "id": "F3",
+      "text": "At the start the player places a bet of {bet} dollars and makes the first roll."
+    },
+    {
+      "id": "F4",
+      "text": "If the sum of the first roll is {seven} or {eleven} (a natural), the player wins his bet and the game ends. If the sum is {crapsSums[0]}, {crapsSums[1]} or {crapsSums[2]} (craps), he loses his bet and the game ends."
+    },
+    {
+      "id": "F5",
+      "text": "If the sum of the first roll is any other number, that number becomes the player's point. He then always makes an additional bet, equal to his original bet ({bet} dollars), that he will make his point before a {seven} turns up."
+    },
+    {
+      "id": "F6",
+      "text": "After that he keeps rolling until a roll shows either his point or {seven}; the sums of all other rolls do not matter. If his point comes first, he wins both his original bet and the additional bet. If {seven} comes first, he loses both bets. Then the game ends."
+    },
+    {
+      "id": "F7",
+      "text": "Winning the original bet gains him {bet} dollars, and losing it costs him the {bet} dollars."
+    },
+    {
+      "id": "F8",
+      "text": "The additional bet is paid off at odds that depend on the point: at {odds410[0]} : {odds410[1]} if the point is {points410[0]} or {points410[1]}, at {odds59[0]} : {odds59[1]} if it is {points59[0]} or {points59[1]}, and at {odds68[0]} : {odds68[1]} if it is {points68[0]} or {points68[1]}. Odds of a : b mean that when he wins the additional bet he gains a dollars for every b dollars of that bet; when he loses it, he loses the amount of the bet."
+    },
+    {
+      "id": "F9",
+      "text": "The player's winnings are his net gain from the whole game: what he gains on his bets minus what he loses on them, counting both the original and the additional bet (a loss of money is negative winnings)."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What are the player's expected winnings, in dollars, from one game?"
+  },
+  "return_spec": "an object {first: ..., winnings: ...}: first is the sum of the two dice on the first roll (2 to 12), and winnings is the player's net gain in dollars from the whole game, counting both bets (negative when he loses money)",
+  "query": "function(v) { return v.winnings; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the two dice are loaded in the same way, each showing {faces[0]} to {faces[5]} with probabilities {die[0]}, {die[1]}, {die[2]}, {die[3]}, {die[4]} and {die[5]}, instead of fair dice (each face 1/6)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the only probabilities in the source are those of the faces of the dice, so they are drawn by the same rules (on the 0.05 grid, summing to 1); the payoff odds 2 : 1, 3 : 2 and 6 : 5 are payouts, not probabilities, and are kept"
+    },
+    {
+      "kind": "other",
+      "what": "the rules of craps (a first roll of 7 or 11 wins, 2, 3 or 12 loses, any other sum becomes the point, and then the player rolls until the point or a 7 comes up, winning if the point comes first) are stated in full in F4 to F6",
+      "why": "the exercise only uses the words natural, craps and point; the rules are those of Example 6.12, which the exercise relies on (source_extra)"
+    },
+    {
+      "kind": "other",
+      "what": "the original bet is {bet} dollars",
+      "why": "the source names no amount (Example 6.12 bets 1 dollar); with 10 dollars every payoff of the additional bet is a whole number of dollars (20, 15 and 12), so that the winnings are exact numbers"
+    },
+    {
+      "kind": "other",
+      "what": "the question asks for the player's expected net winnings from one whole game, counting both bets, for a player who always makes the additional bet when he has a point; the sum of the first roll is returned with the winnings",
+      "why": "this is the exercise's question (the expected winnings of a player who makes the additional bet whenever he has the opportunity); F5 states that he always makes it"
+    },
+    {
+      "kind": "other",
+      "what": "the meaning of odds a : b (a dollars gained for every b dollars of the bet when it wins, the bet lost otherwise), that making the point also wins the original bet, and the independence of the two dice and of the rolls are stated",
+      "why": "the source takes these for granted; the story must state every assumption so that there is only one reading"
+    }
+  ],
+  "source_extra": [
+    {
+      "title": "Grinstead & Snell, section 6.1, Example 6.12 (the rules of craps, from the PDF)",
+      "why": "the exercise uses the words natural, craps and point, which this example defines",
+      "text": "Example 6.12 In the game of craps, the player makes a bet and rolls a pair of dice. If the sum of the numbers is 7 or 11 the player wins, if it is 2, 3, or 12 the player loses. If any other number results, say r, then r becomes the player's point and he continues to roll until either r or 7 occurs. If r comes up first he wins, and if 7 comes up first he loses. The program Craps simulates playing this game a number of times. We have run the program for 1000 plays in which the player bets 1 dollar each time."
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 256,
+    "evidence": 1
+  },
+  "knobs_note": "hidden combinations = the ways a game can go, counted on ordered pairs of faces: the 12 first rolls that end the game at once (natural or craps), plus, for each of the 24 first rolls that set a point r, the ordered pairs of the deciding roll that show r or 7 (for r = 4, 5, 6, 8, 9, 10: 3 x 9 + 4 x 10 + 5 x 11 + 5 x 11 + 4 x 10 + 3 x 9 = 244); 12 + 244 = 256. No observation: evidence 1, as for S07.",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:01",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": -0.14141414141414332,
+    "answer_with_new_numbers": 7.98289030177275,
+    "answer_of_first_instance": 6.394060334221067,
+    "rejected_reasons": {}
+  }
+}

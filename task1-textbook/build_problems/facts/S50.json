@@ -1,0 +1,96 @@
+{
+  "seed": "S50",
+  "title": "A digit sent through several stages",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "stages": {
+      "kind": "fixed",
+      "original": 6
+    },
+    "pChange": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.2
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "(1 - 2 * pChange) ** stages >= 0.04"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A calculating machine uses only the digits 0 and 1. It transmits a digit through {stages} stages, one after another: the digit that leaves one stage is the digit that enters the next stage."
+    },
+    {
+      "id": "F2",
+      "text": "At every stage, the digit that enters the stage is changed when it leaves (0 becomes 1 and 1 becomes 0) with probability {pChange}, and leaves the stage unchanged otherwise. The stages act independently of each other."
+    },
+    {
+      "id": "F3",
+      "text": "The digit 0 enters the first stage. The digit that leaves the last stage is the machine's output."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the machine's output is 0, that is, the correct digit?"
+  },
+  "return_spec": "an object {output: ..., changes: ...}: output is the digit (0 or 1) that leaves the last stage, and changes is the number of stages (0 to {stages}) at which the digit was changed",
+  "query": "function(v) { return v.output === 0 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "the digit goes through {stages} stages instead of two",
+      "why": "this seed is scaled up toward tier T3 (CONSTRUCTION_PLAN.md section 3): steps times states grows from 2 x 2 = 4 to 6 x 2 = 12, about three times the source as for the batch-1 T3 seeds (S14, S16, S42), and far below the T3/T4 line of 300"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probability that a stage changes the digit is {pChange}",
+      "why": "the two-stage part of the source keeps the letter p; the exercise's first number for it (p = .1, later in Exercise 9) is taken as the source's number, and a new one is drawn (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "the drawn probability of a change must keep the key answer at least 0.52 (number_rules.constraints: (1 - 2 x {pChange}) to the power {stages} is at least 0.04, since the answer is (1 + (1 - 2p)^n) / 2)",
+      "why": "after several stages the output tends to a fair guess of 1/2 (the point of the source's 100th power); a first draw gave 0.45 and the answer 0.5000005, which the symmetric guess 1/2 matches within the 2% grading tolerance, the kind of symmetry shortcut that new numbers must avoid (CONSTRUCTION_PLAN.md section 5, step 3); the bound keeps the answer more than twice the tolerance away from 1/2, and the number was drawn again by the tool"
+    },
+    {
+      "kind": "other",
+      "what": "Exercise 8 (the two-state chain of transmission) and the first part of Exercise 9 (start with 0; the probability that the output is 0, and the probability that the machine never changed the digit) are combined, as the seed's note says; the probability of output 0 is the key question, and the never-changed question is returned with it as the number of stages that changed the digit (never changed means 0 changes)",
+      "why": "both are quantities of the same situation, so both are kept and the first one is the key question (Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the transition matrix, the tree, and the part with the program MatrixPowers (the 100th power of the matrix for p = .1 and p = .2, and why the two look the same) are left out",
+      "why": "they ask for a matrix, a drawing, a computer run or an explanation, not for a probability of this situation"
+    },
+    {
+      "kind": "other",
+      "what": "F1 and F2 state that the digit leaving one stage enters the next and that the stages act independently",
+      "why": "the source's process is a Markov chain over the stages; this says it in plain words so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "steps": "{stages}",
+    "states": 2
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:45:10",
+    "draws": 3,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "constraint failed": 2
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S19-2",
+ "level": 4,
+ "category": "nested: Who did Ellen hit?",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a small gathering, a witness reports: \"John hit Fred and Ellen hit X,\" where X is one of three words: \"him\", \"Fred\" or \"John\". Ellen hit either John or Fred. Before anything is said, Ellen hit John with probability 0.15 and Fred otherwise. A listener resolves \"him\" with one of two strategies. With the subject strategy, \"him\" refers to John (the subject of the first clause); with the parallel strategy, \"him\" refers to Fred (the object in the parallel position). The words \"Fred\" and \"John\" refer to Fred and John. The strategy depends on a noise level, which is one of 69 levels, each equally likely. At these 69 levels, in order, the strategy is the subject strategy with probabilities 0.05, 0.1, 0.15, 0.2, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.8, 0.9, 0.9, 0.9, 0.95, 0.15, 0.55, 0.6, 0.95, 0.25, 0.25, 0.95, 0.55, 0.7, 0.95, 0.35, 0.45, 0.05, 0.1, 0.25, 0.05, 0.75, 0.65, 0.85, 0.6, 0.8, 0.65, 0.8, 0.65, 0.1, 0.9, 0.15, 0.45, 0.95, 0.05, 0.1, 0.7, 0.4, 0.15, 0.4, 0.6, 0.4, 0.9, 0.4, 0.85, 0.2, 0.85, 0.7, 0.6, 0.3, 0.4, 0.8, 0.05, 0.95, 0.4, 0.05, 0.1, 0.95, 0.05, and the parallel strategy otherwise. A literal listener who hears X and uses a given strategy considers only the people X refers to under that strategy, each with probability proportional to its probability in the initial chance that Ellen hit John or Fred. A speaker who uses a given strategy and knows whom Ellen hit chooses X with probability proportional to its prior weight times the probability that the literal listener with the same strategy picks the right person on hearing X. The prior weights of \"him\", \"Fred\" and \"John\" are 0.6, 0.1 and 0.3. A word that refers to the wrong person is never chosen. A pragmatic listener hears \"John hit Fred and Ellen hit him\". The pragmatic listener knows all of the above, but not whom Ellen hit, the noise level or the strategy, and works out whom Ellen hit. What is the probability, according to the pragmatic listener, that Ellen hit John?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: \"John\" or \"Fred\", the person Ellen hit according to the pragmatic listener\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a small gathering, a witness reports: \"John hit Fred and Ellen hit X,\" where X is one of three words: \"him\", \"Fred\" or \"John\". Ellen hit either John or Fred. Before anything is said, Ellen hit John with probability 0.15 and Fred otherwise. A listener resolves \"him\" with one of two strategies. With the subject strategy, \"him\" refers to John (the subject of the first clause); with the parallel strategy, \"him\" refers to Fred (the object in the parallel position). The words \"Fred\" and \"John\" refer to Fred and John. The strategy depends on a noise level, which is one of 69 levels, each equally likely. At these 69 levels, in order, the strategy is the subject strategy with probabilities 0.05, 0.1, 0.15, 0.2, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.8, 0.9, 0.9, 0.9, 0.95, 0.15, 0.55, 0.6, 0.95, 0.25, 0.25, 0.95, 0.55, 0.7, 0.95, 0.35, 0.45, 0.05, 0.1, 0.25, 0.05, 0.75, 0.65, 0.85, 0.6, 0.8, 0.65, 0.8, 0.65, 0.1, 0.9, 0.15, 0.45, 0.95, 0.05, 0.1, 0.7, 0.4, 0.15, 0.4, 0.6, 0.4, 0.9, 0.4, 0.85, 0.2, 0.85, 0.7, 0.6, 0.3, 0.4, 0.8, 0.05, 0.95, 0.4, 0.05, 0.1, 0.95, 0.05, and the parallel strategy otherwise. A literal listener who hears X and uses a given strategy considers only the people X refers to under that strategy, each with probability proportional to its probability in the initial chance that Ellen hit John or Fred. A speaker who uses a given strategy and knows whom Ellen hit chooses X with probability proportional to its prior weight times the probability that the literal listener with the same strategy picks the right person on hearing X. The prior weights of \"him\", \"Fred\" and \"John\" are 0.6, 0.1 and 0.3. A word that refers to the wrong person is never chosen. A pragmatic listener hears \"John hit Fred and Ellen hit him\". The pragmatic listener knows all of the above, but not whom Ellen hit, the noise level or the strategy, and works out whom Ellen hit. What is the probability, according to the pragmatic listener, that Ellen hit John?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: \"John\" or \"Fred\", the person Ellen hit according to the pragmatic listener\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Noise levels and subject-strategy probabilities\n  var subjectProbs = [0.05, 0.1, 0.15, 0.2, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.8, 0.9, 0.9, 0.9, 0.95, 0.15, 0.55, 0.6, 0.95, 0.25, 0.25, 0.95, 0.55, 0.7, 0.95, 0.35, 0.45, 0.05, 0.1, 0.25, 0.05, 0.75, 0.65, 0.85, 0.6, 0.8, 0.65, 0.8, 0.65, 0.1, 0.9, 0.15, 0.45, 0.95, 0.05, 0.1, 0.7, 0.4, 0.15, 0.4, 0.6, 0.4, 0.9, 0.4, 0.85, 0.2, 0.85, 0.7, 0.6, 0.3, 0.4, 0.8, 0.05, 0.95, 0.4, 0.05, 0.1, 0.95, 0.05];\n\n  // Prior on whom Ellen hit\n  var ellenHitJohnPrior = 0.15;\n  var people = [\"John\", \"Fred\"];\n  var ellenPrior = {\"John\": ellenHitJohnPrior, \"Fred\": 1 - ellenHitJohnPrior};\n\n  // Prior weights of words\n  var wordWeights = {\"him\": 0.6, \"Fred\": 0.1, \"John\": 0.3};\n\n  // Referents of each word under each strategy\n  var referentOf = function(word, strategy) {\n    if (word === \"him\") {\n      return strategy === \"subject\" ? \"John\" : \"Fred\";\n    } else {\n      return word; // \"Fred\" -> \"Fred\", \"John\" -> \"John\"\n    }\n  };\n\n  // Literal listener: hears word X under strategy, picks among people X refers to,\n  // weighted by prior. Returns probability of picking `target`.\n  var literalListener = function(word, strategy, target) {\n    var ref = referentOf(word, strategy);\n    if (ref !== target) {\n      return 0;\n    }\n    // ref === target, so only this person is considered\n    // Probability proportional to prior(ref) / prior(ref) = 1\n    return 1;\n  };\n\n  // Speaker: knows whom Ellen hit, uses strategy, chooses word.\n  // Weight = priorWeight(word) * literalListenerProb(word, strategy, target)\n  // If word refers to wrong person, weight = 0 (never chosen).\n  // Probability of choosing X proportional to weight.\n  var speaker = function(target, strategy) {\n    return Infer({method: 'enumerate'}, function() {\n      var words = [\"him\", \"Fred\", \"John\"];\n      var weights = map(function(w) {\n        var ref = referentOf(w, strategy);\n        if (ref !== target) {\n          return 0;\n        }\n        return wordWeights[w] * literalListener(w, strategy, target);\n      }, words);\n      var totalWeight = sum(weights);\n      var probs = map(function(w) {\n        return w / totalWeight;\n      }, weights);\n      return categorical({vs: words, ps: probs});\n    });\n  };\n\n  // Pragmatic listener: observes \"John hit Fred and Ellen hit him\"\n  // Unknowns: whom Ellen hit, noise level, strategy\n  var ellenHit = flip(ellenHitJohnPrior) ? \"John\" : \"Fred\";\n  var noiseIndex = randomInteger(69);\n  var subjProb = subjectProbs[noiseIndex];\n  var strategy = flip(subjProb) ? \"subject\" : \"parallel\";\n\n  var speakerDist = speaker(ellenHit, strategy);\n  observe(speakerDist, \"him\");\n\n  return ellenHit;\n};\n```",
+   "usage": {
+    "completion_tokens": 951,
+    "prompt_tokens": 1118,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 2069
+   },
+   "latency_s": 8.44,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:26:42-05:00",
+   "code": "var model = function() {\n  // Noise levels and subject-strategy probabilities\n  var subjectProbs = [0.05, 0.1, 0.15, 0.2, 0.55, 0.6, 0.65, 0.7, 0.75, 0.85, 0.8, 0.9, 0.9, 0.9, 0.95, 0.15, 0.55, 0.6, 0.95, 0.25, 0.25, 0.95, 0.55, 0.7, 0.95, 0.35, 0.45, 0.05, 0.1, 0.25, 0.05, 0.75, 0.65, 0.85, 0.6, 0.8, 0.65, 0.8, 0.65, 0.1, 0.9, 0.15, 0.45, 0.95, 0.05, 0.1, 0.7, 0.4, 0.15, 0.4, 0.6, 0.4, 0.9, 0.4, 0.85, 0.2, 0.85, 0.7, 0.6, 0.3, 0.4, 0.8, 0.05, 0.95, 0.4, 0.05, 0.1, 0.95, 0.05];\n\n  // Prior on whom Ellen hit\n  var ellenHitJohnPrior = 0.15;\n  var people = [\"John\", \"Fred\"];\n  var ellenPrior = {\"John\": ellenHitJohnPrior, \"Fred\": 1 - ellenHitJohnPrior};\n\n  // Prior weights of words\n  var wordWeights = {\"him\": 0.6, \"Fred\": 0.1, \"John\": 0.3};\n\n  // Referents of each word under each strategy\n  var referentOf = function(word, strategy) {\n    if (word === \"him\") {\n      return strategy === \"subject\" ? \"John\" : \"Fred\";\n    } else {\n      return word; // \"Fred\" -> \"Fred\", \"John\" -> \"John\"\n    }\n  };\n\n  // Literal listener: hears word X under strategy, picks among people X refers to,\n  // weighted by prior. Returns probability of picking `target`.\n  var literalListener = function(word, strategy, target) {\n    var ref = referentOf(word, strategy);\n    if (ref !== target) {\n      return 0;\n    }\n    // ref === target, so only this person is considered\n    // Probability proportional to prior(ref) / prior(ref) = 1\n    return 1;\n  };\n\n  // Speaker: knows whom Ellen hit, uses strategy, chooses word.\n  // Weight = priorWeight(word) * literalListenerProb(word, strategy, target)\n  // If word refers to wrong person, weight = 0 (never chosen).\n  // Probability of choosing X proportional to weight.\n  var speaker = function(target, strategy) {\n    return Infer({method: 'enumerate'}, function() {\n      var words = [\"him\", \"Fred\", \"John\"];\n      var weights = map(function(w) {\n        var ref = referentOf(w, strategy);\n        if (ref !== target) {\n          return 0;\n        }\n        return wordWeights[w] * literalListener(w, strategy, target);\n      }, words);\n      var totalWeight = sum(weights);\n      var probs = map(function(w) {\n        return w / totalWeight;\n      }, weights);\n      return categorical({vs: words, ps: probs});\n    });\n  };\n\n  // Pragmatic listener: observes \"John hit Fred and Ellen hit him\"\n  // Unknowns: whom Ellen hit, noise level, strategy\n  var ellenHit = flip(ellenHitJohnPrior) ? \"John\" : \"Fred\";\n  var noiseIndex = randomInteger(69);\n  var subjProb = subjectProbs[noiseIndex];\n  var strategy = flip(subjProb) ? \"subject\" : \"parallel\";\n\n  var speakerDist = speaker(ellenHit, strategy);\n  observe(speakerDist, \"him\");\n\n  return ellenHit;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 1.0,
+    "candidate_top": [
+     [
+      "\"Fred\"",
+      0.870751
+     ],
+     [
+      "\"John\"",
+      0.129249
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.1292490729295426,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 1.0,
+  "candidate_top": [
+   [
+    "\"Fred\"",
+    0.870751
+   ],
+   [
+    "\"John\"",
+    0.129249
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.1292490729295426,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

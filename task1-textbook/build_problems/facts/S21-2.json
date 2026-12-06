@@ -1,0 +1,114 @@
+{
+  "seed": "S21",
+  "instance": "S21-2",
+  "title": "Some of the apples are red",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "apples": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "prior": {
+      "kind": "simplex",
+      "original": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "value": [
+        0.2,
+        0.45,
+        0.15,
+        0.2
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 3
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are {apples} apples, and any number of them, from none to all {apples}, may be red."
+    },
+    {
+      "id": "F2",
+      "text": "Before anything is said, the number of red apples is zero with probability {prior[0]}, one with probability {prior[1]}, two with probability {prior[2]} and {apples} with probability {prior[3]}; everyone involved knows these probabilities."
+    },
+    {
+      "id": "F3",
+      "text": "A speaker who knows how many apples are red says one of three sentences: \"All of the apples are red\", \"Some of the apples are red\" or \"None of the apples are red\". Literally, \"all\" is true when every apple is red, \"some\" is true when at least one apple is red, and \"none\" is true when no apple is red."
+    },
+    {
+      "id": "F4",
+      "text": "A literal listener who hears a sentence considers only the numbers of red apples for which the sentence is literally true, and picks one of them with probability proportional to its probability in F2."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker chooses a sentence with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener picks the true number of red apples on hearing that sentence. A sentence that is literally false is never chosen."
+    },
+    {
+      "id": "F6",
+      "text": "A pragmatic listener hears the speaker say \"Some of the apples are red\". The pragmatic listener knows F1 to F5 and works out how many apples are red."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that all {apples} apples are red?"
+  },
+  "return_spec": "an integer: the number of red apples (0 to {apples}) according to the pragmatic listener",
+  "query": "function(v) { return v === {apples} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the prior over the number of red apples is {prior[0]}, {prior[1]}, {prior[2]}, {prior[3]} instead of one quarter each, and the speaker's exponent (alpha) is {alpha} instead of 1; the number of apples stays {apples}",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the number of apples fixes the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the literal listener uses the same prior as the pragmatic listener (F4)",
+      "why": "the source's literal listener draws uniformly and its pragmatic listener uses the state prior, which is also uniform there; with a non-uniform prior the standard RSA model uses the prior at both levels"
+    },
+    {
+      "kind": "other",
+      "what": "the source's utterance cost (1 for every sentence) is left out, and the speaker's soft-max over log L0 minus cost is written as a power of the literal listener's probability",
+      "why": "a cost that is the same for every sentence cancels out; exp(alpha log p) is p to the power alpha"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the pragmatic listener's interpretation of \"some\"; the literal listener's and the speaker's distributions, which the source also shows, are steps on the way",
+      "why": "the seed's note takes the complete L0/S1/L1 model of the section, whose last result is this interpretation"
+    }
+  ],
+  "knobs": {
+    "normalizations": 8,
+    "table_cells": 3.5
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (28 in 8 normalizations), written as normalizations times the average table size",
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:02",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.11111111111111113,
+    "answer_with_new_numbers": 0.0051020408163265285,
+    "answer_of_first_instance": 0.060649135276000965,
+    "rejected_reasons": {}
+  }
+}

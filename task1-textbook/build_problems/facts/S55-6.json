@@ -1,0 +1,150 @@
+{
+  "seed": "S55",
+  "instance": "S55-6",
+  "title": "Cleaning the ocean for fifty",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T4",
+  "params": {
+    "maxValue": {
+      "kind": "integer",
+      "original": 10,
+      "min": 50,
+      "max": 50,
+      "value": 50
+    },
+    "gDuration": {
+      "kind": "probability",
+      "original": 0.85,
+      "value": 0.9
+    },
+    "beta": {
+      "kind": "fixed",
+      "original": 7
+    },
+    "gOne": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.3
+    },
+    "gamma": {
+      "kind": "fixed",
+      "original": 20
+    },
+    "phi": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.3
+    },
+    "pTimeframe": {
+      "kind": "probability",
+      "original": 0.95,
+      "value": 0.6
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 4
+    },
+    "costTimeframe": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "costNull": {
+      "kind": "fixed",
+      "original": 2
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Tom, a cat who loves cleaning, has been cleaning the ocean. The state of his cleaning is a pair (N, D): N is the number of cleaning events and D is the duration of each event (all N events have the same duration). Both N and D are whole numbers from 1 to {maxValue}."
+    },
+    {
+      "id": "F2",
+      "text": "Beta-shaped tables: for a number g between 0 and 1 and a concentration c, the table B(g, c) gives each value v = 1, ..., {maxValue} a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = g c, b = (1 - g) c, and x is the midpoint of the v-th of {maxValue} equal bins of the interval from 0 to 1, that is, x is v minus one half, divided by {maxValue} (this exact fraction, not rounded)."
+    },
+    {
+      "id": "F3",
+      "text": "Before anything is said, D has the distribution B({gDuration}, {beta})."
+    },
+    {
+      "id": "F4",
+      "text": "Before anything is said, N is independent of D. With probability {phi}, N comes from the many-events table B(1 - {gDuration}, {beta}); otherwise N comes from the one-event table B({gOne}, {gamma})."
+    },
+    {
+      "id": "F5",
+      "text": "A speaker describes Tom's cleaning of the ocean either with a timeframe, \"Tom has been cleaning the ocean for T\" with T a whole number from 1 to {maxValue}, or without one, \"Tom has been cleaning the ocean\" (the null utterance). Beforehand, the speaker includes a timeframe with probability {pTimeframe}, and then each T from 1 to {maxValue} is equally likely; the null utterance has probability 1 - {pTimeframe}. An utterance with a timeframe costs {costTimeframe}; the null utterance costs {costNull}."
+    },
+    {
+      "id": "F6",
+      "text": "An utterance can be read as describing an episodic event or a habitual one. The utterance with timeframe T is true of a state (N, D) on the episodic reading when T is at most N times D and N = 1, and on the habitual reading when T is at most N times D and N is greater than 1. The null utterance is true of every state on both readings."
+    },
+    {
+      "id": "F7",
+      "text": "Literal listener: given an utterance and a reading, it takes the state from F3 and F4 and keeps only the states of which the utterance is true on that reading; its result is the state."
+    },
+    {
+      "id": "F8",
+      "text": "Speaker: knowing the reading and the true state, it chooses an utterance with probability proportional to its probability in F5 times exp({alpha} ln P - k), where k is the utterance's cost and P is the probability that the literal listener, given the utterance and that reading, gives the true state. An utterance with P equal to 0 is never chosen."
+    },
+    {
+      "id": "F9",
+      "text": "Pragmatic listener: it hears \"Tom has been cleaning the ocean for {maxValue}\" (T = {maxValue}, the longest timeframe). It takes the reading to be episodic or habitual, each equally likely, and the state from F3 and F4, independently, and updates on the speaker of F8 having chosen that utterance; its result is the reading and the state."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the reading is episodic?"
+  },
+  "return_spec": "an object {eventType: ..., numEvents: ..., eventDuration: ...}: eventType is \"episodic\" or \"habitual\" and numEvents and eventDuration are the numbers N and D, the pragmatic listener's inference on hearing the timeframe {maxValue}",
+  "query": "function(v) { return v.eventType === \"episodic\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the mean of the duration table is {gDuration} instead of 0.85 (the many-events table uses 1 minus it, as in the source), the mean of the one-event table {gOne} instead of 0.1, the probability of the many-events table phi {phi} instead of 0.2, the probability of a timeframe {pTimeframe} instead of 0.95 and the speaker's exponent alpha {alpha} instead of 1; the concentrations (7 and 20) and the costs (1 and 2) are kept; the heard timeframe is the longest one, {maxValue}, as the source's 10 is the longest of its timeframes 1 to 10",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the concentrations and the costs fix the model's structure, and the timeframe is the source's observation (the longest timeframe), which at this size is {maxValue}"
+    },
+    {
+      "kind": "discretize",
+      "what": "the Beta shapes are evaluated at the midpoints of {maxValue} equal bins, x = (v - 1/2) / {maxValue} for v = 1, ..., {maxValue}, used exactly, instead of at the source's points 0.1, 0.2, ..., 1.0 for its ten values; the first instance used the midpoints 0.05, 0.15, ..., 0.95 of ten bins",
+      "why": "at 1.0 the Beta shape is 0 whenever b is above 1 (as in all three tables with the source's numbers) and infinite whenever b is below 1 (as for D's table with this instance's numbers, b = 0.7), so evaluating at the source's points would make the largest value impossible or undefined; the source gives the value 10 a positive weight only through rounding, because its bins are built by repeatedly adding 0.1 and end at 0.9999999999999999; with the source's numbers and size the source gives P(episodic) = 0.5635 and the midpoints give 0.5633; at this size the midpoints are stated by their rule instead of being listed, and both programs compute that same fraction"
+    },
+    {
+      "kind": "other",
+      "what": "the model is the page's last code block, the pragmatic listener, with that block's numbers; the earlier blocks (state space, literal listener, speaker) build up to it and use other numbers in places (phi 0.5 or 0.2, concentrations 5 and 10 or 7 and 10, and in the speaker block costs 1 for null and 2 for a timeframe); only the object ocean is used, so the parameters of table, attic and code are left out",
+      "why": "the seed is the page's full model, which is the pragmatic listener; its code hears an utterance about the ocean"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the probability of the episodic reading; the code displays the pragmatic listener's distribution of the reading, and the program returns the reading together with the state",
+      "why": "the page's predictions compare the two readings; the state is part of the same inference"
+    },
+    {
+      "kind": "other",
+      "what": "the source draws the timeframe first and then decides whether to drop it (\"null\"); the fact list states the resulting utterance probabilities directly",
+      "why": "the same distribution in plain words"
+    },
+    {
+      "kind": "scale",
+      "what": "number of values of N, D and the timeframe T (maxValue): 10 in the first instance, {maxValue} here (N, D and T are 1 to {maxValue}, the Beta tables have {maxValue} bins, and the heard timeframe is {maxValue}); the new size does not equal the source's (10)",
+      "why": "sweep instance of experiment E2 (Yibo, 2026-12-01): one of the sizes of this seed's difficulty sweep (sweeps.json); numbers the instances share are kept; the bin midpoints and the heard timeframe follow from the size (the params xs and heardTimeframe are dropped: the midpoints are (v - 1/2) / maxValue and the heard timeframe is maxValue)"
+    }
+  ],
+  "knobs": {
+    "normalizations": 5106,
+    "table_cells": 100.891108
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (515150 in 5106 normalizations: 3 Beta tables of 50 values, 102 literal-listener tables of 2500 states (51 utterances times 2 readings; the mixture of F4 is summed once), 5000 speaker tables of 51 utterances (2 readings times 2500 states) and the pragmatic listener's table of 2 readings times 2500 states), counted in verify/S55-6.py, written as normalizations times the average table size; in general 3 M + 4 M^2 (M + 1) + 2 M^2 cells for M = maxValue",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  }
+}

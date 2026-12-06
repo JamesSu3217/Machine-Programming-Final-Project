@@ -1,0 +1,11 @@
+var PARAMS = {"grid": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "n": 20, "k": 9};
+// S35 election survey (probmods2 chapters/bayesian-data-analysis, 'Example: Election surveys'). Numbers come from PARAMS.
+var model = function() {
+  // true population proportion who support candidate A, on the grid 0, 0.1, ..., 1
+  var p = uniformDraw(PARAMS.grid);
+  // k of the n people asked support A; each person's answer is independent given p (the source's binomial count)
+  observe(Binomial({p: p, n: PARAMS.n}), PARAMS.k);
+  // predict what the next n people will say
+  var posteriorPredictive = binomial(p, PARAMS.n);
+  return {p: p, nextSupporters: posteriorPredictive};
+};

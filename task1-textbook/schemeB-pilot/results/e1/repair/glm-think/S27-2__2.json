@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S27-2",
+ "level": 3,
+ "category": "nested: Working or workin'?",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is preparing to give a talk at the Lakeside Conference. She can adopt one of four public images: a \"stern\" expert (seen as competent but not friendly), a \"cool\" professional (both competent and friendly), an \"asshole\" (neither competent nor friendly), or a \"doofus\" (friendly but not competent). Before she opens her mouth, the audience already leans toward one of these impressions: they peg her as stern with probability 0.25, cool with probability 0.35, asshole with probability 0.3, and doofus with probability 0.1.\n\nWhen Mara speaks, she pronounces words ending in -ing either with the full -ng sound (\"working\") or with a casual -n (\"workin'\"). The -ng pronunciation suits an image that is competent or not friendly, while the -n pronunciation suits an image that is not competent or friendly.\n\nA straightforward listener who catches a pronunciation narrows their guess to only the images it suits, weighting each in proportion to the audience's initial leanings.\n\nMara, aiming to project a particular image, selects between the two pronunciations. Each starts off equally likely, but she then weights a pronunciation in proportion to p raised to the power 7, where p is the chance that a straightforward listener lands on her intended image upon hearing that pronunciation. She never picks a pronunciation that clashes with the image she wants.\n\nMara also has personal priorities: she values the stern image at 1, cool at 2, asshole at 0, and doofus at 1. She settles on the image to project with a likelihood proportional to the audience's initial impression of that image multiplied by exp(8 s), where s is her value for it, and then she picks a pronunciation as described.\n\nWhat is the probability that Mara uses the -ng pronunciation?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the image Mara presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is preparing to give a talk at the Lakeside Conference. She can adopt one of four public images: a \"stern\" expert (seen as competent but not friendly), a \"cool\" professional (both competent and friendly), an \"asshole\" (neither competent nor friendly), or a \"doofus\" (friendly but not competent). Before she opens her mouth, the audience already leans toward one of these impressions: they peg her as stern with probability 0.25, cool with probability 0.35, asshole with probability 0.3, and doofus with probability 0.1.\n\nWhen Mara speaks, she pronounces words ending in -ing either with the full -ng sound (\"working\") or with a casual -n (\"workin'\"). The -ng pronunciation suits an image that is competent or not friendly, while the -n pronunciation suits an image that is not competent or friendly.\n\nA straightforward listener who catches a pronunciation narrows their guess to only the images it suits, weighting each in proportion to the audience's initial leanings.\n\nMara, aiming to project a particular image, selects between the two pronunciations. Each starts off equally likely, but she then weights a pronunciation in proportion to p raised to the power 7, where p is the chance that a straightforward listener lands on her intended image upon hearing that pronunciation. She never picks a pronunciation that clashes with the image she wants.\n\nMara also has personal priorities: she values the stern image at 1, cool at 2, asshole at 0, and doofus at 1. She settles on the image to project with a likelihood proportional to the audience's initial impression of that image multiplied by exp(8 s), where s is her value for it, and then she picks a pronunciation as described.\n\nWhat is the probability that Mara uses the -ng pronunciation?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the image Mara presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to model:\n\n1. **Four images** with properties (competent/friendly):\n   - stern: competent=true, friendly=false\n   - cool: competent=true, friendly=true\n   - asshole: competent=false, friendly=false\n   - doofus: competent=false, friendly=true\n\n2. **Pronunciation suitability**: -ng suits (competent OR not friendly), -n suits (not competent OR friendly)\n\n3. **Straightforward listener**: narrows to suited images, weighted by prior\n\n4. **Mara's persona choice**: proportional to prior × exp(8 × value)\n\n5. **Mara's pronunciation choice**: weight = p^7 for suitable pronunciations (p = listener probability of guessing her persona), 0 for unsuitable\n\n```javascript\nvar model = function() {\n  var images = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n  var values = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var suitsNg = function(img) {\n    return competent[img] || !friendly[img];\n  };\n  var suitsN = function(img) {\n    return !competent[img] || friendly[img];\n  };\n\n  var listener = mem(function(pronunciation) {\n    return Infer({method: 'enumerate'}, function() {\n      var img = categorical({\n        vs: images,\n        ps: map(function(i) { return prior[i]; }, images)\n      });\n      var suits = pronunciation === \"ng\" ? suitsNg(img) : suitsN(img);\n      condition(suits);\n      return img;\n    });\n  });\n\n  var probListener = function(pronunciation, target) {\n    var dist = listener(pronunciation);\n    return Math.exp(dist.score(target));\n  };\n\n  var personaWeights = map(function(img) {\n    return prior[img] * Math.exp(8 * values[img]);\n  }, images);\n\n  var persona = categorical({\n    vs: images,\n    ps: personaWeights\n  });\n\n  var variants = [\"ng\", \"n\"];\n  var variantWeights = map(function(v) {\n    var suits = v === \"ng\" ? suitsNg(persona) : suitsN(persona);\n    return suits ? Math.pow(probListener(v, persona), 7) : 0;\n  }, variants);\n\n  var variant = categorical({\n    vs: variants,\n    ps: variantWeights\n  });\n\n  return {persona: persona, variant: variant};\n};\n```",
+   "usage": {
+    "completion_tokens": 9403,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8790
+    },
+    "prompt_tokens": 836,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 10239
+   },
+   "latency_s": 63.53,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T16:51:54-05:00",
+   "code": "var model = function() {\n  var images = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n  var values = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var suitsNg = function(img) {\n    return competent[img] || !friendly[img];\n  };\n  var suitsN = function(img) {\n    return !competent[img] || friendly[img];\n  };\n\n  var listener = mem(function(pronunciation) {\n    return Infer({method: 'enumerate'}, function() {\n      var img = categorical({\n        vs: images,\n        ps: map(function(i) { return prior[i]; }, images)\n      });\n      var suits = pronunciation === \"ng\" ? suitsNg(img) : suitsN(img);\n      condition(suits);\n      return img;\n    });\n  });\n\n  var probListener = function(pronunciation, target) {\n    var dist = listener(pronunciation);\n    return Math.exp(dist.score(target));\n  };\n\n  var personaWeights = map(function(img) {\n    return prior[img] * Math.exp(8 * values[img]);\n  }, images);\n\n  var persona = categorical({\n    vs: images,\n    ps: personaWeights\n  });\n\n  var variants = [\"ng\", \"n\"];\n  var variantWeights = map(function(v) {\n    var suits = v === \"ng\" ? suitsNg(persona) : suitsN(persona);\n    return suits ? Math.pow(probListener(v, persona), 7) : 0;\n  }, variants);\n\n  var variant = categorical({\n    vs: variants,\n    ps: variantWeights\n  });\n\n  return {persona: persona, variant: variant};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.22,
+    "candidate_top": [
+     [
+      "{\"persona\":\"cool\",\"variant\":\"n\"}",
+      0.781549
+     ],
+     [
+      "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+      0.218116
+     ],
+     [
+      "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+      0.00024
+     ],
+     [
+      "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+      9.6e-05
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.2183554455695369,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.22,
+  "candidate_top": [
+   [
+    "{\"persona\":\"cool\",\"variant\":\"n\"}",
+    0.781549
+   ],
+   [
+    "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+    0.218116
+   ],
+   [
+    "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+    0.00024
+   ],
+   [
+    "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+    9.6e-05
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.2183554455695369,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

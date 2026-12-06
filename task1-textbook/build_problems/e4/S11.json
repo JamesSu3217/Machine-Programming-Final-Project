@@ -1,0 +1,62 @@
+{
+ "seed": "S11",
+ "source": "probmods2/chapters/conditional-dependence.md, lines 313-332 (Example: Trait Attribution, up to the end of the first code block)",
+ "source_file": "probmods2/chapters/conditional-dependence.md",
+ "original": "# Example: Trait Attribution\n\nA familiar example of rich patterns of inference comes from reasoning about the causes of students' success and failure in the classroom.\nImagine yourself in the position of an interested outside observer---a parent, another teacher, a guidance counselor or college admissions officer---in thinking about these conditional inferences.\nIf a student doesn't pass an exam, what can you say about why he failed?  Maybe he doesn't do his homework, maybe the exam was unfair, or maybe he was just unlucky?\n\n~~~~\nvar examPosterior = Infer({method: 'enumerate'}, function() {\n  var examFair = flip(.8)\n  var doesHomework = flip(.8)\n  var pass = flip(examFair ?\n                  (doesHomework ? 0.9 : 0.4) :\n                  (doesHomework ? 0.6 : 0.2))\n  condition(!pass)\n  return {doesHomework: doesHomework, examFair: examFair}\n})\n\nviz.marginals(examPosterior)\nviz(examPosterior)\n~~~~",
+ "question": "In the model defined by the code above, what is the posterior probability that the student does his homework (doesHomework is true), given that he did not pass the exam?",
+ "replacements": [
+  {
+   "old": "var examFair = flip(.8)",
+   "new": "var examFair = flip(.55)",
+   "param": "pFair"
+  },
+  {
+   "old": "var doesHomework = flip(.8)",
+   "new": "var doesHomework = flip(.95)",
+   "param": "pHomework"
+  },
+  {
+   "old": "(doesHomework ? 0.9 : 0.4) :",
+   "new": "(doesHomework ? 0.85 : 0.3) :",
+   "param": "passFairHw, passFairNoHw"
+  },
+  {
+   "old": "(doesHomework ? 0.6 : 0.2))",
+   "new": "(doesHomework ? 0.75 : 0.25))",
+   "param": "passUnfairHw, passUnfairNoHw"
+  }
+ ],
+ "unmapped": {
+  "passFairHw": "in 'passFairHw, passFairNoHw'",
+  "passFairNoHw": "same",
+  "passUnfairHw": "in 'passUnfairHw, passUnfairNoHw'",
+  "passUnfairNoHw": "same"
+ },
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(examPosterior)",
+   "query": "function(v) { return v.doesHomework ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "pFair": 0.8,
+    "pHomework": 0.8,
+    "passFairHw": 0.9,
+    "passFairNoHw": 0.4,
+    "passUnfairHw": 0.6,
+    "passUnfairNoHw": 0.2
+   },
+   "numbers": {
+    "pFair": 0.55,
+    "pHomework": 0.95,
+    "passFairHw": 0.85,
+    "passFairNoHw": 0.3,
+    "passUnfairHw": 0.75,
+    "passUnfairNoHw": 0.25
+   }
+  }
+ ],
+ "notes": "A pilot problem (P04); the text is taken from the textbook, not from the pilot. Same model as the first instance (the single-student version)."
+}

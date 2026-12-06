@@ -1,0 +1,57 @@
+{
+ "seed": "S51",
+ "source": "probmods2/chapters/conditional-dependence.md, lines 413-441 (Example: Of Blickets and Blocking, up to the end of the code block)",
+ "source_file": "probmods2/chapters/conditional-dependence.md",
+ "original": "# Example: Of Blickets and Blocking\n\nA number of researchers have explored children's causal learning abilities by using the \"blicket detector\" [@Gopnik2000]: a toy box that will light up when certain blocks, the blickets, are put on top of it.\nChildren are shown a set of evidence and then asked which blocks are blickets.\nFor instance, if block A makes the detector go off, it is probably a blicket.\nAmbiguous patterns are particularly interesting.\nImagine that blocks A and B are put on the detector together, making the detector go off; it is fairly likely that A is a blicket.\nNow B is put on the detector alone, making the detector go off; it is now less plausible that A is a blicket.\nThis is called \"backward blocking\", and it is an example of explaining away.\n\nWe can capture this set up with a model in which each block has a persistent \"blicket-ness\" property, and the causal power of the block to make the machine go off depends on its blicketness.\nFinally, the machine goes off if any of the blocks on it is a blicket (but noisily).\n\n~~~~\nvar blicketPosterior = Infer({method: 'enumerate'}, function() {\n  var blicket = mem(function(block) {return flip(.4)})\n  var power = function(block) {return blicket(block) ? .9 : .05}\n  var machine = function(blocks) {\n    return (blocks.length == 0 ?\n            flip(.05) :\n            flip(power(first(blocks))) || machine(rest(blocks)))\n  }\n  condition(machine(['A', 'B']))\n  //condition(machine(['B'])) //uncomment to see explaining away!\n  return blicket('A')\n});\n\nviz(blicketPosterior)\n~~~~",
+ "question": "Consider the backward blocking scenario described above: A and B are put on the detector together and it goes off, and then B is put on the detector alone and it goes off (that is, the code with the commented-out condition(machine(['B'])) included). Under this model, what is the probability that block A is a blicket?",
+ "replacements": [
+  {
+   "old": "return flip(.4)",
+   "new": "return flip(.25)",
+   "param": "pBlicket"
+  },
+  {
+   "old": "blicket(block) ? .9 : .05",
+   "new": "blicket(block) ? .8 : .15",
+   "param": "powerBlicket, powerNonBlicket"
+  },
+  {
+   "old": "flip(.05) :",
+   "new": "flip(.4) :",
+   "param": "background"
+  }
+ ],
+ "unmapped": {
+  "powerBlicket": "in 'powerBlicket, powerNonBlicket'",
+  "powerNonBlicket": "same"
+ },
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(blicketPosterior)",
+   "query": "function(v) { return v ? 1 : 0; }",
+   "run_edits": [
+    {
+     "old": "//condition(machine(['B']))",
+     "new": "condition(machine(['B']))"
+    }
+   ]
+  },
+  {
+   "method": "reference",
+   "original": {
+    "pBlicket": 0.4,
+    "powerBlicket": 0.9,
+    "powerNonBlicket": 0.05,
+    "background": 0.05
+   },
+   "numbers": {
+    "pBlicket": 0.25,
+    "powerBlicket": 0.8,
+    "powerNonBlicket": 0.15,
+    "background": 0.4
+   }
+  }
+ ],
+ "notes": "A pilot problem (P10); the text is taken from the textbook. The code observes only the first trial and leaves the second as a comment for the reader to uncomment; the question asks for both trials, as the first instance does."
+}

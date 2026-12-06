@@ -1,0 +1,91 @@
+{
+ "mode": "repair",
+ "model": "qwen",
+ "model_id": "qwen3.8-max",
+ "problem_set": "bench",
+ "problem": "S15",
+ "level": 3,
+ "category": "process: The drunkard's walk",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nOwen lives on a street whose corners are numbered from 0 to 4. Corner 0 is his home, and corner 4 is a bar called The Anchor. Owen begins the evening at corner 1. On each move, whenever he is at a corner strictly between 0 and 4, he walks one block toward the next higher corner with probability 0.8, and otherwise he walks one block toward the next lower corner; each such choice is independent of his earlier moves. As soon as he reaches his home or The Anchor, he stays there and makes no further moves. Owen makes at most 9 moves: if after 9 moves he has reached neither his home nor The Anchor, he simply stops wherever he is. What is the probability that Owen ends up at The Anchor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., moves: ...}: end is the corner (0 to 4) where Owen stops, and moves is the number of moves he makes\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nOwen lives on a street whose corners are numbered from 0 to 4. Corner 0 is his home, and corner 4 is a bar called The Anchor. Owen begins the evening at corner 1. On each move, whenever he is at a corner strictly between 0 and 4, he walks one block toward the next higher corner with probability 0.8, and otherwise he walks one block toward the next lower corner; each such choice is independent of his earlier moves. As soon as he reaches his home or The Anchor, he stays there and makes no further moves. Owen makes at most 9 moves: if after 9 moves he has reached neither his home nor The Anchor, he simply stops wherever he is. What is the probability that Owen ends up at The Anchor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., moves: ...}: end is the corner (0 to 4) where Owen stops, and moves is the number of moves he makes\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var step = function(pos, moves) {\n    if (pos === 0 || pos === 4 || moves === 9) {\n      return {end: pos, moves: moves};\n    }\n    var nextPos = flip(0.8) ? pos + 1 : pos - 1;\n    return step(nextPos, moves + 1);\n  };\n  return step(1, 0);\n};\n```",
+   "usage": {
+    "prompt_tokens": 626,
+    "total_tokens": 733,
+    "completion_tokens": 107,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "text_tokens": 626
+    }
+   },
+   "latency_s": 4.78,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:18:53-05:00",
+   "code": "var model = function() {\n  var step = function(pos, moves) {\n    if (pos === 0 || pos === 4 || moves === 9) {\n      return {end: pos, moves: moves};\n    }\n    var nextPos = flip(0.8) ? pos + 1 : pos - 1;\n    return step(nextPos, moves + 1);\n  };\n  return step(1, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.58,
+    "candidate_top": [
+     [
+      "{\"end\":4,\"moves\":3}",
+      0.512
+     ],
+     [
+      "{\"end\":0,\"moves\":1}",
+      0.2
+     ],
+     [
+      "{\"end\":4,\"moves\":5}",
+      0.16384
+     ],
+     [
+      "{\"end\":4,\"moves\":7}",
+      0.052429
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7450460160000002,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.58,
+  "candidate_top": [
+   [
+    "{\"end\":4,\"moves\":3}",
+    0.512
+   ],
+   [
+    "{\"end\":0,\"moves\":1}",
+    0.2
+   ],
+   [
+    "{\"end\":4,\"moves\":5}",
+    0.16384
+   ],
+   [
+    "{\"end\":4,\"moves\":7}",
+    0.052429
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7450460160000002,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

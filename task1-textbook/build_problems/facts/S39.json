@@ -1,0 +1,149 @@
+{
+  "seed": "S39",
+  "title": "Which rule made these numbers?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "maxNumber": {
+      "kind": "fixed",
+      "original": 20
+    },
+    "maxBase": {
+      "kind": "fixed",
+      "original": 11
+    },
+    "kind": {
+      "kind": "simplex",
+      "original": [
+        0.4583333333333333,
+        0.4583333333333333,
+        0.041666666666666664,
+        0.041666666666666664
+      ],
+      "value": [
+        0.35,
+        0.15,
+        0.05,
+        0.45
+      ]
+    },
+    "examples": {
+      "kind": "fixed",
+      "original": [
+        3,
+        9
+      ]
+    },
+    "test": {
+      "kind": "fixed",
+      "original": 12
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "In a number game, a hidden rule picks out a set of whole numbers. The rule is one of the following, and the set it picks out is defined exactly as stated here."
+    },
+    {
+      "id": "F2",
+      "text": "'Multiples of b', for each base b = 1, ..., {maxBase}: the set of all numbers b times k, where k is a whole number with k = 0, 1, and so on, k less than {maxNumber}, and b times k at most {maxNumber}. So 0 belongs to every such set, and the multiples of 1 are the numbers from 0 up to one less than {maxNumber}."
+    },
+    {
+      "id": "F3",
+      "text": "'Powers of b', for each base b = 1, ..., {maxBase}: the set of all numbers b to the power k, where k is a whole number with k = 0, 1, and so on, k less than {maxNumber}, and b to the power k at most {maxNumber}; a number that appears several times is in the set once. So 1 (b to the power 0) belongs to every such set, and the powers of 1 are the set containing only 1."
+    },
+    {
+      "id": "F4",
+      "text": "'Even numbers': the even numbers that are at least 1 and less than {maxNumber}. 'Odd numbers': the odd numbers that are at least 1 and less than {maxNumber}."
+    },
+    {
+      "id": "F5",
+      "text": "The hidden rule is a 'multiples' rule with probability {kind[0]}, a 'powers' rule with probability {kind[1]}, the even numbers with probability {kind[2]}, and the odd numbers with probability {kind[3]}. For a 'multiples' or a 'powers' rule, the base b is one of 1, ..., {maxBase}, each equally likely."
+    },
+    {
+      "id": "F6",
+      "text": "Given the rule, each example shown is drawn at random from the rule's set, every number in the set equally likely, independently of the other examples (so the same number could be shown more than once)."
+    },
+    {
+      "id": "F7",
+      "text": "The examples shown are {examples[0]} and {examples[1]}."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that {test} belongs to the hidden rule's set?"
+  },
+  "return_spec": "an object {hypothesis: ..., testQueryResponse: ...}: hypothesis is the hidden rule as a string, \"multiples_of_\" or \"powers_of_\" followed by the base (for example \"powers_of_7\"), or \"evens\" or \"odds\"; testQueryResponse is true if {test} belongs to the rule's set",
+  "query": "function(v) { return v.testQueryResponse ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "the numbers go up to {maxNumber} instead of 100",
+      "why": "the seed's eligibility note says to lower the upper limit; 20 is the limit that the group's later parts of the same exercise (Exercises 1.2 and 1.3) use"
+    },
+    {
+      "kind": "renumber",
+      "what": "the source draws the rule uniformly from its 24 rules, which gives the kinds 'multiples', 'powers', even and odd the probabilities 11/24, 11/24, 1/24 and 1/24 with a uniform base; these four probabilities are replaced by {kind[0]}, {kind[1]}, {kind[2]} and {kind[3]}, and the base stays uniform",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the uniform draw is the model's only probability, and writing it by kind of rule keeps the source's model exactly when the source's numbers are put in"
+    },
+    {
+      "kind": "other",
+      "what": "the observed examples are {examples[0]} and {examples[1]} and the test number is {test}, as in the drawn code; the text's other inputs, the examples 3 alone and 3, 5, 9, are left out",
+      "why": "each input is a different observation, a new situation; the problem keeps the one the source's code runs (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is whether {test} belongs to the rule's set, which the source's code returns as testQueryResponse; the rule (hypothesis) is returned with it",
+      "why": "the source returns both; testQueryResponse is the probability the code computes, while the text asks to describe the posterior over the rules, which the returned hypothesis covers"
+    },
+    {
+      "kind": "other",
+      "what": "the sets are stated exactly as the source's code builds them: multiples of b are b times k for k from 0 to one less than the limit (so 0 is included, and the multiples of 1 stop one below the limit), powers of b are b to the power k for the same k (so 1 is included), and the even and odd numbers run from 1 to one less than the limit",
+      "why": "the story must give one reading, and the answer depends on the sizes of the sets, which come from the code (filterByInRange, genMultiples, genPowers, genEvens, genOdds)"
+    },
+    {
+      "kind": "other",
+      "what": "Exercises 1.2 and 1.3 (similarity-based interval hypotheses, mixed half and half with the rules) are left out",
+      "why": "they change the hypothesis space, a new situation; only the first part is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 24,
+    "evidence": 2
+  },
+  "knobs_note": "hidden combinations = the 24 rules (11 multiples, 11 powers, evens, odds); evidence = 2 examples",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/exercises/occams-razor.md",
+      "lines": [
+        1,
+        20
+      ],
+      "why": "the exercise's text (the number game and the inputs of Exercise 1.1)"
+    },
+    {
+      "file": "probmods2/solutions/occams-razor.md",
+      "lines": [
+        91,
+        94
+      ],
+      "why": "the solution's explanation of Exercise 1.1 (the size principle)"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:41:25",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.15906317654005112,
+    "answer_with_new_numbers": 0.10807991655299684,
+    "rejected_reasons": {}
+  }
+}

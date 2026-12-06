@@ -1,0 +1,23 @@
+var PARAMS = {"bins": [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95], "thresholds": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], "potential": 0.15, "stableMean": 0.9, "stableConc": 10, "transientMean": 0.01, "transientConc": 100};
+// S40 generic interpretation (problang chapter 7, "A generalization of the prior model" and "Generic
+// interpretation model"): mixture prior over prevalence and a listener with an unknown threshold, on a
+// ten-value grid. Numbers come from PARAMS.
+var bins = PARAMS.bins;
+var thresholds = PARAMS.thresholds;
+// discretized Beta with mean g and concentration d: the density at each grid value (categorical normalizes)
+var betaWeights = function(g, d) {
+  var a = g * d, b = (1 - g) * d;
+  return map(function(x) { return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1); }, bins);
+};
+var stableWeights = betaWeights(PARAMS.stableMean, PARAMS.stableConc);
+var transientWeights = betaWeights(PARAMS.transientMean, PARAMS.transientConc);
+var meaning = function(utterance, prevalence, threshold) {
+  return utterance === "generic" ? prevalence > threshold : true;
+};
+var model = function() {
+  var stable = flip(PARAMS.potential);
+  var prevalence = categorical({vs: bins, ps: stable ? stableWeights : transientWeights});
+  var threshold = uniformDraw(thresholds);
+  condition(meaning("generic", prevalence, threshold));
+  return prevalence;
+};

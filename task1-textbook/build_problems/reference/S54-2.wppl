@@ -1,0 +1,50 @@
+// S54 quantifier choice with imprecise cardinality perception (problang appendix chapter 5, Franke), with
+// fewer circles and quantifiers. Numbers come from PARAMS.
+var total = PARAMS.total;
+var statePrior = function() { return uniformDraw(_.range(total + 1)); };
+var utterances = ["none", "few", "some", "half", "most", "all"];
+var utterancePrior = function() { return categorical({ps: PARAMS.uttPrior, vs: utterances}); };
+var bounds = {none: PARAMS.boundsNone, few: PARAMS.boundsFew, some: PARAMS.boundsSome,
+              half: PARAMS.boundsHalf, most: PARAMS.boundsMost, all: PARAMS.boundsAll};
+var literalMeanings = function(utt, state) {
+  var interval = bounds[utt];
+  return state >= interval[0] && state <= interval[1];
+};
+var literalListener = dp.cache(function(utt) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    condition(literalMeanings(utt, state));
+    return state;
+  });
+});
+// the approximate number sense: perceived number when the true number is trueState
+var ANS = dp.cache(function(trueState) {
+  var mu = Math.max(trueState, PARAMS.tZero);
+  return Infer({method: 'enumerate'}, function() {
+    var perceived = uniformDraw(_.range(total + 1));
+    factor(Gaussian({mu: mu, sigma: PARAMS.weber * mu}).score(perceived));
+    return perceived;
+  });
+});
+// symmetrized: the red circles and the black circles are both perceived approximately
+var perceivedState = dp.cache(function(trueState) {
+  return Infer({method: 'enumerate'}, function() {
+    var perceived = uniformDraw(_.range(total + 1));
+    factor(ANS(trueState).score(perceived));
+    factor(ANS(total - trueState).score(total - perceived));
+    return perceived;
+  });
+});
+var speaker = dp.cache(function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utt = utterancePrior();
+    var perceived = sample(perceivedState(state));
+    factor(PARAMS.alpha * literalListener(utt).score(perceived));
+    return utt;
+  });
+});
+var model = function() {
+  var state = statePrior();
+  observe(speaker(state), "some");
+  return state;
+};

@@ -1,0 +1,64 @@
+var PARAMS = {"states": [0, 1, 2, 3], "semYesTerrible": [0.9, 0.45, 0.4, 0.2], "semYesBad": [0.85, 0.8, 0.3, 0.25], "semYesGood": [0.4, 0.45, 0.7, 0.9], "semYesAmazing": [0.1, 0.1, 0.45, 0.8], "semNotTerrible": [0.25, 0.55, 0.7, 0.95], "semNotBad": [0.25, 0.45, 0.8, 0.9], "semNotGood": [0.6, 0.55, 0.05, 0.25], "semNotAmazing": [0.95, 0.65, 0.6, 0.45], "costNeg": 0.25, "alpha": 2, "phiStep": 0.05, "phiMax": 0.95, "speakerPhi": 0.1, "goalWeights": [0.25, 0.2, 0.55]};
+// S18 politeness with indirect speech acts (problang chapter 9, Yoon, Tessler et al.): literal listener,
+// first-level speaker, pragmatic listener and the second-level speaker with a self-presentational goal.
+// Numbers come from PARAMS.
+var states = PARAMS.states;
+var utterances = ["yes_terrible", "yes_bad", "yes_good", "yes_amazing",
+                  "not_terrible", "not_bad", "not_good", "not_amazing"];
+var literalSemantics = {
+  yes_terrible: PARAMS.semYesTerrible, yes_bad: PARAMS.semYesBad,
+  yes_good: PARAMS.semYesGood, yes_amazing: PARAMS.semYesAmazing,
+  not_terrible: PARAMS.semNotTerrible, not_bad: PARAMS.semNotBad,
+  not_good: PARAMS.semNotGood, not_amazing: PARAMS.semNotAmazing
+};
+var isNegation = function(utt) { return utt.split("_")[0] === "not"; };
+var cost = function(utt) { return isNegation(utt) ? PARAMS.costNeg : 0; };
+var nPhi = Math.round(PARAMS.phiMax / PARAMS.phiStep) + 1;
+var weightBins = map(function(i) { return Math.round(i * PARAMS.phiStep * 100) / 100; }, _.range(nPhi));
+var meaning = function(utt, state) {
+  var sem = literalSemantics[utt];
+  return flip(sem[states.indexOf(state)]);
+};
+var listener0 = dp.cache(function(utt) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = uniformDraw(states);
+    condition(meaning(utt, state));
+    return state;
+  });
+});
+var speaker1 = dp.cache(function(state, phi) {
+  return Infer({method: 'enumerate'}, function() {
+    var utt = uniformDraw(utterances);
+    var L0 = listener0(utt);
+    var utility = phi * L0.score(state) + (1 - phi) * expectation(L0) - cost(utt);
+    factor(PARAMS.alpha * utility);
+    return utt;
+  });
+});
+var listener1 = dp.cache(function(utt) {
+  return Infer({method: 'enumerate'}, function() {
+    var phi = uniformDraw(weightBins);
+    var state = uniformDraw(states);
+    observe(speaker1(state, phi), utt);
+    return {state: state, phi: phi};
+  });
+});
+// the pragmatic listener's marginal beliefs about the state and about phi (the source's marginalize)
+var L1marginals = dp.cache(function(utt) {
+  var L1 = listener1(utt);
+  return {state: Infer({method: 'enumerate'}, function() { return sample(L1).state; }),
+          phi: Infer({method: 'enumerate'}, function() { return sample(L1).phi; })};
+});
+// the second-level speaker of the source's first call: true state states[0], her own phi, goal weights
+var model = function() {
+  var state = states[0];
+  var phi = PARAMS.speakerPhi;
+  var weights = {inf: PARAMS.goalWeights[0], soc: PARAMS.goalWeights[1], pres: PARAMS.goalWeights[2]};
+  var utt = uniformDraw(utterances);
+  var L1 = L1marginals(utt);
+  var utility = weights.soc * expectation(L1.state) + weights.pres * L1.phi.score(phi) +
+                weights.inf * L1.state.score(state) - cost(utt);
+  factor(PARAMS.alpha * utility);
+  var parts = utt.split("_");
+  return {negated: parts[0] === "not", word: parts[1]};
+};

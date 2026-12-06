@@ -1,0 +1,92 @@
+{
+ "mode": "repair",
+ "model": "deepseek",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S74-2",
+ "level": 4,
+ "category": "process: Getting through medical school",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nRiverview Medical Academy runs an intensive training programme that takes 15 years of study to complete, with the years of study numbered from 1 to 15. Every new student begins in year 1 of study.\n\nEach academic year that a student is enrolled, three things can happen. She may flunk out, which occurs with probability 0.2. She may be required to repeat the same year of study, which happens with probability 0.05. Or she may advance to the next year of study, which occurs with probability 0.75. When a student is in year 15 of study and advances, that advancement means she graduates. What happens in any given academic year is independent of what happened in all earlier years.\n\nOnce a student flunks out or graduates, she leaves the academy for good and is no longer enrolled. A student who repeats a year of study spends the following academic year in the same year of study as before.\n\nMaya is a beginning student at the academy. She is followed for at most 18 academic years. If after 18 academic years she has neither flunked out nor graduated, the academy stops tracking her, and she is considered still in school.\n\nWhat is the probability that Maya graduates?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {outcome: ..., years: ..., second: ...}: outcome is \"graduated\", \"flunked\" or \"in school\" (still in school after 18 years), years is the number of years Maya spends in school (every year counts, repeated years included, also the year in which she flunks out or graduates; at most 18), and second is the number of those years she spends in year 2 of study\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nRiverview Medical Academy runs an intensive training programme that takes 15 years of study to complete, with the years of study numbered from 1 to 15. Every new student begins in year 1 of study.\n\nEach academic year that a student is enrolled, three things can happen. She may flunk out, which occurs with probability 0.2. She may be required to repeat the same year of study, which happens with probability 0.05. Or she may advance to the next year of study, which occurs with probability 0.75. When a student is in year 15 of study and advances, that advancement means she graduates. What happens in any given academic year is independent of what happened in all earlier years.\n\nOnce a student flunks out or graduates, she leaves the academy for good and is no longer enrolled. A student who repeats a year of study spends the following academic year in the same year of study as before.\n\nMaya is a beginning student at the academy. She is followed for at most 18 academic years. If after 18 academic years she has neither flunked out nor graduated, the academy stops tracking her, and she is considered still in school.\n\nWhat is the probability that Maya graduates?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {outcome: ..., years: ..., second: ...}: outcome is \"graduated\", \"flunked\" or \"in school\" (still in school after 18 years), years is the number of years Maya spends in school (every year counts, repeated years included, also the year in which she flunks out or graduates; at most 18), and second is the number of those years she spends in year 2 of study\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var step = function(year, yearsLeft) {\n    if (yearsLeft === 0) {\n      return { outcome: \"in school\", years: 18, second: 0 };\n    }\n\n    var r = flip(0.2) ? \"flunk\" : (flip(0.05 / 0.8) ? \"repeat\" : \"advance\");\n    var usedYear = 1;\n    var isSecond = (year === 2) ? 1 : 0;\n\n    if (r === \"flunk\") {\n      return { outcome: \"flunked\", years: usedYear, second: isSecond };\n    } else if (r === \"repeat\") {\n      var rest = step(year, yearsLeft - 1);\n      return {\n        outcome: rest.outcome,\n        years: usedYear + rest.years,\n        second: isSecond + rest.second\n      };\n    } else { // advance\n      if (year === 15) {\n        return { outcome: \"graduated\", years: usedYear, second: isSecond };\n      } else {\n        var rest2 = step(year + 1, yearsLeft - 1);\n        return {\n          outcome: rest2.outcome,\n          years: usedYear + rest2.years,\n          second: isSecond + rest2.second\n        };\n      }\n    }\n  };\n\n  return step(1, 18);\n};\n```",
+   "usage": {
+    "prompt_tokens": 754,
+    "completion_tokens": 307,
+    "total_tokens": 1061,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 242
+   },
+   "latency_s": 1.48,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:21:45-05:00",
+   "code": "var model = function() {\n  var step = function(year, yearsLeft) {\n    if (yearsLeft === 0) {\n      return { outcome: \"in school\", years: 18, second: 0 };\n    }\n\n    var r = flip(0.2) ? \"flunk\" : (flip(0.05 / 0.8) ? \"repeat\" : \"advance\");\n    var usedYear = 1;\n    var isSecond = (year === 2) ? 1 : 0;\n\n    if (r === \"flunk\") {\n      return { outcome: \"flunked\", years: usedYear, second: isSecond };\n    } else if (r === \"repeat\") {\n      var rest = step(year, yearsLeft - 1);\n      return {\n        outcome: rest.outcome,\n        years: usedYear + rest.years,\n        second: isSecond + rest.second\n      };\n    } else { // advance\n      if (year === 15) {\n        return { outcome: \"graduated\", years: usedYear, second: isSecond };\n      } else {\n        var rest2 = step(year + 1, yearsLeft - 1);\n        return {\n          outcome: rest2.outcome,\n          years: usedYear + rest2.years,\n          second: isSecond + rest2.second\n        };\n      }\n    }\n  };\n\n  return step(1, 18);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.000415,
+    "detail": null,
+    "seconds": 2.45,
+    "candidate_top": [
+     [
+      "{\"outcome\":\"flunked\",\"second\":0,\"years\":1}",
+      0.2
+     ],
+     [
+      "{\"outcome\":\"flunked\",\"second\":1,\"years\":2}",
+      0.15
+     ],
+     [
+      "{\"outcome\":\"flunked\",\"second\":1,\"years\":3}",
+      0.12
+     ],
+     [
+      "{\"outcome\":\"flunked\",\"second\":1,\"years\":4}",
+      0.096
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.02853098925668802,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.000415,
+  "detail": null,
+  "seconds": 2.45,
+  "candidate_top": [
+   [
+    "{\"outcome\":\"flunked\",\"second\":0,\"years\":1}",
+    0.2
+   ],
+   [
+    "{\"outcome\":\"flunked\",\"second\":1,\"years\":2}",
+    0.15
+   ],
+   [
+    "{\"outcome\":\"flunked\",\"second\":1,\"years\":3}",
+    0.12
+   ],
+   [
+    "{\"outcome\":\"flunked\",\"second\":1,\"years\":4}",
+    0.096
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.02853098925668802,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

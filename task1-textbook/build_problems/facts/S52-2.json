@@ -1,0 +1,140 @@
+{
+  "seed": "S52",
+  "instance": "S52-2",
+  "title": "Every horse didn't jump",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T4",
+  "params": {
+    "horses": {
+      "kind": "integer",
+      "original": 2,
+      "min": 8,
+      "max": 8,
+      "value": 8
+    },
+    "baserate": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.8
+    },
+    "pSurface": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.65
+    },
+    "qudPrior": {
+      "kind": "simplex",
+      "original": [
+        0.333333,
+        0.333333,
+        0.333334
+      ],
+      "value": [
+        0.25,
+        0.45,
+        0.3
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 4
+    },
+    "cost": {
+      "kind": "fixed",
+      "original": 1
+    },
+    "observedState": {
+      "kind": "fixed",
+      "original": 1
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are {horses} horses. Each horse jumped with probability {baserate}, independently of the others. The state of the world is the number of horses that jumped: a whole number from 0 to {horses}."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker can say nothing (the utterance \"null\", true in every state) or say \"Every horse didn't jump\" (the utterance \"every-not\"). Both utterances cost {cost}."
+    },
+    {
+      "id": "F3",
+      "text": "The sentence \"Every horse didn't jump\" has two scope readings. On the surface reading it means that no horse jumped: it is true only when the number of horses that jumped is 0. On the inverse reading it means that not every horse jumped: it is true when the number is less than {horses}."
+    },
+    {
+      "id": "F4",
+      "text": "There are three questions under discussion (QUDs): \"how many?\", whose answer is the number of horses that jumped; \"all?\", whose answer is yes when all {horses} horses jumped and no otherwise; and \"none?\", whose answer is yes when no horse jumped and no otherwise."
+    },
+    {
+      "id": "F5",
+      "text": "Literal listener: given an utterance, a scope reading and a QUD, it takes the number of horses that jumped to be each whole number from 0 to {horses} with equal probability (it does not use the probabilities of F1), keeps only the numbers for which the utterance is true under that reading, and gives the answer to the QUD; its result is the distribution of that answer."
+    },
+    {
+      "id": "F6",
+      "text": "Speaker: knowing the true number of horses that jumped, the scope reading and the QUD, it chooses one of the two utterances, each equally likely beforehand, with probability proportional to exp({alpha} (ln P - c)), where c is the utterance's cost and P is the probability that the literal listener with the same scope reading and QUD gives the true answer to the QUD. An utterance with P equal to 0 is never chosen."
+    },
+    {
+      "id": "F7",
+      "text": "Pragmatic listener: on hearing an utterance, it takes the number of horses that jumped as in F1, the scope reading to be the surface reading with probability {pSurface} and the inverse reading otherwise, and the QUD to be \"how many?\", \"all?\" or \"none?\" with probabilities {qudPrior[0]}, {qudPrior[1]} and {qudPrior[2]}, all independently, and updates on the speaker of F6 having chosen that utterance; its result is the number of horses that jumped."
+    },
+    {
+      "id": "F8",
+      "text": "Pragmatic speaker: knowing the true number of horses that jumped, it chooses one of the two utterances, each equally likely beforehand, with probability proportional to the probability that the pragmatic listener gives the true number on hearing it."
+    },
+    {
+      "id": "F9",
+      "text": "Exactly {observedState} of the {horses} horses jumped, and the pragmatic speaker knows this."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the pragmatic speaker says \"Every horse didn't jump\"?"
+  },
+  "return_spec": "a string: \"null\" or \"every-not\", the utterance the pragmatic speaker chooses when exactly {observedState} of the {horses} horses jumped",
+  "query": "function(v) { return v === \"every-not\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the probability that a horse jumped is {baserate} instead of 0.5, the prior of the surface reading {pSurface} instead of 0.5, the QUD prior {qudPrior[0]}, {qudPrior[1]}, {qudPrior[2]} instead of equal probabilities, and the speaker's exponent alpha {alpha} instead of 1; the equal costs (1 each) are kept; the number of horses is {horses} instead of 2 (see the scale entry)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the source's comments name these three priors as the numbers to change; the costs fix the problem's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the problem is the page's first model (the basic every-not model), with {horses} horses instead of its two; the page's three later models of \"two-not\" utterances (1-of-2 contexts, and the exact and at-least semantics in 2-of-4 contexts) are left out",
+      "why": "each later model is a different situation with a different sentence and context; for such multi-part sources only the first situation is kept (Yibo, 2026-11-23), and the seed's note names the every-not sentence"
+    },
+    {
+      "kind": "other",
+      "what": "the code does not name the property counted by the state (its QUD names \"all red?\" and \"none red?\" are left over from the apple version of the model); the fact list says the horses jumped and calls the QUDs \"all?\" and \"none?\"",
+      "why": "the seed's note names the sentence \"every horse didn't jump\"; the QUDs ask whether all or none of the horses have the property, as in the code"
+    },
+    {
+      "kind": "other",
+      "what": "the pragmatic speaker's question is the probability of \"every-not\" when {observedState} of the {horses} horses jumped (the code displays the pragmatic speaker's whole distribution for the state 1 of its two horses); the observed state 1 is kept from the first instance; with {horses} horses it is one of the not-all states",
+      "why": "the code's own comment: a speaker decides whether to endorse the ambiguous utterance as a description of the not-all state"
+    },
+    {
+      "kind": "scale",
+      "what": "number of horses: 2 in the first instance, {horses} here (the states are 0 to {horses} instead of 0 to 2); the new size does not equal the source's (2 in the every-not model; the page's later models use 4)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 326; 7 horses give 290); numbers the two instances share are kept; the number of horses is the model's own size knob (numHorses), which the source itself varies"
+    }
+  ],
+  "knobs": {
+    "normalizations": 69,
+    "table_cells": 4.724638
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (326 in 69 normalizations: 12 literal-listener tables of 9 numbers (0 to 8 horses), 54 speaker tables of 2 utterances (2 readings x 9 numbers x 3 QUDs), 2 pragmatic-listener tables of 9 numbers x 2 readings x 3 QUDs and the pragmatic speaker's table of 2 utterances; the prior of F1 over the number of horses is counted by its 9 values), written as normalizations times the average table size; in general 36 (horses + 1) + 2 cells in 6 horses + 21 normalizations",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  }
+}

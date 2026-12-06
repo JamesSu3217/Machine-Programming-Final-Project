@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S40-2",
+ "level": 4,
+ "category": "compute: Wugs lay eggs",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMaya is learning about wugs, an animal kind she has never encountered before, and the property of laying eggs. The prevalence of this property is the fraction of wugs that lay eggs. To model this prevalence, she divides the interval from 0 to 1 into 13 equal-width parts, numbered 1 to 13 from left to right, so that part i runs from (i - 1) / 13 to i / 13. The prevalence can only take one of 13 values, namely the midpoint of one of these parts, where part i gives the value halfway between (i - 1) / 13 and i / 13. Before hearing anything about wugs, Maya believes they have a stable cause for laying eggs with probability 0.15, and otherwise only a transient cause. If the cause is stable, each of the 13 prevalence values x has a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.9 times 10 and b = (1 - 0.9) times 10—that is, a Beta distribution with mean 0.9 and concentration 10, evaluated only at the 13 midpoint values and normalized over them. If the cause is transient, each of the 13 prevalence values x has a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.01 times 100 and b = (1 - 0.01) times 100—a Beta distribution with mean 0.01 and concentration 100, evaluated only at the 13 midpoint values and normalized over them. Maya then hears the generic sentence, \"Wugs lay eggs.\" Literally, this sentence is true when the prevalence is greater than a threshold. The threshold is unknown to Maya: independently of the cause and the prevalence, it is equally likely to be any of the 13 - 1 boundaries between neighboring parts, k / 13 for k = 1, ..., 13 - 1, each lying halfway between two neighboring prevalence values. Maya takes the sentence to be literally true, so she keeps only the combinations of cause, prevalence, and threshold for which the prevalence is greater than the threshold, each weighted proportionally to its prior probability, and from these she works out the prevalence. What is the expected prevalence of laying eggs among wugs, according to Maya after hearing the sentence?\n\nQuestion: What is the expected prevalence of laying eggs among wugs, according to Maya after hearing the sentence?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find Maya's expected prevalence of laying eggs among wugs after hearing \"Wugs lay eggs,\" we compute the posterior distribution over the 13 prevalence values $x_i = \\frac{i - 0.5}{13}$ for $i = 1, \\dots, 13$.\n\n1. **Prior over prevalence:**\n   - **Stable cause** (prior probability $0.15$):\n     $$P(X = x_i \\mid \\text{stable}) = \\frac{x_i^8}{Z_s}, \\quad Z_s = \\sum_{i=1}^{13} x_i^8 \\approx 1.418989$$\n   - **Transient cause** (prior probability $0.85$):\n     $$P(X = x_i \\mid \\text{transient}) = \\frac{(1 - x_i)^{98}}{Z_t}, \\quad Z_t = \\sum_{i=1}^{13} (1 - x_i)^{98} \\approx 0.0214218$$\n\n   The marginal prior probability of $X = x_i$ is:\n   $$P(X = x_i) = 0.15 \\frac{x_i^8}{Z_s} + 0.85 \\frac{(1 - x_i)^{98}}{Z_t}$$\n\n2. **Conditioning on the generic sentence:**\n   The threshold $\\theta$ is uniformly distributed over $\\{1/13, 2/13, \\dots, 12/13\\}$. For a given prevalence $x_i = (i - 0.5)/13$, the condition $x_i > \\theta$ holds for $k \\le i - 1$, which gives $i - 1$ out of the 12 possible thresholds:\n   $$P(X > \\theta \\mid X = x_i) = \\frac{i - 1}{12}$$\n\n3. **Posterior expectation:**\n   The posterior expected prevalence is:\n   $$E[X \\mid X > \\theta] = \\frac{\\sum_{i=1}^{13} x_i P(X = x_i) (i - 1)}{\\sum_{i=1}^{13} P(X = x_i) (i - 1)}$$\n\n   Evaluating the sums:\n   - For the stable component:\n     $$\\frac{0.15}{Z_s} \\sum_{i=2}^{13} x_i^8 (i - 1) \\approx 1.672224, \\quad \\frac{0.15}{Z_s} \\sum_{i=2}^{13} x_i^9 (i - 1) \\approx 1.513373$$\n   - For the transient component (where $i=1$ has weight $0$, and only $i=2$ is non-negligible):\n     $$\\frac{0.85}{Z_t} (1 - x_2)^{98} (1) \\approx 0.000240, \\quad \\frac{0.85}{Z_t} x_2 (1 - x_2)^{98} (1) \\approx 0.000028$$\n\n   Combining both components:\n   $$E[X \\mid X > \\theta] = \\frac{1.513373 + 0.000028}{1.672224 + 0.000240} = \\frac{1.513401}{1.672464} \\approx 0.90489$$\n\nFINAL ANSWER: 0.90489",
+ "usage": {
+  "completion_tokens": 853,
+  "prompt_tokens": 660,
+  "total_tokens": 8451
+ },
+ "latency_s": 26.0,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:21-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.90489,
+  "abs_error": 3e-06
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "seed": "S26",
+ "source": "materials/problang/chapters/03-nonliteral.md, lines 11-380 (Application 1: Hyperbole and the Question Under Discussion, up to the end of the full model's code block)",
+ "source_file": "materials/problang/chapters/03-nonliteral.md",
+ "original": "#### Application 1: Hyperbole and the Question Under Discussion\n\nIf you hear that someone waited \"a million years\" for a table at a popular restaurant or paid \"a thousand dollars\" for a coffee at a hipster hangout, you are unlikely to conclude that the improbable literal meanings are true. Instead, you conclude that the diner waited a long time, or paid an exorbitant amount of money, *and that she is frustrated with the experience*. Whereas blue circles are compatible with the literal meaning of \"blue,\" five-dollar coffees are not compatible with the literal meaning of \"a thousand dollars.\" How, then, do we arrive at sensible interpretations when our words are literally false?\n\nreft:kaoetal2014 propose that we model hyperbole understanding as pragmatic inference. Crucially, they propose that we recognize uncertainty about **communicative goals**: what Question Under Discussion (QUD) a speaker is likely addressing with their utterance. QUDs are modeled as summaries of the full world states, or *projections* of full world states onto the aspect(s) that are relevant for the Question Under Discussion. In the case study of hyperbolic language understanding, reft:kaoetal2014 propose that two aspects of the world are critical: the true state of the world and speakers' attitudes toward the true state of the world (e.g., the valence of their *affect*), which is modeled simply as a binary positive/negative variable (representing whether or not the speaker is upset). In addition, the authors investigate the *pragmatic halo* effect, by considering a QUD that addresses *approximately* the exact price (`approxPrice`):\n\n~~~~\n///fold:\n// Round x to nearest multiple of b (used for approximate interpretation):\nvar approx = function(x) {\n  var b = 10\n  return b * Math.round(x / b)\n}\nvar stringify = function(x){return JSON.stringify(x)}\n///\n\nvar fullState = { price: 51, valence: true }\ndisplay(\"full state = \" + stringify(fullState))\n\nvar qudFns = {\n  price : function(state) {return { price: state.price } },\n  valence : function(state) {return { valence: state.valence } },\n  priceValence : function(state) {\n    return { price: state.price, valence: state.valence }\n  },\n  approxPrice : function(state) {return { price: approx(state.price) } }\n}\n\nvar valenceQudFn = qudFns[\"valence\"]\nvar valenceQudAnswer = valenceQudFn(fullState)\ndisplay(\"valence QUD answer = \" + stringify(valenceQudAnswer))\n\nvar priceQudFn = qudFns[\"price\"]\nvar priceQudAnswer = priceQudFn(fullState)\ndisplay(\"price QUD answer = \" + stringify(priceQudAnswer))\n\nvar priceValenceQudFn = qudFns[\"priceValence\"]\nvar priceValenceQudAnswer = priceValenceQudFn(fullState)\ndisplay(\"priceValence QUD answer = \" + stringify(priceValenceQudAnswer))\n\nvar approxPriceQudFn = qudFns[\"approxPrice\"]\nvar approxPriceQudAnswer = approxPriceQudFn(fullState)\ndisplay(\"approxPrice QUD answer = \" + stringify(approxPriceQudAnswer))\n~~~~\n\nAccurately modeling world knowledge is key to getting appropriate inferences from the world. Kao et al. achieve this using **prior elicitation**, an empirical methodology for gathering precise quantitative information about interlocutors' relevant world knowledge. They do this to estimate the prior knowledge people carry about the price of an object (in this case, an *electric kettle*), as well as the probability of getting upset (i.e., experiencing a negatively-valenced affect) in response to a given price.\n\n~~~~\n// Prior probability of kettle prices (taken from human experiments)\nvar prices = [\n      50, 51,\n      500, 501,\n      1000, 1001,\n      5000, 5001,\n      10000, 10001\n    ]\nvar pricePrior = function() {\n  return categorical({\n    vs: prices,\n    ps: [\n      0.4205, 0.3865,\n      0.0533, 0.0538,\n      0.0223, 0.0211,\n      0.0112, 0.0111,\n      0.0083, 0.0120\n    ]\n  })\n}\n\n// Probability that given a price state, the speaker thinks it's too\n// expensive (taken from human experiments)\nvar valencePrior = function(price) {\n  var probs = {\n    50 : 0.3173,\n    51 : 0.3173,\n    500 : 0.7920,\n    501 : 0.7920,\n    1000 : 0.8933,\n    1001 : 0.8933,\n    5000 : 0.9524,\n    5001 : 0.9524,\n    10000 : 0.9864,\n    10001 : 0.9864\n  }\n  var tf = flip(probs[price])\n  return tf\n}\n\ndisplay(\"marginal distribution on prices\")\nviz.table(Infer({model: pricePrior}))\n\n~~~~\n\n> **Exercise:** Use `Infer()` to visualize the joint distribution on price and valence. (Hint: You'll want to run inference over a function that returns an object like the following: `{price: aPrice, valence: aValence}`.)\n\nPutting it all together, the literal listener updates these prior belief distributions by conditioning on the literal meaning of the utterance. The Question Under Discussion determines which kind of distribution (e.g., price or affect or both) will be returned.\n\n$$P_{L_{0}}(x \\mid u, QUD) = \\sum_{s,a \\ \\colon \\ QUD(s,a) = x} P(a \\mid s) \\ P(s \\mid [\\![u]\\!])$$\n\n~~~~\n///fold:\n// Round x to nearest multiple of b (used for approximate interpretation):\nvar approx = function(x,b) {\n  var b = 10\n  return b * Math.round(x / b)\n}\n\n// Prior probability of kettle prices (taken from human experiments)\nvar prices = [\n      50, 51,\n      500, 501,\n      1000, 1001,\n      5000, 5001,\n      10000, 10001\n    ]\nvar pricePrior = function() {\n  return categorical({\n    vs: prices,\n    ps: [\n      0.4205, 0.3865,\n      0.0533, 0.0538,\n      0.0223, 0.0211,\n      0.0112, 0.0111,\n      0.0083, 0.0120\n    ]\n  })\n}\n\n// Probability that given a price state, the speaker thinks it's too\n// expensive (taken from human experiments)\nvar valencePrior = function(price) {\n  var probs = {\n    50 : 0.3173,\n    51 : 0.3173,\n    500 : 0.7920,\n    501 : 0.7920,\n    1000 : 0.8933,\n    1001 : 0.8933,\n    5000 : 0.9524,\n    5001 : 0.9524,\n    10000 : 0.9864,\n    10001 : 0.9864\n  }\n  var tf = flip(probs[price])\n  return tf\n}\n///\nvar qudFns = {\n  price : function(state) {return { price: state.price } },\n  valence : function(state) {return { valence: state.valence } },\n  priceValence : function(state) {\n    return { price: state.price, valence: state.valence }\n  },\n  approxPrice : function(state) {return { price: approx(state.price) } }\n}\n\n// Literal interpretation \"meaning\" function;\n// checks if uttered number reflects price state\nvar meaning = function(utterance, price) {\n  return utterance == price\n}\n\nvar literalListener = cache(function(utterance, qud) {\n  return Infer({model: function(){\n    var price = uniformDraw(prices)\n    var valence = valencePrior(price)\n    var fullState = {price, valence}\n    var qudFn = qudFns[qud]\n    var qudAnswer = qudFn(fullState)\n    condition( meaning(utterance, price) )\n    return qudAnswer\n  }\n})})\n\n~~~~\n\n> **Exercises:**\n> 1. Suppose the literal listener hears the kettle costs `10000` dollars with the `\"priceValence\"` QUD. What does it infer?\n> 2. Test out other QUDs. What aspects of interpretation does the literal listener capture? What aspects does it not capture?\n> 3. Create a new QUD function and try it out with \"the kettle costs `10001` dollars\".\n\nThis enriched literal listener performs joint inference about the price and the valence but assumes a particular QUD by which to interpret the utterance. Similarly, the speaker chooses an utterance to convey a particular answer of the QUD to the literal listener:\n\n$$P_{S_{1}}(u \\mid s, a, QUD) \\propto \\exp \\left( \\alpha \\ (\\log P_{L_{0}}(QUD(s,a) \\mid u) - C(u)) \\right)$$\n\n~~~~\n// Speaker, chooses an utterance to convey a particular answer of the qud\nvar speaker = cache(function(fullState, qud) {\n  return Infer({model: function(){\n    var utterance = utterancePrior()\n    var qudFn = qudFns[qud]\n    var qudAnswer = qudFn(fullState)\n    factor(alpha*(literalListener(utterance,qud).score(qudAnswer) \n                  - cost(utterance)))\n    return utterance\n  }})\n})\n~~~~\n\nTo model hyperbole, Kao et al. posited that the pragmatic listener actually has uncertainty about what the QUD is, and jointly infers the price (and speaker valence) and the intended QUD from the utterance he receives. That is, the pragmatic listener simulates how the speaker would behave with various QUDs. (Notice that the code below marginalizes over different QUDs.)\n\n$$P_{L_{1}}(s,a \\mid u) \\propto \\sum_{QUD} P(s) \\ P(a \\mid s) \\ P(QUD) \\ P_{S_{1}}(u \\mid s,a, QUD) $$\n\n~~~~\n// Pragmatic listener, jointly infers the price state, speaker valence, and QUD\nvar pragmaticListener = cache(function(utterance) {\n  return Infer({model: function(){\n    //////// priors ////////\n    var price = pricePrior()\n    var valence = valencePrior(price)\n    var qud = qudPrior()\n    ////////////////////////\n    var fullState = {price, valence}\n    observe(speaker(fullState, qud), utterance)\n    return fullState\n  }})\n})\n~~~~\n\nHere is the full model:\n\n~~~~\n///fold:\n// Round x to nearest multiple of b (used for approximate interpretation):\nvar approx = function(x,b) {\n  var b = 10\n  return b * Math.round(x / b)\n}\n\n// Here is the code from the Kao et al. hyperbole model\n// Prior probability of kettle prices (taken from human experiments)\nvar prices = [\n  50, 51,\n  500, 501,\n  1000, 1001,\n  5000, 5001,\n  10000, 10001\n]\nvar pricePrior = function() {\n  return categorical({\n    vs: prices,\n    ps: [\n      0.4205, 0.3865,\n      0.0533, 0.0538,\n      0.0223, 0.0211,\n      0.0112, 0.0111,\n      0.0083, 0.0120\n    ]\n  })\n}\n\n// Probability that given a price state, the speaker thinks it's too\n// expensive (taken from human experiments)\nvar valencePrior = function(state) {\n  var probs = {\n    50 : 0.3173,\n    51 : 0.3173,\n    500 : 0.7920,\n    501 : 0.7920,\n    1000 : 0.8933,\n    1001 : 0.8933,\n    5000 : 0.9524,\n    5001 : 0.9524,\n    10000 : 0.9864,\n    10001 : 0.9864\n  }\n  var tf = flip(probs[state])\n  return tf\n}\n\n// Literal interpretation \"meaning\" function;\n// checks if uttered number reflects price state\nvar meaning = function(utterance, price) {\n  return utterance == price\n}\n\nvar qudFns = {\n  price : function(state) {return { price: state.price } },\n  valence : function(state) {return { valence: state.valence } },\n  priceValence : function(state) {\n    return { price: state.price, valence: state.valence }\n  },\n  approxPrice : function(state) {return { price: approx(state.price) } },\n  approxPriceValence: function(state) {\n    return { price: approx(state.price), valence: state.valence  }\n  }\n}\n///\n\n// Prior over QUDs\nvar qudPrior = function() {\n  categorical({\n    vs: [\"price\", \"valence\", \"priceValence\", \"approxPrice\", \"approxPriceValence\"],\n    ps: [1, 1, 1, 1, 1]\n  })\n}\n\n// Define list of possible utterances (same as price states)\nvar utterances = [\n  50, 51,\n  500, 501,\n  1000, 1001,\n  5000, 5001,\n  10000, 10001\n]\nvar utterancePrior = function() {\n  return  uniformDraw(utterances)\n}\n\n// precise numbers can be assumed to be costlier than round numbers\nvar preciseNumberCost = 1\nvar cost = function(utterance){\n  return utterance == approx(utterance) ? // if it's a round number utterance\n    0 : // no cost\n  preciseNumberCost // cost of precise numbers (>= 0)\n}\n\n// Literal listener, infers the qud answer assuming the utterance is\n// true of the state\nvar literalListener = cache(function(utterance, qud) {\n  return Infer({model: function(){\n    var price = uniformDraw(prices)\n    var valence = valencePrior(price)\n    var fullState = {price, valence}\n    var qudFn = qudFns[qud]\n    var qudAnswer = qudFn(fullState)\n    condition( meaning(utterance, price) )\n    return qudAnswer\n  }\n               })})\n\n// set speaker optimality\nvar alpha = 1\n\n// Speaker, chooses an utterance to convey a particular answer of the qud\nvar speaker = cache(function(fullState, qud) {\n  return Infer({model: function(){\n    var utterance = utterancePrior()\n    var qudFn = qudFns[qud]\n    var qudAnswer = qudFn(fullState)\n    factor(alpha*(literalListener(utterance,qud).score(qudAnswer) \n                  - cost(utterance)))\n    return utterance\n  }})\n})\n\n// Pragmatic listener, jointly infers the price state, speaker valence, and QUD\nvar pragmaticListener = cache(function(utterance) {\n  return Infer({model: function(){\n    //////// priors ////////\n    var price = pricePrior()\n    var valence = valencePrior(price)\n    var qud = qudPrior()\n    ////////////////////////\n    var fullState = {price, valence}\n    observe(speaker(fullState, qud), utterance)\n    return fullState\n  }})\n})\n\nvar listenerPosterior = pragmaticListener(10000)\n\nprint(\"pragmatic listener's joint interpretation of 'The kettle cost $10,000':\")\nviz(listenerPosterior)\n\n// print(\"marginal distributions:\")\n// viz.table(marginalize(listenerPosterior, \"price\"))\n// viz.hist(marginalize(listenerPosterior, \"valence\"))\n\n~~~~",
+ "question": "In the full model above (the last code block), what is the probability, according to the pragmatic listener's interpretation of the utterance 10000 (listenerPosterior), that the kettle's price is 10000, whatever the valence?",
+ "replacements": [
+  {
+   "old": "      0.4205, 0.3865,\n",
+   "new": "      0.05, 0.05,\n",
+   "count": 3,
+   "param": "pricePrior"
+  },
+  {
+   "old": "      0.0533, 0.0538,\n",
+   "new": "      0.05, 0.05,\n",
+   "count": 3,
+   "param": "pricePrior"
+  },
+  {
+   "old": "      0.0223, 0.0211,\n",
+   "new": "      0.15, 0.05,\n",
+   "count": 3,
+   "param": "pricePrior"
+  },
+  {
+   "old": "      0.0112, 0.0111,\n",
+   "new": "      0.05, 0.4,\n",
+   "count": 3,
+   "param": "pricePrior"
+  },
+  {
+   "old": "      0.0083, 0.0120\n",
+   "new": "      0.1, 0.05\n",
+   "count": 3,
+   "param": "pricePrior"
+  },
+  {
+   "old": "    50 : 0.3173,\n",
+   "new": "    50 : 0.2,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    51 : 0.3173,\n",
+   "new": "    51 : 0.2,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    500 : 0.7920,\n",
+   "new": "    500 : 0.7,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    501 : 0.7920,\n",
+   "new": "    501 : 0.7,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    1000 : 0.8933,\n",
+   "new": "    1000 : 0.9,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    1001 : 0.8933,\n",
+   "new": "    1001 : 0.9,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    5000 : 0.9524,\n",
+   "new": "    5000 : 0.95,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    5001 : 0.9524,\n",
+   "new": "    5001 : 0.95,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    10000 : 0.9864,\n",
+   "new": "    10000 : 0.95,\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "    10001 : 0.9864\n",
+   "new": "    10001 : 0.95\n",
+   "count": 3,
+   "param": "tooHigh"
+  },
+  {
+   "old": "ps: [1, 1, 1, 1, 1]",
+   "new": "ps: [0.05, 0.15, 0.25, 0.4, 0.15]",
+   "param": "goalPrior"
+  },
+  {
+   "old": "var preciseNumberCost = 1",
+   "new": "var preciseNumberCost = 2",
+   "param": "preciseCost"
+  },
+  {
+   "old": "var alpha = 1",
+   "new": "var alpha = 3",
+   "param": "alpha"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "blocks": [
+    -1
+   ],
+   "model": "sample(listenerPosterior)",
+   "query": "function(v) { return v.price === 10000 ? 1 : 0; }"
+  }
+ ],
+ "notes": "The section's earlier code boxes repeat the price prior and the valence table (three copies each); all copies get the first instance's numbers. The source's price prior sums to 1.0001 and categorical normalizes it, so the -e4o answer uses the prior as printed (the first instance's fact list compared its answer with a version whose last entry is 0.0119). The literal listener's own uniform price prior has no effect, since it conditions on the exact price. Same model as the first instance at the first instance's numbers."
+}

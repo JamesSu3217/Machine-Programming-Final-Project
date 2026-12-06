@@ -1,0 +1,38 @@
+// S22 scene inference: one block or two? (probmods2 chapters/occams-razor, 'Example: Scene Inference').
+// Numbers come from PARAMS.
+var xSize = PARAMS.xSize, ySize = PARAMS.ySize;
+var background = reduce(function(x, acc) { return acc.concat(x); }, [],
+                        map(function(x) { return map(function(y) { return {x: x, y: y, color: 0}; },
+                                                     _.range(ySize)); }, _.range(xSize)));
+
+// layer an object onto an image; only the image's own pixels that the object covers change color
+var layer = function(object, image) {
+  return map(function(pixel) {
+    var hitsObject = (pixel.x >= object.xLoc) &&
+        (pixel.x < (object.xLoc + object.hSize)) &&
+        (pixel.y >= object.yLoc) &&
+        (pixel.y < (object.yLoc + object.vSize));
+    var color = hitsObject ? object.color : pixel.color;
+    return {x: pixel.x, y: pixel.y, color: color};
+  }, image);
+};
+
+// prior over an object's properties
+var sampleProperties = function() {
+  return {xLoc: randomInteger(xSize), yLoc: randomInteger(ySize),
+          hSize: 1, vSize: flip(PARAMS.pTall) ? PARAMS.tallHeight : 1, color: 1};
+};
+
+// the observed image: column 1 covered in both rows
+var observedImage = layer({xLoc: 1, yLoc: 0, hSize: 1, vSize: PARAMS.tallHeight, color: 1}, background);
+
+var model = function() {
+  var numObjects = flip(PARAMS.pOne) ? 1 : 2;
+  var obj1 = sampleProperties();
+  var obj2 = sampleProperties();
+  // only render the second object if there are two
+  var image1 = layer(obj1, background);
+  var image = numObjects > 1 ? layer(obj2, image1) : image1;
+  condition(_.isEqual(image, observedImage));
+  return numObjects;
+};

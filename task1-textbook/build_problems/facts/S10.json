@@ -1,0 +1,128 @@
+{
+  "seed": "S10",
+  "title": "Who came to the party?",
+  "category": "compute",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "levels": {
+      "kind": "fixed",
+      "original": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "costAnd": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.2
+    },
+    "costOr": {
+      "kind": "probability",
+      "original": 0.2,
+      "value": 0.4
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 5,
+      "min": 2,
+      "max": 6,
+      "value": 3
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Two people may have come to a party, Anne and Bob, and at least one of them came. A world says who came: A (only Anne), B (only Bob) or AB (both)."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker has a belief state: the nonempty set of worlds she considers possible."
+    },
+    {
+      "id": "F3",
+      "text": "The speaker's knowledgeability level is {levels[0]}, {levels[1]}, {levels[2]} or {levels[3]}, each equally likely. Given level k, each belief state has probability proportional to exp(-k m), where m is the number of worlds in the belief state."
+    },
+    {
+      "id": "F4",
+      "text": "Asked \"Who came to the party?\", the speaker answers with one of seven sentences: \"Anne\", \"Bob\", \"both\", \"Anne or Bob\", \"Anne or both\", \"Bob or both\" and \"Anne or Bob or both\"."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker uses one of two lexica, each equally likely. In the exclusive lexicon, \"Anne\" is true only in A, \"Bob\" only in B, and \"Anne or Bob\" in A and B. In the inclusive lexicon, \"Anne\" is true in A and AB, \"Bob\" in B and AB, and \"Anne or Bob\" in all three worlds. In both lexica, \"both\" is true in AB, \"Anne or both\" in A and AB, \"Bob or both\" in B and AB, and \"Anne or Bob or both\" in all three worlds."
+    },
+    {
+      "id": "F6",
+      "text": "A sentence costs {costOr} for each \"or\" in it plus {costAnd} if it contains \"both\"; \"Anne\" and \"Bob\" cost nothing."
+    },
+    {
+      "id": "F7",
+      "text": "A literal listener who hears a sentence and knows the speaker's lexicon considers each world where the sentence is true in that lexicon equally likely."
+    },
+    {
+      "id": "F8",
+      "text": "A speaker with belief state s and a lexicon chooses a sentence with probability proportional to exp({alpha} (U - c)), where c is the sentence's cost and U is the average, over the worlds in s, of the natural logarithm of the probability that the literal listener with the same lexicon gives to that world on hearing the sentence. A sentence that is false in some world of s in her lexicon is never chosen."
+    },
+    {
+      "id": "F9",
+      "text": "A pragmatic listener hears the speaker answer \"Anne\". The pragmatic listener knows F1 to F8, but not the speaker's knowledgeability level, lexicon or belief state, and works out her belief state and her lexicon."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the speaker's belief state contains only the world A, that is, she knows that Anne came and Bob did not?"
+  },
+  "return_spec": "an object {beliefState: ..., lexicon: ...}: beliefState is the list of worlds in the speaker's belief state (\"A\", \"B\", \"AB\"), sorted alphabetically, and lexicon is \"exclusive\" or \"inclusive\", both according to the pragmatic listener",
+  "query": "function(v) { return v.beliefState.length === 1 && v.beliefState[0] === \"A\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the model is the chapter's complete lexical-uncertainty model (its section \"Lexical Uncertainty\"): the term-answer model of the drawn code block with knowledgeability levels, plus two lexica and seven sentences",
+      "why": "the seed's note: lexical-uncertainty RSA with the group's complete model including the pragmatic listener; this section's model is the chapter's complete version of the drawn block's model"
+    },
+    {
+      "kind": "other",
+      "what": "no scaling: two people as in the source",
+      "why": "the complete model already has 4 levels x 2 lexica x 7 belief states = 56 hypotheses for the listener times 7 sentences for the speaker, 392 in all, which reaches the provisional T4 size (CONSTRUCTION_PLAN.md section 3)"
+    },
+    {
+      "kind": "renumber",
+      "what": "the cost of \"both\" is {costAnd} instead of 0.1, the cost of each \"or\" is {costOr} instead of 0.2, and the speaker's exponent alpha is {alpha} instead of 5; the knowledgeability levels 0 to 3 are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the levels define the belief-state prior's structure"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max is written as one formula: the source's utterance prior proportional to exp(-alpha cost) times exp(alpha U)",
+      "why": "the same model in plain words"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the pragmatic listener's interpretation of \"Anne\" (the belief state containing only A), with the lexicon returned with it; the source's second shown utterance, \"Anne or both\", is left out",
+      "why": "each heard sentence is a different observation; only the first is kept (Yibo, 2026-11-23); the source returns the belief state first"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 392,
+    "evidence": 1
+  },
+  "knobs_note": "hidden combinations = 56 (level, lexicon, belief state) hypotheses of the listener x 7 sentences the speaker considers",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:52:14",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "equals the source's number": 1
+    }
+  }
+}

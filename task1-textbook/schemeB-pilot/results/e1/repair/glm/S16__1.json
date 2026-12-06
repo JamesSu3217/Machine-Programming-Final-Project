@@ -1,0 +1,105 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S16",
+ "level": 3,
+ "category": "process: Name an ace",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a card game, a deck consists of 12 cards: the ace, king and queen of hearts, diamonds, clubs and spades. The deck is shuffled and dealt equally among 4 players, giving each 3 cards, with every possible deal equally likely. One of the players is your partner, Ben.\n\nYou ask Ben, “Name an ace in your hand.” If he holds exactly one ace, he names that card; if he holds more than one, he chooses each of his aces with equal probability. Ben replies, “The ace of hearts.” What is the probability that Ben has at least two aces?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of aces in Ben’s hand\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a card game, a deck consists of 12 cards: the ace, king and queen of hearts, diamonds, clubs and spades. The deck is shuffled and dealt equally among 4 players, giving each 3 cards, with every possible deal equally likely. One of the players is your partner, Ben.\n\nYou ask Ben, “Name an ace in your hand.” If he holds exactly one ace, he names that card; if he holds more than one, he chooses each of his aces with equal probability. Ben replies, “The ace of hearts.” What is the probability that Ben has at least two aces?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of aces in Ben’s hand\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // 12 cards: ace, king, queen of hearts, diamonds, clubs, spades\n  var cards = [\n    'AH', 'KH', 'QH',\n    'AD', 'KD', 'QD',\n    'AC', 'KC', 'QC',\n    'AS', 'KS', 'QS'\n  ];\n  \n  var aces = ['AH', 'AD', 'AC', 'AS'];\n  \n  // Shuffle the deck by sampling a permutation\n  var shuffled = function(arr, n) {\n    if (n === 0) {\n      return [];\n    } else {\n      var i = randomInteger(arr.length);\n      var picked = arr[i];\n      var rest = arr.filter(function(x, j) { return j !== i; });\n      return [picked].concat(shuffled(rest, n - 1));\n    }\n  };\n  \n  var deck = shuffled(cards, 12);\n  \n  // Deal 3 cards each to 4 players\n  var ben = [deck[0], deck[1], deck[2]];\n  \n  // Count aces in Ben's hand\n  var benAces = ben.filter(function(c) { return aces.indexOf(c) !== -1; });\n  var numAces = benAces.length;\n  \n  // Ben names an ace: if exactly one, names it; if more, picks uniformly\n  var namedAce = (numAces > 0) ? uniformDraw(benAces) : 'none';\n  \n  // Condition on Ben naming the ace of hearts\n  condition(namedAce === 'AH');\n  \n  return numAces;\n};\n```",
+   "usage": {
+    "completion_tokens": 348,
+    "prompt_tokens": 545,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 893
+   },
+   "latency_s": 3.83,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:25:07-05:00",
+   "code": "var model = function() {\n  // 12 cards: ace, king, queen of hearts, diamonds, clubs, spades\n  var cards = [\n    'AH', 'KH', 'QH',\n    'AD', 'KD', 'QD',\n    'AC', 'KC', 'QC',\n    'AS', 'KS', 'QS'\n  ];\n  \n  var aces = ['AH', 'AD', 'AC', 'AS'];\n  \n  // Shuffle the deck by sampling a permutation\n  var shuffled = function(arr, n) {\n    if (n === 0) {\n      return [];\n    } else {\n      var i = randomInteger(arr.length);\n      var picked = arr[i];\n      var rest = arr.filter(function(x, j) { return j !== i; });\n      return [picked].concat(shuffled(rest, n - 1));\n    }\n  };\n  \n  var deck = shuffled(cards, 12);\n  \n  // Deal 3 cards each to 4 players\n  var ben = [deck[0], deck[1], deck[2]];\n  \n  // Count aces in Ben's hand\n  var benAces = ben.filter(function(c) { return aces.indexOf(c) !== -1; });\n  var numAces = benAces.length;\n  \n  // Ben names an ace: if exactly one, names it; if more, picks uniformly\n  var namedAce = (numAces > 0) ? uniformDraw(benAces) : 'none';\n  \n  // Condition on Ben naming the ace of hearts\n  condition(namedAce === 'AH');\n  \n  return numAces;\n};",
+   "grade": {
+    "status": "timeout",
+    "tv": null,
+    "detail": "timed out after 60s",
+    "seconds": 60
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nThe program did not finish within the time limit (it may enumerate too many possibilities).\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  // Deck: ace (A), king (K), queen (Q) of hearts (H), diamonds (D), clubs (C), spades (S)\n  // We track only whether Ben holds the Ace of Hearts (AH) and how many other aces he holds.\n  \n  // Does Ben hold the Ace of Hearts?\n  var hasAH = flip(3 / 12); // probability Ben gets AH is 3/12\n  \n  // How many of the other 3 aces does Ben hold?\n  // Each non-AH card goes to Ben with probability 3/11 (since AH's slot is taken if he has it, but let's reason combinatorially)\n  // Actually, for exact enumeration, let's use a simpler approach:\n  \n  // Ben gets 3 cards out of 12. Let's think of it as: AH is placed with one of 4 players.\n  // Then the remaining 11 cards (including 3 aces) are dealt: Ben gets 3 slots minus AH.\n  // But for simplicity, let's enumerate Ben's hand composition directly.\n  \n  // Alternative: Ben's hand has 3 cards. Probability of AH in hand is 3/12 = 1/4.\n  // Given AH not in hand, Ben has 3 cards from 11 non-AH cards (3 of which are aces).\n  // Number of other aces in Ben's hand follows a hypergeometric distribution.\n  \n  // Let's directly model the number of other aces\n  // P(k other aces | no AH) = C(3, k) * C(8, 3-k) / C(11, 3) for k=0,1,2,3\n  // P(k other aces | AH) = C(3, k) * C(7, 2-k) / C(11, 2) for k=0,1,2\n  \n  // For exact enumeration, use categorical with these probabilities\n  var probsNoAH = [56/165, 56/165, 24/165, 1/165]; // k=0,1,2,3 other aces\n  var probsAH = [7/22, 21/44, 3/22]; // k=0,1,2 other aces (only 2 remaining slots)\n  \n  var numOtherAces = hasAH \n    ? categorical({vs: [0, 1, 2], ps: probsAH})\n    : categorical({vs: [0, 1, 2, 3], ps: probsNoAH});\n  \n  var numAces = hasAH ? numOtherAces + 1 : numOtherAces;\n  \n  // If Ben has AH, he names it with probability 1/numAces\n  // If Ben doesn't have AH, he cannot name AH (probability 0)\n  var pNameAH = hasAH ? 1 / numAces : 0;\n  observe(Bernoulli({p: pNameAH}), true);\n  \n  return numAces;\n};\n```",
+   "usage": {
+    "completion_tokens": 665,
+    "prompt_tokens": 967,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 1632
+   },
+   "latency_s": 7.59,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:27:16-05:00",
+   "code": "var model = function() {\n  // Deck: ace (A), king (K), queen (Q) of hearts (H), diamonds (D), clubs (C), spades (S)\n  // We track only whether Ben holds the Ace of Hearts (AH) and how many other aces he holds.\n  \n  // Does Ben hold the Ace of Hearts?\n  var hasAH = flip(3 / 12); // probability Ben gets AH is 3/12\n  \n  // How many of the other 3 aces does Ben hold?\n  // Each non-AH card goes to Ben with probability 3/11 (since AH's slot is taken if he has it, but let's reason combinatorially)\n  // Actually, for exact enumeration, let's use a simpler approach:\n  \n  // Ben gets 3 cards out of 12. Let's think of it as: AH is placed with one of 4 players.\n  // Then the remaining 11 cards (including 3 aces) are dealt: Ben gets 3 slots minus AH.\n  // But for simplicity, let's enumerate Ben's hand composition directly.\n  \n  // Alternative: Ben's hand has 3 cards. Probability of AH in hand is 3/12 = 1/4.\n  // Given AH not in hand, Ben has 3 cards from 11 non-AH cards (3 of which are aces).\n  // Number of other aces in Ben's hand follows a hypergeometric distribution.\n  \n  // Let's directly model the number of other aces\n  // P(k other aces | no AH) = C(3, k) * C(8, 3-k) / C(11, 3) for k=0,1,2,3\n  // P(k other aces | AH) = C(3, k) * C(7, 2-k) / C(11, 2) for k=0,1,2\n  \n  // For exact enumeration, use categorical with these probabilities\n  var probsNoAH = [56/165, 56/165, 24/165, 1/165]; // k=0,1,2,3 other aces\n  var probsAH = [7/22, 21/44, 3/22]; // k=0,1,2 other aces (only 2 remaining slots)\n  \n  var numOtherAces = hasAH \n    ? categorical({vs: [0, 1, 2], ps: probsAH})\n    : categorical({vs: [0, 1, 2, 3], ps: probsNoAH});\n  \n  var numAces = hasAH ? numOtherAces + 1 : numOtherAces;\n  \n  // If Ben has AH, he names it with probability 1/numAces\n  // If Ben doesn't have AH, he cannot name AH (probability 0)\n  var pNameAH = hasAH ? 1 / numAces : 0;\n  observe(Bernoulli({p: pNameAH}), true);\n  \n  return numAces;\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.154625,
+    "detail": null,
+    "seconds": 0.6,
+    "candidate_top": [
+     [
+      "1",
+      0.528302
+     ],
+     [
+      "2",
+      0.396226
+     ],
+     [
+      "3",
+      0.075472
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.4716981132075472,
+    "abs_error": 0.154625
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.154625,
+  "detail": null,
+  "seconds": 0.6,
+  "candidate_top": [
+   [
+    "1",
+    0.528302
+   ],
+   [
+    "2",
+    0.396226
+   ],
+   [
+    "3",
+    0.075472
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.4716981132075472,
+  "abs_error": 0.154625
+ },
+ "n_attempts": 2
+}

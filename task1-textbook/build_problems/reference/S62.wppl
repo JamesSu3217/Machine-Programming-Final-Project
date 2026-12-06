@@ -1,0 +1,13 @@
+// S62 waiting for the pattern HTH (Grinstead & Snell 11.2, exercise 28), at most maxTosses tosses.
+// Numbers come from PARAMS. The state is the longest end of the tosses so far that begins the pattern.
+var model = function() {
+  var toss = function(state, n) {
+    // state: "" (no progress), "H", "HT"
+    if (n === PARAMS.maxTosses) { return {tosses: n, found: false}; }
+    var heads = flip(PARAMS.pHeads);
+    if (state === "HT" && heads) { return {tosses: n + 1, found: true}; }
+    var next = heads ? "H" : (state === "H" ? "HT" : "");
+    return toss(next, n + 1);
+  };
+  return toss("", 0);
+};

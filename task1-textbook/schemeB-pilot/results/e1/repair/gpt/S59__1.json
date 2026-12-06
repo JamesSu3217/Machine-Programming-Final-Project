@@ -1,0 +1,160 @@
+{
+ "mode": "repair",
+ "model": "gpt",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S59",
+ "level": 4,
+ "category": "nested: Small brown box or brown small box?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara makes a row of boxes. She chooses 2, 3, 4 or 5 boxes, with each number equally likely. Each box is brown with probability 0.2 and small with probability 0.95; these properties are independent of each other and of the properties of the other boxes. The boxes stay in the order Mara made them, from first to last. The number of boxes and their properties are conditioned together on the row having exactly one box that is both small and brown. Mara calls that box the referent.\n\nThe adjective “small” has a minimum error rate, which Mara calls s, and “brown” has a minimum error rate, which she calls b. Each rate is equally likely to be any of 0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73 and 0.77. The rates are independent of each other and of the row.\n\nWhen Mara applies an adjective to a set of m boxes, it keeps each box independently of the others. A box with the adjective’s property is kept with probability 1 - e, while a box without that property is kept with probability e. Here e is the adjective’s minimum error rate plus (m - 1) times 0.04, and m is the number of boxes in the set to which the adjective is applied.\n\nFor the default order, “small brown box,” Mara applies “brown” to the whole row, then applies “small” to the boxes that “brown” kept. For the reverse order, “brown small box,” she applies “small” to the whole row, then applies “brown” to the boxes that “small” kept. In either order, the referent is correctly classified if both restrictions keep it.\n\nFor a given row and given values of s and b, Mara calls the probability of correctly classifying the referent D for the default order and R for the reverse order. In a parameter search, she considers rows and rates drawn as described and keeps only cases where s is greater than b and D is smaller than R, so that the reverse order does strictly better.\n\nAmong the kept cases, weighted by their probabilities from the row and rate distributions, what is the probability that the row has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A list of objects {brown: ..., small: ...}, with each value true or false, representing Mara’s boxes from first to last in the cases kept by her parameter search.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara makes a row of boxes. She chooses 2, 3, 4 or 5 boxes, with each number equally likely. Each box is brown with probability 0.2 and small with probability 0.95; these properties are independent of each other and of the properties of the other boxes. The boxes stay in the order Mara made them, from first to last. The number of boxes and their properties are conditioned together on the row having exactly one box that is both small and brown. Mara calls that box the referent.\n\nThe adjective “small” has a minimum error rate, which Mara calls s, and “brown” has a minimum error rate, which she calls b. Each rate is equally likely to be any of 0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73 and 0.77. The rates are independent of each other and of the row.\n\nWhen Mara applies an adjective to a set of m boxes, it keeps each box independently of the others. A box with the adjective’s property is kept with probability 1 - e, while a box without that property is kept with probability e. Here e is the adjective’s minimum error rate plus (m - 1) times 0.04, and m is the number of boxes in the set to which the adjective is applied.\n\nFor the default order, “small brown box,” Mara applies “brown” to the whole row, then applies “small” to the boxes that “brown” kept. For the reverse order, “brown small box,” she applies “small” to the whole row, then applies “brown” to the boxes that “small” kept. In either order, the referent is correctly classified if both restrictions keep it.\n\nFor a given row and given values of s and b, Mara calls the probability of correctly classifying the referent D for the default order and R for the reverse order. In a parameter search, she considers rows and rates drawn as described and keeps only cases where s is greater than b and D is smaller than R, so that the reverse order does strictly better.\n\nAmong the kept cases, weighted by their probabilities from the row and rate distributions, what is the probability that the row has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A list of objects {brown: ..., small: ...}, with each value true or false, representing Mara’s boxes from first to last in the cases kept by her parameter search.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var rates = [\n    0.01, 0.05, 0.09, 0.13, 0.17,\n    0.21, 0.25, 0.29, 0.33, 0.37,\n    0.41, 0.45, 0.49, 0.53, 0.57,\n    0.61, 0.65, 0.69, 0.73, 0.77\n  ];\n\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var referents = boxes.filter(function(box) {\n    return box.brown && box.small;\n  });\n  condition(referents.length === 1);\n\n  var s = uniformDraw(rates);\n  var b = uniformDraw(rates);\n  condition(s > b);\n\n  // Sum over the possible first-stage outcomes. The referent must\n  // be kept, and m is the total number kept by the first adjective.\n  var classificationProbability = function(firstProperty, firstRate, secondRate) {\n    var firstError = firstRate + (n - 1) * 0.04;\n    var others = boxes.filter(function(box) {\n      return !(box.brown && box.small);\n    });\n\n    var sumOutcomes = function(index, m, probability) {\n      if (index === others.length) {\n        var secondError = secondRate + (m - 1) * 0.04;\n        return probability * (1 - secondError);\n      }\n\n      var box = others[index];\n      var hasProperty = firstProperty === 'brown' ? box.brown : box.small;\n      var keepProbability = hasProperty ? 1 - firstError : firstError;\n\n      return sumOutcomes(index + 1, m + 1, probability * keepProbability) +\n             sumOutcomes(index + 1, m, probability * (1 - keepProbability));\n    };\n\n    return sumOutcomes(0, 1, 1 - firstError);\n  };\n\n  var D = classificationProbability('brown', b, s);\n  var R = classificationProbability('small', s, b);\n  condition(D < R);\n\n  return boxes;\n};\n```",
+   "usage": {
+    "prompt_tokens": 993,
+    "completion_tokens": 515,
+    "total_tokens": 1508,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 7.55,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:12:04-05:00",
+   "code": "var model = function() {\n  var rates = [\n    0.01, 0.05, 0.09, 0.13, 0.17,\n    0.21, 0.25, 0.29, 0.33, 0.37,\n    0.41, 0.45, 0.49, 0.53, 0.57,\n    0.61, 0.65, 0.69, 0.73, 0.77\n  ];\n\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var referents = boxes.filter(function(box) {\n    return box.brown && box.small;\n  });\n  condition(referents.length === 1);\n\n  var s = uniformDraw(rates);\n  var b = uniformDraw(rates);\n  condition(s > b);\n\n  // Sum over the possible first-stage outcomes. The referent must\n  // be kept, and m is the total number kept by the first adjective.\n  var classificationProbability = function(firstProperty, firstRate, secondRate) {\n    var firstError = firstRate + (n - 1) * 0.04;\n    var others = boxes.filter(function(box) {\n      return !(box.brown && box.small);\n    });\n\n    var sumOutcomes = function(index, m, probability) {\n      if (index === others.length) {\n        var secondError = secondRate + (m - 1) * 0.04;\n        return probability * (1 - secondError);\n      }\n\n      var box = others[index];\n      var hasProperty = firstProperty === 'brown' ? box.brown : box.small;\n      var keepProbability = hasProperty ? 1 - firstError : firstError;\n\n      return sumOutcomes(index + 1, m + 1, probability * keepProbability) +\n             sumOutcomes(index + 1, m, probability * (1 - keepProbability));\n    };\n\n    return sumOutcomes(0, 1, 1 - firstError);\n  };\n\n  var D = classificationProbability('brown', b, s);\n  var R = classificationProbability('small', s, b);\n  condition(D < R);\n\n  return boxes;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "Error: All paths explored by Enumerate have probability zero.",
+    "seconds": 0.63
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: All paths explored by Enumerate have probability zero.\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var rates = [\n    0.01, 0.05, 0.09, 0.13, 0.17,\n    0.21, 0.25, 0.29, 0.33, 0.37,\n    0.41, 0.45, 0.49, 0.53, 0.57,\n    0.61, 0.65, 0.69, 0.73, 0.77\n  ];\n\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var referents = boxes.filter(function(box) {\n    return box.brown && box.small;\n  });\n  condition(referents.length === 1);\n\n  var s = uniformDraw(rates);\n  var b = uniformDraw(rates);\n  condition(s > b);\n\n  var classificationProbability = function(firstProperty, firstRate, secondRate) {\n    var firstError = firstRate + (n - 1) * 0.04;\n    var others = boxes.filter(function(box) {\n      return !(box.brown && box.small);\n    });\n\n    var sumOutcomes = function(index, m, probability) {\n      if (index === others.length) {\n        var secondError = secondRate + (m - 1) * 0.04;\n        return probability * (1 - secondError);\n      }\n\n      var box = others[index];\n      var hasProperty = firstProperty === 'brown' ? box.brown : box.small;\n      var keepProbability = hasProperty ? 1 - firstError : firstError;\n\n      return sumOutcomes(index + 1, m + 1, probability * keepProbability) +\n             sumOutcomes(index + 1, m, probability * (1 - keepProbability));\n    };\n\n    return sumOutcomes(0, 1, 1 - firstError);\n  };\n\n  var D = classificationProbability('brown', b, s);\n  var R = classificationProbability('small', s, b);\n  condition(D < R);\n\n  return boxes;\n};\n```",
+   "usage": {
+    "prompt_tokens": 1580,
+    "completion_tokens": 483,
+    "total_tokens": 2063,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 1577,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 6.55,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:13:43-05:00",
+   "code": "var model = function() {\n  var rates = [\n    0.01, 0.05, 0.09, 0.13, 0.17,\n    0.21, 0.25, 0.29, 0.33, 0.37,\n    0.41, 0.45, 0.49, 0.53, 0.57,\n    0.61, 0.65, 0.69, 0.73, 0.77\n  ];\n\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var referents = boxes.filter(function(box) {\n    return box.brown && box.small;\n  });\n  condition(referents.length === 1);\n\n  var s = uniformDraw(rates);\n  var b = uniformDraw(rates);\n  condition(s > b);\n\n  var classificationProbability = function(firstProperty, firstRate, secondRate) {\n    var firstError = firstRate + (n - 1) * 0.04;\n    var others = boxes.filter(function(box) {\n      return !(box.brown && box.small);\n    });\n\n    var sumOutcomes = function(index, m, probability) {\n      if (index === others.length) {\n        var secondError = secondRate + (m - 1) * 0.04;\n        return probability * (1 - secondError);\n      }\n\n      var box = others[index];\n      var hasProperty = firstProperty === 'brown' ? box.brown : box.small;\n      var keepProbability = hasProperty ? 1 - firstError : firstError;\n\n      return sumOutcomes(index + 1, m + 1, probability * keepProbability) +\n             sumOutcomes(index + 1, m, probability * (1 - keepProbability));\n    };\n\n    return sumOutcomes(0, 1, 1 - firstError);\n  };\n\n  var D = classificationProbability('brown', b, s);\n  var R = classificationProbability('small', s, b);\n  condition(D < R);\n\n  return boxes;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "Error: All paths explored by Enumerate have probability zero.",
+    "seconds": 0.69
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: All paths explored by Enumerate have probability zero.\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n\n  // Sample the unique referent's position. The factor restores the\n  // probability of generating that box under the original row model.\n  var referentIndex = randomInteger(n);\n  factor(Math.log(n * 0.19));\n\n  // Other boxes are sampled conditional on not being referents.\n  // Their weights restore the original probabilities.\n  var indices = repeat(n, function(i) { return i; });\n  var boxes = map(function(i) {\n    if (i === referentIndex) {\n      return {brown: true, small: true};\n    } else {\n      var kind = categorical({\n        vs: [0, 1, 2],\n        ps: [0.01 / 0.81, 0.76 / 0.81, 0.04 / 0.81]\n      });\n      return {\n        brown: kind === 0,\n        small: kind === 1\n      };\n    }\n  }, indices);\n  factor((n - 1) * Math.log(0.81));\n\n  var ratePairs = [\n    [1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [3, 2],\n    [4, 0], [4, 1], [4, 2], [4, 3],\n    [5, 0], [5, 1], [5, 2], [5, 3], [5, 4],\n    [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],\n    [7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6],\n    [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6], [8, 7],\n    [9, 0], [9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8],\n    [10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9],\n    [11, 0], [11, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8], [11, 9], [11, 10],\n    [12, 0], [12, 1], [12, 2], [12, 3], [12, 4], [12, 5], [12, 6], [12, 7], [12, 8], [12, 9], [12, 10], [12, 11],\n    [13, 0], [13, 1], [13, 2], [13, 3], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [13, 12],\n    [14, 0], [14, 1], [14, 2], [14, 3], [14, 4], [14, 5], [14, 6], [14, 7], [14, 8], [14, 9], [14, 10], [14, 11], [14, 12], [14, 13],\n    [15, 0], [15, 1], [15, 2], [15, 3], [15, 4], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9], [15, 10], [15, 11], [15, 12], [15, 13], [15, 14],\n    [16, 0], [16, 1], [16, 2], [16, 3], [16, 4], [16, 5], [16, 6], [16, 7], [16, 8], [16, 9], [16, 10], [16, 11], [16, 12], [16, 13], [16, 14], [16, 15],\n    [17, 0], [17, 1], [17, 2], [17, 3], [17, 4], [17, 5], [17, 6], [17, 7], [17, 8], [17, 9], [17, 10], [17, 11], [17, 12], [17, 13], [17, 14], [17, 15], [17, 16],\n    [18, 0], [18, 1], [18, 2], [18, 3], [18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [18, 9], [18, 10], [18, 11], [18, 12], [18, 13], [18, 14], [18, 15], [18, 16], [18, 17],\n    [19, 0], [19, 1], [19, 2], [19, 3], [19, 4], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [19, 10], [19, 11], [19, 12], [19, 13], [19, 14], [19, 15], [19, 16], [19, 17], [19, 18]\n  ];\n  var pair = uniformDraw(ratePairs);\n\n  // Work in hundredths, so the strict comparison is exact.\n  var s = 1 + 4 * pair[0];\n  var b = 1 + 4 * pair[1];\n  var brownError = b + 4 * (n - 1);\n  var smallError = s + 4 * (n - 1);\n\n  var others = boxes.filter(function(box) {\n    return !(box.brown && box.small);\n  });\n\n  var brownKeepSum = sum(map(function(box) {\n    return box.brown ? 100 - brownError : brownError;\n  }, others));\n  var smallKeepSum = sum(map(function(box) {\n    return box.small ? 100 - smallError : smallError;\n  }, others));\n\n  // Both expressions have the same positive denominator, 10^6.\n  var Dnumerator = (100 - brownError) *\n    (100 * (100 - s) - 4 * brownKeepSum);\n  var Rnumerator = (100 - smallError) *\n    (100 * (100 - b) - 4 * smallKeepSum);\n\n  condition(Dnumerator < Rnumerator);\n  return boxes;\n};\n```",
+   "usage": {
+    "prompt_tokens": 2135,
+    "completion_tokens": 1668,
+    "total_tokens": 3803,
+    "prompt_tokens_details": {
+     "cached_tokens": 1577,
+     "cache_write_tokens": 555,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 19.74,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:15:37-05:00",
+   "code": "var model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n\n  // Sample the unique referent's position. The factor restores the\n  // probability of generating that box under the original row model.\n  var referentIndex = randomInteger(n);\n  factor(Math.log(n * 0.19));\n\n  // Other boxes are sampled conditional on not being referents.\n  // Their weights restore the original probabilities.\n  var indices = repeat(n, function(i) { return i; });\n  var boxes = map(function(i) {\n    if (i === referentIndex) {\n      return {brown: true, small: true};\n    } else {\n      var kind = categorical({\n        vs: [0, 1, 2],\n        ps: [0.01 / 0.81, 0.76 / 0.81, 0.04 / 0.81]\n      });\n      return {\n        brown: kind === 0,\n        small: kind === 1\n      };\n    }\n  }, indices);\n  factor((n - 1) * Math.log(0.81));\n\n  var ratePairs = [\n    [1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [3, 2],\n    [4, 0], [4, 1], [4, 2], [4, 3],\n    [5, 0], [5, 1], [5, 2], [5, 3], [5, 4],\n    [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],\n    [7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6],\n    [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6], [8, 7],\n    [9, 0], [9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8],\n    [10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9],\n    [11, 0], [11, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8], [11, 9], [11, 10],\n    [12, 0], [12, 1], [12, 2], [12, 3], [12, 4], [12, 5], [12, 6], [12, 7], [12, 8], [12, 9], [12, 10], [12, 11],\n    [13, 0], [13, 1], [13, 2], [13, 3], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [13, 12],\n    [14, 0], [14, 1], [14, 2], [14, 3], [14, 4], [14, 5], [14, 6], [14, 7], [14, 8], [14, 9], [14, 10], [14, 11], [14, 12], [14, 13],\n    [15, 0], [15, 1], [15, 2], [15, 3], [15, 4], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9], [15, 10], [15, 11], [15, 12], [15, 13], [15, 14],\n    [16, 0], [16, 1], [16, 2], [16, 3], [16, 4], [16, 5], [16, 6], [16, 7], [16, 8], [16, 9], [16, 10], [16, 11], [16, 12], [16, 13], [16, 14], [16, 15],\n    [17, 0], [17, 1], [17, 2], [17, 3], [17, 4], [17, 5], [17, 6], [17, 7], [17, 8], [17, 9], [17, 10], [17, 11], [17, 12], [17, 13], [17, 14], [17, 15], [17, 16],\n    [18, 0], [18, 1], [18, 2], [18, 3], [18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [18, 9], [18, 10], [18, 11], [18, 12], [18, 13], [18, 14], [18, 15], [18, 16], [18, 17],\n    [19, 0], [19, 1], [19, 2], [19, 3], [19, 4], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [19, 10], [19, 11], [19, 12], [19, 13], [19, 14], [19, 15], [19, 16], [19, 17], [19, 18]\n  ];\n  var pair = uniformDraw(ratePairs);\n\n  // Work in hundredths, so the strict comparison is exact.\n  var s = 1 + 4 * pair[0];\n  var b = 1 + 4 * pair[1];\n  var brownError = b + 4 * (n - 1);\n  var smallError = s + 4 * (n - 1);\n\n  var others = boxes.filter(function(box) {\n    return !(box.brown && box.small);\n  });\n\n  var brownKeepSum = sum(map(function(box) {\n    return box.brown ? 100 - brownError : brownError;\n  }, others));\n  var smallKeepSum = sum(map(function(box) {\n    return box.small ? 100 - smallError : smallError;\n  }, others));\n\n  // Both expressions have the same positive denominator, 10^6.\n  var Dnumerator = (100 - brownError) *\n    (100 * (100 - s) - 4 * brownKeepSum);\n  var Rnumerator = (100 - smallError) *\n    (100 * (100 - b) - 4 * smallKeepSum);\n\n  condition(Dnumerator < Rnumerator);\n  return boxes;\n};",
+   "grade": {
+    "status": "format_mismatch",
+    "tv": 1.0,
+    "detail": null,
+    "seconds": 3.81,
+    "candidate_top": [
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.22049
+     ],
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.218573
+     ],
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.208129
+     ],
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.195017
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.0006950105884940174,
+    "abs_error": 0.007962
+   }
+  }
+ ],
+ "grade": {
+  "status": "format_mismatch",
+  "tv": 1.0,
+  "detail": null,
+  "seconds": 3.81,
+  "candidate_top": [
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.22049
+   ],
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.218573
+   ],
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.208129
+   ],
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.195017
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.0006950105884940174,
+  "abs_error": 0.007962
+ },
+ "n_attempts": 3
+}

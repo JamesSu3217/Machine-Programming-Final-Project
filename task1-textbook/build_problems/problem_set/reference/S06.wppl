@@ -1,0 +1,22 @@
+var PARAMS = {"n": 8, "k": 6};
+// S06 secretary problem (Grinstead & Snell 3.1, exercise 23 b). Numbers come from PARAMS.
+var n = PARAMS.n;
+var k = PARAMS.k;
+
+var model = function() {
+  // a random order of the true ranks 1..n (1 = best): pick the next candidate among those left
+  var shuffle = function(left) {
+    if (left.length === 0) { return []; }
+    var x = uniformDraw(left);
+    return [x].concat(shuffle(_.without(left, x)));
+  };
+  var order = shuffle(_.range(1, n + 1));
+  var minOf = function(xs) { return reduce(function(a, b) { return a < b ? a : b; }, xs[0], xs); };
+  var bestSeen = minOf(order.slice(0, k));
+  // accept the first later candidate better than all earlier ones (a smaller rank), or nobody (0)
+  var firstBetter = function(xs) {
+    if (xs.length === 0) { return 0; }
+    return xs[0] < bestSeen ? xs[0] : firstBetter(xs.slice(1));
+  };
+  return firstBetter(order.slice(k));
+};

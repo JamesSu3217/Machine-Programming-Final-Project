@@ -1,0 +1,130 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S20-2",
+ "level": 3,
+ "category": "process: Which coin is she tossing?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a collection of 8 coins: Copper, Silver, Gold, Bronze, Nickel, Platinum, Brass, and Tin. The Copper coin has heads on both sides. When tossed, the Silver, Gold, Bronze, Nickel, Platinum, Brass, and Tin coins land heads with probabilities 0.35, 0.05, 0.4, 0.6, 0.8, 0.85, and 0.55, respectively. Maya picks one of the 8 coins at random, with each coin equally likely to be chosen, and uses only that coin from then on. She tosses the chosen coin 37 times and reports every result; given which coin she picked, the tosses are independent of one another. Out of the 37 reported results, 27 are heads and the rest are tails. What is the probability that her next toss of the same coin lands heads?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {coin: ..., next: ...}: coin is the name of the chosen coin (\"Copper\", \"Silver\", \"Gold\", \"Bronze\", \"Nickel\", \"Platinum\", \"Brass\", or \"Tin\") and next is true if the next toss lands heads\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a collection of 8 coins: Copper, Silver, Gold, Bronze, Nickel, Platinum, Brass, and Tin. The Copper coin has heads on both sides. When tossed, the Silver, Gold, Bronze, Nickel, Platinum, Brass, and Tin coins land heads with probabilities 0.35, 0.05, 0.4, 0.6, 0.8, 0.85, and 0.55, respectively. Maya picks one of the 8 coins at random, with each coin equally likely to be chosen, and uses only that coin from then on. She tosses the chosen coin 37 times and reports every result; given which coin she picked, the tosses are independent of one another. Out of the 37 reported results, 27 are heads and the rest are tails. What is the probability that her next toss of the same coin lands heads?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {coin: ..., next: ...}: coin is the name of the chosen coin (\"Copper\", \"Silver\", \"Gold\", \"Bronze\", \"Nickel\", \"Platinum\", \"Brass\", or \"Tin\") and next is true if the next toss lands heads\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model picks a coin uniformly, then conditions on the observed data. Instead of simulating 37 individual flips, it uses `factor` with the binomial log-probability of 27 heads in 37 tosses. This gives the same posterior as conditioning on each toss, because the binomial coefficient is a constant that cancels in normalization.\n\nFor Copper (heads probability 1), the likelihood of any tails is zero. Since 10 tails were observed, Copper gets log-probability -Infinity and is ruled out. `Binomial({p: 1, n: 37}).score(27)` should give -Infinity, but to be safe the code handles that case explicitly.\n\n```javascript\nvar model = function() {\n  var names = [\"Copper\", \"Silver\", \"Gold\", \"Bronze\", \"Nickel\", \"Platinum\", \"Brass\", \"Tin\"];\n  var probs = [1, 0.35, 0.05, 0.4, 0.6, 0.8, 0.85, 0.55];\n  var idx = randomInteger(8);\n  var p = probs[idx];\n  var coin = names[idx];\n  if (p === 1) {\n    condition(false);\n  } else {\n    observe(Binomial({p: p, n: 37}), 27);\n  }\n  var next = flip(p);\n  return {coin: coin, next: next};\n};\n```",
+   "usage": {
+    "input_tokens": 982,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 431,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 3.26,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:14:56-05:00",
+   "code": "var model = function() {\n  var names = [\"Copper\", \"Silver\", \"Gold\", \"Bronze\", \"Nickel\", \"Platinum\", \"Brass\", \"Tin\"];\n  var probs = [1, 0.35, 0.05, 0.4, 0.6, 0.8, 0.85, 0.55];\n  var idx = randomInteger(8);\n  var p = probs[idx];\n  var coin = names[idx];\n  if (p === 1) {\n    condition(false);\n  } else {\n    observe(Binomial({p: p, n: 37}), 27);\n  }\n  var next = flip(p);\n  return {coin: coin, next: next};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.65,
+    "candidate_top": [
+     [
+      "{\"coin\":\"Platinum\",\"next\":true}",
+      0.430649
+     ],
+     [
+      "{\"coin\":\"Nickel\",\"next\":true}",
+      0.140003
+     ],
+     [
+      "{\"coin\":\"Brass\",\"next\":true}",
+      0.132418
+     ],
+     [
+      "{\"coin\":\"Platinum\",\"next\":false}",
+      0.107662
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7429418719594765,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.65,
+  "candidate_top": [
+   [
+    "{\"coin\":\"Platinum\",\"next\":true}",
+    0.430649
+   ],
+   [
+    "{\"coin\":\"Nickel\",\"next\":true}",
+    0.140003
+   ],
+   [
+    "{\"coin\":\"Brass\",\"next\":true}",
+    0.132418
+   ],
+   [
+    "{\"coin\":\"Platinum\",\"next\":false}",
+    0.107662
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7429418719594765,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 1.24,
+   "candidate_top": [
+    [
+     "{\"coin\":\"Platinum\",\"next\":true}",
+     0.430649
+    ],
+    [
+     "{\"coin\":\"Nickel\",\"next\":true}",
+     0.140003
+    ],
+    [
+     "{\"coin\":\"Brass\",\"next\":true}",
+     0.132418
+    ],
+    [
+     "{\"coin\":\"Platinum\",\"next\":false}",
+     0.107662
+    ]
+   ]
+  },
+  "key": {
+   "status": "pass",
+   "value": 0.7429418719594765,
+   "abs_error": 0.0
+  }
+ }
+}

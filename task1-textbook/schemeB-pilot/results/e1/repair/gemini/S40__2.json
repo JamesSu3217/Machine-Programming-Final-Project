@@ -1,0 +1,87 @@
+{
+ "mode": "repair",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S40",
+ "level": 3,
+ "category": "compute: Wugs lay eggs",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is a naturalist who has just been told about a kind of creature called a wug, which she has never encountered before. She is interested in one particular trait: whether a wug lays eggs. The fraction of wugs that lay eggs is called the prevalence of the trait, and Mira knows it must be one of ten possible values: 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85 and 0.95.\n\nBefore she hears anything else, Mira believes that there is a stable cause behind whether wugs lay eggs with probability 0.15, and otherwise she believes there is only a transient cause. If the cause is stable, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.9 times 10 and b = (1 - 0.9) times 10; this is a Beta distribution with mean 0.9 and concentration 10, evaluated only at the ten values and normalized over them. If the cause is transient, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.01 times 100 and b = (1 - 0.01) times 100; this is a Beta distribution with mean 0.01 and concentration 100, evaluated only at the ten values and normalized over them.\n\nMira then hears the generic sentence \"Wugs lay eggs.\" Taken literally, this sentence is true exactly when the prevalence is greater than some threshold. The threshold is unknown to Mira: it is equally likely to be each of the nine values 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 and 0.9, halfway between neighboring prevalence values, and it is independent of the cause and the prevalence.\n\nMira accepts the sentence as literally true. She therefore keeps only those combinations of cause, prevalence and threshold for which the prevalence is greater than the threshold, giving each such combination a probability proportional to its probability under the beliefs described above, and from these remaining combinations she works out the prevalence.\n\nWhat is the expected prevalence of laying eggs among wugs, according to Mira after hearing the sentence?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a number: the prevalence of the trait (one of the ten values 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85 and 0.95) according to Mira\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is a naturalist who has just been told about a kind of creature called a wug, which she has never encountered before. She is interested in one particular trait: whether a wug lays eggs. The fraction of wugs that lay eggs is called the prevalence of the trait, and Mira knows it must be one of ten possible values: 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85 and 0.95.\n\nBefore she hears anything else, Mira believes that there is a stable cause behind whether wugs lay eggs with probability 0.15, and otherwise she believes there is only a transient cause. If the cause is stable, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.9 times 10 and b = (1 - 0.9) times 10; this is a Beta distribution with mean 0.9 and concentration 10, evaluated only at the ten values and normalized over them. If the cause is transient, then each of the ten prevalence values x is assigned a probability proportional to x^(a - 1) (1 - x)^(b - 1), where a = 0.01 times 100 and b = (1 - 0.01) times 100; this is a Beta distribution with mean 0.01 and concentration 100, evaluated only at the ten values and normalized over them.\n\nMira then hears the generic sentence \"Wugs lay eggs.\" Taken literally, this sentence is true exactly when the prevalence is greater than some threshold. The threshold is unknown to Mira: it is equally likely to be each of the nine values 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 and 0.9, halfway between neighboring prevalence values, and it is independent of the cause and the prevalence.\n\nMira accepts the sentence as literally true. She therefore keeps only those combinations of cause, prevalence and threshold for which the prevalence is greater than the threshold, giving each such combination a probability proportional to its probability under the beliefs described above, and from these remaining combinations she works out the prevalence.\n\nWhat is the expected prevalence of laying eggs among wugs, according to Mira after hearing the sentence?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a number: the prevalence of the trait (one of the ten values 0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85 and 0.95) according to Mira\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var prevalences = [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95];\n  var thresholds = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];\n\n  var stable = flip(0.15);\n\n  var a = stable ? 0.9 * 10 : 0.01 * 100;\n  var b = stable ? (1 - 0.9) * 10 : (1 - 0.01) * 100;\n\n  var weights = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, prevalences);\n\n  var prevalence = categorical({vs: prevalences, ps: weights});\n  var threshold = uniformDraw(thresholds);\n\n  condition(prevalence > threshold);\n\n  return prevalence;\n};\n```",
+   "usage": {
+    "completion_tokens": 290,
+    "prompt_tokens": 1070,
+    "total_tokens": 2107
+   },
+   "latency_s": 4.2,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:50:49-05:00",
+   "code": "var model = function() {\n  var prevalences = [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95];\n  var thresholds = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];\n\n  var stable = flip(0.15);\n\n  var a = stable ? 0.9 * 10 : 0.01 * 100;\n  var b = stable ? (1 - 0.9) * 10 : (1 - 0.01) * 100;\n\n  var weights = map(function(x) {\n    return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1);\n  }, prevalences);\n\n  var prevalence = categorical({vs: prevalences, ps: weights});\n  var threshold = uniformDraw(thresholds);\n\n  condition(prevalence > threshold);\n\n  return prevalence;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.22,
+    "candidate_top": [
+     [
+      "0.95",
+      0.6567
+     ],
+     [
+      "0.85",
+      0.23976
+     ],
+     [
+      "0.75",
+      0.077077
+     ],
+     [
+      "0.65",
+      0.021028
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.9020315863426898,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.22,
+  "candidate_top": [
+   [
+    "0.95",
+    0.6567
+   ],
+   [
+    "0.85",
+    0.23976
+   ],
+   [
+    "0.75",
+    0.077077
+   ],
+   [
+    "0.65",
+    0.021028
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.9020315863426898,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

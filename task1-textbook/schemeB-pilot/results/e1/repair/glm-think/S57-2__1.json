@@ -1,0 +1,177 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S57-2",
+ "level": 3,
+ "category": "nested: Which die is the teacher showing?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nProfessor Aris is running a probability exercise with her student, Leo. She has five special dice on her desk named Alpha, Beta, Gamma, Delta, and Epsilon. Each die has three kinds of faces: red, green, and blue. When rolled, each die shows one of these colors according to its own fixed probabilities. For Alpha, the chances of showing red, green, and blue are 0, 0.15, and 0.85 respectively, meaning Alpha never lands on red. For Beta, the chances are 0.15 for red, 0.3 for green, and 0.55 for blue. For Gamma, they are 0.25 for red, 0.6 for green, and 0.15 for blue. For Delta, they are 0.05 for red, 0.1 for green, and 0.85 for blue. For Epsilon, they are 0.9 for red, 0.05 for green, and 0.05 for blue.\n\nProfessor Aris secretly picks one of the five dice to be the hidden die. Before any information is revealed, Leo considers each of the five dice equally likely to be the hidden one, and he knows all the color probabilities for every die. The professor then tells Leo exactly one color—red, green, or blue—to help him figure out which die she picked. Both of them think about each other's reasoning up to a specific depth level.\n\nA learner at depth 0 who is told a color assumes the professor simply rolled the hidden die and reported the face that came up. Such a learner starts from the equal prior over the five dice and updates by conditioning on the event that a roll of the hidden die produced that color.\n\nA teacher at depth k (where k is at least 0) whose hidden die is h chooses which color to report by planning as inference. She begins by treating the three colors as equally likely, and then conditions on the event that a learner at depth k who is told that color would guess h, where the learner's guess is drawn from that learner's inferred distribution over the dice. As a result, the teacher reports each color with a probability proportional to the chance that a depth-k learner told that color would guess h.\n\nA learner at depth k (where k is at least 1) who is told a color starts from the equal prior over the five dice and updates by conditioning on the event that a teacher at depth k - 1 holding that specific die would choose to report that color. Thus, this learner infers each die with a probability proportional to the chance that a depth-(k-1) teacher whose hidden die is that one would report that color.\n\nIn this particular round, Professor Aris acts as a teacher at depth 2, and she tells Leo the color green. Leo reasons as a learner at depth 3. According to Leo, who reasons at depth 3 and is told green, what is the probability that the hidden die is Alpha?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the die that Leo at depth 3 who is told green infers, one of \"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nProfessor Aris is running a probability exercise with her student, Leo. She has five special dice on her desk named Alpha, Beta, Gamma, Delta, and Epsilon. Each die has three kinds of faces: red, green, and blue. When rolled, each die shows one of these colors according to its own fixed probabilities. For Alpha, the chances of showing red, green, and blue are 0, 0.15, and 0.85 respectively, meaning Alpha never lands on red. For Beta, the chances are 0.15 for red, 0.3 for green, and 0.55 for blue. For Gamma, they are 0.25 for red, 0.6 for green, and 0.15 for blue. For Delta, they are 0.05 for red, 0.1 for green, and 0.85 for blue. For Epsilon, they are 0.9 for red, 0.05 for green, and 0.05 for blue.\n\nProfessor Aris secretly picks one of the five dice to be the hidden die. Before any information is revealed, Leo considers each of the five dice equally likely to be the hidden one, and he knows all the color probabilities for every die. The professor then tells Leo exactly one color—red, green, or blue—to help him figure out which die she picked. Both of them think about each other's reasoning up to a specific depth level.\n\nA learner at depth 0 who is told a color assumes the professor simply rolled the hidden die and reported the face that came up. Such a learner starts from the equal prior over the five dice and updates by conditioning on the event that a roll of the hidden die produced that color.\n\nA teacher at depth k (where k is at least 0) whose hidden die is h chooses which color to report by planning as inference. She begins by treating the three colors as equally likely, and then conditions on the event that a learner at depth k who is told that color would guess h, where the learner's guess is drawn from that learner's inferred distribution over the dice. As a result, the teacher reports each color with a probability proportional to the chance that a depth-k learner told that color would guess h.\n\nA learner at depth k (where k is at least 1) who is told a color starts from the equal prior over the five dice and updates by conditioning on the event that a teacher at depth k - 1 holding that specific die would choose to report that color. Thus, this learner infers each die with a probability proportional to the chance that a depth-(k-1) teacher whose hidden die is that one would report that color.\n\nIn this particular round, Professor Aris acts as a teacher at depth 2, and she tells Leo the color green. Leo reasons as a learner at depth 3. According to Leo, who reasons at depth 3 and is told green, what is the probability that the hidden die is Alpha?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the die that Leo at depth 3 who is told green infers, one of \"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to implement the recursive teacher-learner reasoning structure:\n\n- **Learner depth 0**: Standard Bayesian update (sample die, observe roll equals told color)\n- **Teacher depth k**: Sample color uniformly, condition on depth-k learner guessing the teacher's die\n- **Learner depth k (k≥1)**: Sample die uniformly, observe depth-(k-1) teacher reporting the told color\n\nThe chain is: Learner(3) → Teacher(2) → Learner(2) → Teacher(1) → Learner(1) → Teacher(0) → Learner(0)\n\nI'll use `mem` to cache the nested `Infer` results since the same (depth, color/die) pairs recur frequently.\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\nvar learner = mem(function(k, c) {\n  if (k === 0) {\n    return Infer({method: 'enumerate'}, function() {\n      var die = uniformDraw(dice);\n      observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n      return die;\n    });\n  } else {\n    return Infer({method: 'enumerate'}, function() {\n      var die = uniformDraw(dice);\n      observe(teacher(k - 1, die), c);\n      return die;\n    });\n  }\n});\n\nvar teacher = mem(function(k, h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var learnerDist = learner(k, c);\n    var guess = sample(learnerDist);\n    condition(guess === h);\n    return c;\n  });\n});\n\nvar model = function() {\n  var dist = learner(3, \"green\");\n  return sample(dist);\n};\n```",
+   "usage": {
+    "completion_tokens": 13159,
+    "completion_tokens_details": {
+     "reasoning_tokens": 12593
+    },
+    "prompt_tokens": 1062,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 14221
+   },
+   "latency_s": 135.28,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:04:42-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\nvar learner = mem(function(k, c) {\n  if (k === 0) {\n    return Infer({method: 'enumerate'}, function() {\n      var die = uniformDraw(dice);\n      observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n      return die;\n    });\n  } else {\n    return Infer({method: 'enumerate'}, function() {\n      var die = uniformDraw(dice);\n      observe(teacher(k - 1, die), c);\n      return die;\n    });\n  }\n});\n\nvar teacher = mem(function(k, h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var learnerDist = learner(k, c);\n    var guess = sample(learnerDist);\n    condition(guess === h);\n    return c;\n  });\n});\n\nvar model = function() {\n  var dist = learner(3, \"green\");\n  return sample(dist);\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: teacher is not defined (line 24)",
+    "seconds": 0.23
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: teacher is not defined (line 24)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The error occurs because WebPPL doesn't handle forward references the way standard JavaScript does — `learner` references `teacher` before `teacher` is defined. I'll fix this by combining both into a single self-referential `agent` function dispatched by a type tag.\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\nvar agent = mem(function(type, k, x) {\n  if (type === 'learner') {\n    var c = x;\n    if (k === 0) {\n      return Infer({method: 'enumerate'}, function() {\n        var die = uniformDraw(dice);\n        observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n        return die;\n      });\n    } else {\n      return Infer({method: 'enumerate'}, function() {\n        var die = uniformDraw(dice);\n        observe(agent('teacher', k - 1, die), c);\n        return die;\n      });\n    }\n  } else {\n    var h = x;\n    return Infer({method: 'enumerate'}, function() {\n      var c = uniformDraw(colors);\n      var learnerDist = agent('learner', k, c);\n      var guess = sample(learnerDist);\n      condition(guess === h);\n      return c;\n    });\n  }\n});\n\nvar model = function() {\n  var dist = agent('learner', 3, \"green\");\n  return sample(dist);\n};\n```",
+   "usage": {
+    "completion_tokens": 2888,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2401
+    },
+    "prompt_tokens": 1696,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "total_tokens": 4584
+   },
+   "latency_s": 27.13,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:06:58-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\nvar agent = mem(function(type, k, x) {\n  if (type === 'learner') {\n    var c = x;\n    if (k === 0) {\n      return Infer({method: 'enumerate'}, function() {\n        var die = uniformDraw(dice);\n        observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n        return die;\n      });\n    } else {\n      return Infer({method: 'enumerate'}, function() {\n        var die = uniformDraw(dice);\n        observe(agent('teacher', k - 1, die), c);\n        return die;\n      });\n    }\n  } else {\n    var h = x;\n    return Infer({method: 'enumerate'}, function() {\n      var c = uniformDraw(colors);\n      var learnerDist = agent('learner', k, c);\n      var guess = sample(learnerDist);\n      condition(guess === h);\n      return c;\n    });\n  }\n});\n\nvar model = function() {\n  var dist = agent('learner', 3, \"green\");\n  return sample(dist);\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: agent is not defined (line 26)",
+    "seconds": 0.23
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: agent is not defined (line 26)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The issue is that WebPPL doesn't support forward references — a `var` binding isn't visible inside its own initializer. The mutual recursion between `learner` and `teacher` (and even self-recursion through `mem`) triggers this. I'll fix it by \"unrolling\" the recursion: defining each depth level explicitly, so every function only references already-defined functions.\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\n// Depth 0 learner: standard Bayesian update\nvar learner0 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n    return die;\n  });\n});\n\n// Depth 0 teacher\nvar teacher0 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner0(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 1 learner\nvar learner1 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher0(die), c);\n    return die;\n  });\n});\n\n// Depth 1 teacher\nvar teacher1 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner1(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 2 learner\nvar learner2 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher1(die), c);\n    return die;\n  });\n});\n\n// Depth 2 teacher (Professor Aris)\nvar teacher2 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner2(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 3 learner (Leo, told \"green\")\nvar learner3 = function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher2(die), c);\n    return die;\n  });\n};\n\nvar model = function() {\n  return sample(learner3(\"green\"));\n};\n```",
+   "usage": {
+    "completion_tokens": 8805,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8096
+    },
+    "prompt_tokens": 2251,
+    "prompt_tokens_details": {
+     "cached_tokens": 1536
+    },
+    "total_tokens": 11056
+   },
+   "latency_s": 86.86,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:07:25-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar diceProbs = {\n  Alpha: {red: 0, green: 0.15, blue: 0.85},\n  Beta: {red: 0.15, green: 0.3, blue: 0.55},\n  Gamma: {red: 0.25, green: 0.6, blue: 0.15},\n  Delta: {red: 0.05, green: 0.1, blue: 0.85},\n  Epsilon: {red: 0.9, green: 0.05, blue: 0.05}\n};\n\nvar getDieProbs = function(die) {\n  return [diceProbs[die].red, diceProbs[die].green, diceProbs[die].blue];\n};\n\n// Depth 0 learner: standard Bayesian update\nvar learner0 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(Categorical({vs: colors, ps: getDieProbs(die)}), c);\n    return die;\n  });\n});\n\n// Depth 0 teacher\nvar teacher0 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner0(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 1 learner\nvar learner1 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher0(die), c);\n    return die;\n  });\n});\n\n// Depth 1 teacher\nvar teacher1 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner1(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 2 learner\nvar learner2 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher1(die), c);\n    return die;\n  });\n});\n\n// Depth 2 teacher (Professor Aris)\nvar teacher2 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    var guess = sample(learner2(c));\n    condition(guess === h);\n    return c;\n  });\n});\n\n// Depth 3 learner (Leo, told \"green\")\nvar learner3 = function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var die = uniformDraw(dice);\n    observe(teacher2(die), c);\n    return die;\n  });\n};\n\nvar model = function() {\n  return sample(learner3(\"green\"));\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.84,
+    "candidate_top": [
+     [
+      "\"Gamma\"",
+      0.384807
+     ],
+     [
+      "\"Beta\"",
+      0.267707
+     ],
+     [
+      "\"Alpha\"",
+      0.192207
+     ],
+     [
+      "\"Delta\"",
+      0.126916
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.1922070622177724,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.84,
+  "candidate_top": [
+   [
+    "\"Gamma\"",
+    0.384807
+   ],
+   [
+    "\"Beta\"",
+    0.267707
+   ],
+   [
+    "\"Alpha\"",
+    0.192207
+   ],
+   [
+    "\"Delta\"",
+    0.126916
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.1922070622177724,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 0.37,
+   "candidate_top": [
+    [
+     "\"Gamma\"",
+     0.384807
+    ],
+    [
+     "\"Beta\"",
+     0.267707
+    ],
+    [
+     "\"Alpha\"",
+     0.192207
+    ],
+    [
+     "\"Delta\"",
+     0.126916
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.192207
+  }
+ }
+}

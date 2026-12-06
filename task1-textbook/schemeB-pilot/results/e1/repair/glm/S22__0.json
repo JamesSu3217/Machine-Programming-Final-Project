@@ -1,0 +1,96 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S22",
+ "level": 1,
+ "category": "compute: One block or two?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is building a tiny pixel-art toy. Her screen is a grid 4 pixels wide and 2 pixels high. She numbers the columns from left to right starting at 0 (column 0, column 1, and so on), and the two rows are row 0 on top and row 1 on the bottom.\n\nTo set up a scene, Mira lets a random generator decide how many blocks to place. With probability 0.15 it places exactly one block, and otherwise it places exactly two blocks.\n\nEvery block is one pixel wide. Its height is random: with probability 0.45 the block is 2 pixels tall, and otherwise it is 1 pixel tall. The pixel at the top of the block lands in one of the 4 columns, each equally likely, and in one of the 2 rows, each equally likely. A block's height, column and row are chosen independently of each other. A block fills its top pixel and, if it is 2 pixels tall, also the pixel directly beneath it. If a tall block has its top pixel in row 1, the lower part hangs off the bottom of the screen, so only its row 1 pixel shows. When there are two blocks, each one is generated this way, independently of the other. They may overlap, and they may even cover exactly the same pixels.\n\nAll blocks share one color, which is different from the background color. A pixel on the screen shows the block color if at least one block covers it, and the background color otherwise.\n\nMira then looks at the finished screen. The two pixels in column 1 (the one in row 0 and the one in row 1) show the block color, and every other pixel shows the background color.\n\nWhat is the probability that the scene contains exactly one block?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A number: the number of blocks in Mira's scene (1 or 2).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is building a tiny pixel-art toy. Her screen is a grid 4 pixels wide and 2 pixels high. She numbers the columns from left to right starting at 0 (column 0, column 1, and so on), and the two rows are row 0 on top and row 1 on the bottom.\n\nTo set up a scene, Mira lets a random generator decide how many blocks to place. With probability 0.15 it places exactly one block, and otherwise it places exactly two blocks.\n\nEvery block is one pixel wide. Its height is random: with probability 0.45 the block is 2 pixels tall, and otherwise it is 1 pixel tall. The pixel at the top of the block lands in one of the 4 columns, each equally likely, and in one of the 2 rows, each equally likely. A block's height, column and row are chosen independently of each other. A block fills its top pixel and, if it is 2 pixels tall, also the pixel directly beneath it. If a tall block has its top pixel in row 1, the lower part hangs off the bottom of the screen, so only its row 1 pixel shows. When there are two blocks, each one is generated this way, independently of the other. They may overlap, and they may even cover exactly the same pixels.\n\nAll blocks share one color, which is different from the background color. A pixel on the screen shows the block color if at least one block covers it, and the background color otherwise.\n\nMira then looks at the finished screen. The two pixels in column 1 (the one in row 0 and the one in row 1) show the block color, and every other pixel shows the background color.\n\nWhat is the probability that the scene contains exactly one block?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A number: the number of blocks in Mira's scene (1 or 2).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n  \n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var pixels = [];\n    pixels.push({col: col, row: row});\n    if (height === 2) {\n      pixels.push({col: col, row: 1});\n    }\n    return pixels;\n  };\n  \n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n  \n  var screen = [];\n  for (var c = 0; c < 4; c++) {\n    for (var r = 0; r < 2; r++) {\n      screen.push({col: c, row: r, covered: false});\n    }\n  }\n  \n  var markCovered = function(blockPixels, scr) {\n    return map(function(pixel) {\n      var isCovered = any(map(function(bp) {\n        return bp.col === pixel.col && bp.row === pixel.row;\n      }, blockPixels));\n      return {col: pixel.col, row: pixel.row, covered: pixel.covered || isCovered};\n    }, scr);\n  };\n  \n  var finalScreen = blocks.length === 1 ? markCovered(blocks[0], screen) :\n    markCovered(blocks[1], markCovered(blocks[0], screen));\n  \n  var getPixel = function(scr, c, r) {\n    return filter(function(p) { return p.col === c && p.row === r; }, scr)[0];\n  };\n  \n  var col1row0 = getPixel(finalScreen, 1, 0);\n  var col1row1 = getPixel(finalScreen, 1, 1);\n  \n  var otherPixels = filter(function(p) {\n    return !(p.col === 1 && (p.row === 0 || p.row === 1));\n  }, finalScreen);\n  \n  condition(col1row0.covered && col1row1.covered);\n  condition(all(map(function(p) { return !p.covered; }, otherPixels)));\n  \n  return numBlocks;\n};\n```",
+   "usage": {
+    "completion_tokens": 479,
+    "prompt_tokens": 793,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 1272
+   },
+   "latency_s": 4.32,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:27:05-05:00",
+   "code": "var model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n  \n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var pixels = [];\n    pixels.push({col: col, row: row});\n    if (height === 2) {\n      pixels.push({col: col, row: 1});\n    }\n    return pixels;\n  };\n  \n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n  \n  var screen = [];\n  for (var c = 0; c < 4; c++) {\n    for (var r = 0; r < 2; r++) {\n      screen.push({col: c, row: r, covered: false});\n    }\n  }\n  \n  var markCovered = function(blockPixels, scr) {\n    return map(function(pixel) {\n      var isCovered = any(map(function(bp) {\n        return bp.col === pixel.col && bp.row === pixel.row;\n      }, blockPixels));\n      return {col: pixel.col, row: pixel.row, covered: pixel.covered || isCovered};\n    }, scr);\n  };\n  \n  var finalScreen = blocks.length === 1 ? markCovered(blocks[0], screen) :\n    markCovered(blocks[1], markCovered(blocks[0], screen));\n  \n  var getPixel = function(scr, c, r) {\n    return filter(function(p) { return p.col === c && p.row === r; }, scr)[0];\n  };\n  \n  var col1row0 = getPixel(finalScreen, 1, 0);\n  var col1row1 = getPixel(finalScreen, 1, 1);\n  \n  var otherPixels = filter(function(p) {\n    return !(p.col === 1 && (p.row === 0 || p.row === 1));\n  }, finalScreen);\n  \n  condition(col1row0.covered && col1row1.covered);\n  condition(all(map(function(p) { return !p.covered; }, otherPixels)));\n  \n  return numBlocks;\n};",
+   "grade": {
+    "status": "syntax_error",
+    "tv": null,
+    "detail": "Error: cpsInnerStatement (statement WebPPL does not support, e.g. a for/while loop, line 19)",
+    "seconds": 0.23
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nError: cpsInnerStatement (statement WebPPL does not support, e.g. a for/while loop, line 19)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n\n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var pixels = [{col: col, row: row}];\n    var pixels2 = height === 2 ? pixels.concat([{col: col, row: 1}]) : pixels;\n    return pixels2;\n  };\n\n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n\n  var positions = map(function(c) {\n    return map(function(r) {\n      return {col: c, row: r};\n    }, [0, 1]);\n  }, [0, 1, 2, 3]);\n\n  var allPositions = reduce(function(a, b) { return a.concat(b); }, [], positions);\n\n  var allBlockPixels = reduce(function(a, b) { return a.concat(b); }, [], blocks);\n\n  var isCovered = function(pos) {\n    return any(map(function(bp) {\n      return bp.col === pos.col && bp.row === pos.row;\n    }, allBlockPixels));\n  };\n\n  var covered = map(isCovered, allPositions);\n\n  var findPixel = function(col, row) {\n    return find(function(p) {\n      return p.col === col && p.row === row;\n    }, allPositions);\n  };\n\n  var idxCol1Row0 = allPositions.indexOf(findPixel(1, 0));\n  var idxCol1Row1 = allPositions.indexOf(findPixel(1, 1));\n\n  var col1Row0Covered = covered[idxCol1Row0];\n  var col1Row1Covered = covered[idxCol1Row1];\n\n  var otherIndices = filter(function(i) {\n    return i !== idxCol1Row0 && i !== idxCol1Row1;\n  }, map(function(i) { return i; }, [0, 1, 2, 3, 4, 5, 6, 7]));\n\n  var otherCovered = map(function(i) {\n    return covered[i];\n  }, otherIndices);\n\n  condition(col1Row0Covered && col1Row1Covered);\n  condition(all(map(function(c) { return !c; }, otherCovered)));\n\n  return numBlocks;\n};\n```",
+   "usage": {
+    "completion_tokens": 514,
+    "prompt_tokens": 1356,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 1870
+   },
+   "latency_s": 4.79,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:29:07-05:00",
+   "code": "var model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n\n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var pixels = [{col: col, row: row}];\n    var pixels2 = height === 2 ? pixels.concat([{col: col, row: 1}]) : pixels;\n    return pixels2;\n  };\n\n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n\n  var positions = map(function(c) {\n    return map(function(r) {\n      return {col: c, row: r};\n    }, [0, 1]);\n  }, [0, 1, 2, 3]);\n\n  var allPositions = reduce(function(a, b) { return a.concat(b); }, [], positions);\n\n  var allBlockPixels = reduce(function(a, b) { return a.concat(b); }, [], blocks);\n\n  var isCovered = function(pos) {\n    return any(map(function(bp) {\n      return bp.col === pos.col && bp.row === pos.row;\n    }, allBlockPixels));\n  };\n\n  var covered = map(isCovered, allPositions);\n\n  var findPixel = function(col, row) {\n    return find(function(p) {\n      return p.col === col && p.row === row;\n    }, allPositions);\n  };\n\n  var idxCol1Row0 = allPositions.indexOf(findPixel(1, 0));\n  var idxCol1Row1 = allPositions.indexOf(findPixel(1, 1));\n\n  var col1Row0Covered = covered[idxCol1Row0];\n  var col1Row1Covered = covered[idxCol1Row1];\n\n  var otherIndices = filter(function(i) {\n    return i !== idxCol1Row0 && i !== idxCol1Row1;\n  }, map(function(i) { return i; }, [0, 1, 2, 3, 4, 5, 6, 7]));\n\n  var otherCovered = map(function(i) {\n    return covered[i];\n  }, otherIndices);\n\n  condition(col1Row0Covered && col1Row1Covered);\n  condition(all(map(function(c) { return !c; }, otherCovered)));\n\n  return numBlocks;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "TypeError: Cannot read properties of undefined (reading 'length') (line 26)",
+    "seconds": 0.77
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nTypeError: Cannot read properties of undefined (reading 'length') (line 26)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n\n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var top = {col: col, row: row};\n    var block = [top];\n    if (height === 2) {\n      block = block.concat([{col: col, row: 1}]);\n    }\n    return block;\n  };\n\n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n\n  var allPixels = reduce(function(a, b) { return a.concat(b); }, [], blocks);\n\n  var isCovered = function(col, row) {\n    return any(map(function(p) {\n      return p.col === col && p.row === row;\n    }, allPixels));\n  };\n\n  var col1Row0Covered = isCovered(1, 0);\n  var col1Row1Covered = isCovered(1, 1);\n\n  var otherPixels = [\n    {col: 0, row: 0}, {col: 0, row: 1},\n    {col: 2, row: 0}, {col: 2, row: 1},\n    {col: 3, row: 0}, {col: 3, row: 1}\n  ];\n\n  var otherCovered = map(function(p) {\n    return isCovered(p.col, p.row);\n  }, otherPixels);\n\n  condition(col1Row0Covered && col1Row1Covered);\n  condition(all(map(function(c) { return !c; }, otherCovered)));\n\n  return numBlocks;\n};\n```",
+   "usage": {
+    "completion_tokens": 386,
+    "prompt_tokens": 1944,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "total_tokens": 2330
+   },
+   "latency_s": 3.66,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:30:32-05:00",
+   "code": "var model = function() {\n  var numBlocks = flip(0.15) ? 1 : 2;\n\n  var generateBlock = function() {\n    var height = flip(0.45) ? 2 : 1;\n    var col = randomInteger(4);\n    var row = randomInteger(2);\n    var top = {col: col, row: row};\n    var block = [top];\n    if (height === 2) {\n      block = block.concat([{col: col, row: 1}]);\n    }\n    return block;\n  };\n\n  var blocks = numBlocks === 1 ? [generateBlock()] : [generateBlock(), generateBlock()];\n\n  var allPixels = reduce(function(a, b) { return a.concat(b); }, [], blocks);\n\n  var isCovered = function(col, row) {\n    return any(map(function(p) {\n      return p.col === col && p.row === row;\n    }, allPixels));\n  };\n\n  var col1Row0Covered = isCovered(1, 0);\n  var col1Row1Covered = isCovered(1, 1);\n\n  var otherPixels = [\n    {col: 0, row: 0}, {col: 0, row: 1},\n    {col: 2, row: 0}, {col: 2, row: 1},\n    {col: 3, row: 0}, {col: 3, row: 1}\n  ];\n\n  var otherCovered = map(function(p) {\n    return isCovered(p.col, p.row);\n  }, otherPixels);\n\n  condition(col1Row0Covered && col1Row1Covered);\n  condition(all(map(function(c) { return !c; }, otherCovered)));\n\n  return numBlocks;\n};",
+   "grade": {
+    "status": "syntax_error",
+    "tv": null,
+    "detail": "Error: Line 11: Did you mean var block = ?",
+    "seconds": 0.24
+   },
+   "key": null
+  }
+ ],
+ "grade": {
+  "status": "syntax_error",
+  "tv": null,
+  "detail": "Error: Line 11: Did you mean var block = ?",
+  "seconds": 0.24
+ },
+ "key": {
+  "status": "no_answer",
+  "value": null,
+  "abs_error": null
+ },
+ "n_attempts": 3
+}

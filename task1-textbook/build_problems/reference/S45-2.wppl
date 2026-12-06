@@ -1,0 +1,18 @@
+// S45-2 inferring a tester's tolerance from the widgets it passes (probmods2 chapters/social-cognition, assembly
+// lines), with a discrete tolerance and the machine unknown among fifteen. Numbers come from PARAMS.
+var machineNames = ['K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+var machines = _.zipObject(machineNames, map(function(m) { return PARAMS['machine' + m]; }, machineNames));
+var getGoodWidget = dp.cache(function(machine, tolerance) {
+  return Infer({method: 'enumerate'}, function() {
+    var widget = categorical({vs: PARAMS.widgets, ps: machines[machine]});
+    condition(widget > tolerance);
+    return widget;
+  });
+});
+var model = function() {
+  var machine = uniformDraw(machineNames);
+  var tolerance = uniformDraw(PARAMS.tolerances);
+  var goodWidgetDist = getGoodWidget(machine, tolerance);
+  map(function(w) { observe(goodWidgetDist, w); }, PARAMS.observed);
+  return {machine: machine, tolerance: tolerance};
+};

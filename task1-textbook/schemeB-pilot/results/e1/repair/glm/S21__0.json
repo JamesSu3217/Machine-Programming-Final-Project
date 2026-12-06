@@ -1,0 +1,82 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S21",
+ "level": 2,
+ "category": "nested: Some of the apples are red",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has 3 apples, and any number of them may be red, from 0 to 3. Before anyone speaks, everyone involved knows that the probabilities of 0, 1, 2, and 3 red apples are 0.1, 0.35, 0.15, and 0.4, respectively.\n\nMaya knows how many apples are red and says exactly one of these sentences: “All of the apples are red,” “Some of the apples are red,” or “None of the apples are red.” Literally, “all” means every apple is red, “some” means at least one is red, and “none” means no apple is red.\n\nA literal listener hearing a sentence considers only counts of red apples that make it literally true, choosing among those counts with probabilities proportional to their prior probabilities. Maya never chooses a literally false sentence. For each sentence she could choose, let p be the probability that the literal listener would choose the true count after hearing it; Maya chooses among the sentences with probabilities proportional to p raised to the power 3.\n\nLeo, a pragmatic listener, hears Maya say, “Some of the apples are red.” He knows the situation, the prior probabilities, and the rules governing both Maya and the literal listener, and uses them to work out how many apples are red. What is the probability, according to Leo, that all 3 apples are red?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of red apples (0 to 3) according to Leo\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has 3 apples, and any number of them may be red, from 0 to 3. Before anyone speaks, everyone involved knows that the probabilities of 0, 1, 2, and 3 red apples are 0.1, 0.35, 0.15, and 0.4, respectively.\n\nMaya knows how many apples are red and says exactly one of these sentences: “All of the apples are red,” “Some of the apples are red,” or “None of the apples are red.” Literally, “all” means every apple is red, “some” means at least one is red, and “none” means no apple is red.\n\nA literal listener hearing a sentence considers only counts of red apples that make it literally true, choosing among those counts with probabilities proportional to their prior probabilities. Maya never chooses a literally false sentence. For each sentence she could choose, let p be the probability that the literal listener would choose the true count after hearing it; Maya chooses among the sentences with probabilities proportional to p raised to the power 3.\n\nLeo, a pragmatic listener, hears Maya say, “Some of the apples are red.” He knows the situation, the prior probabilities, and the rules governing both Maya and the literal listener, and uses them to work out how many apples are red. What is the probability, according to Leo, that all 3 apples are red?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of red apples (0 to 3) according to Leo\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Prior over number of red apples\n  var numRed = categorical({vs: [0, 1, 2, 3], ps: [0.1, 0.35, 0.15, 0.4]});\n\n  // Literal listener: given a sentence, returns distribution over counts\n  var literalListener = mem(function(utterance) {\n    return Infer({method: 'enumerate'}, function() {\n      var n = categorical({vs: [0, 1, 2, 3], ps: [0.1, 0.35, 0.15, 0.4]});\n      // Literal meanings\n      var literalTrue = (utterance === 'all' && n === 3) ||\n                        (utterance === 'some' && n >= 1) ||\n                        (utterance === 'none' && n === 0);\n      condition(literalTrue);\n      return n;\n    });\n  });\n\n  // Maya's production: p is probability literal listener gets true count\n  var p = function(utterance) {\n    var dist = literalListener(utterance);\n    return Math.exp(dist.score(numRed));\n  };\n\n  // Utility is p^3; Maya chooses utterance proportional to utility\n  var utterance = categorical({\n    vs: ['all', 'some', 'none'],\n    ps: map(function(u) { return Math.pow(p(u), 3); }, ['all', 'some', 'none'])\n  });\n\n  // Leo hears \"some\"\n  condition(utterance === 'some');\n\n  return numRed;\n};\n```",
+   "usage": {
+    "completion_tokens": 342,
+    "prompt_tokens": 714,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 1056
+   },
+   "latency_s": 3.98,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:27:04-05:00",
+   "code": "var model = function() {\n  // Prior over number of red apples\n  var numRed = categorical({vs: [0, 1, 2, 3], ps: [0.1, 0.35, 0.15, 0.4]});\n\n  // Literal listener: given a sentence, returns distribution over counts\n  var literalListener = mem(function(utterance) {\n    return Infer({method: 'enumerate'}, function() {\n      var n = categorical({vs: [0, 1, 2, 3], ps: [0.1, 0.35, 0.15, 0.4]});\n      // Literal meanings\n      var literalTrue = (utterance === 'all' && n === 3) ||\n                        (utterance === 'some' && n >= 1) ||\n                        (utterance === 'none' && n === 0);\n      condition(literalTrue);\n      return n;\n    });\n  });\n\n  // Maya's production: p is probability literal listener gets true count\n  var p = function(utterance) {\n    var dist = literalListener(utterance);\n    return Math.exp(dist.score(numRed));\n  };\n\n  // Utility is p^3; Maya chooses utterance proportional to utility\n  var utterance = categorical({\n    vs: ['all', 'some', 'none'],\n    ps: map(function(u) { return Math.pow(p(u), 3); }, ['all', 'some', 'none'])\n  });\n\n  // Leo hears \"some\"\n  condition(utterance === 'some');\n\n  return numRed;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.7,
+    "candidate_top": [
+     [
+      "1",
+      0.657546
+     ],
+     [
+      "2",
+      0.281805
+     ],
+     [
+      "3",
+      0.060649
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.060649135276000965,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.7,
+  "candidate_top": [
+   [
+    "1",
+    0.657546
+   ],
+   [
+    "2",
+    0.281805
+   ],
+   [
+    "3",
+    0.060649
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.060649135276000965,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

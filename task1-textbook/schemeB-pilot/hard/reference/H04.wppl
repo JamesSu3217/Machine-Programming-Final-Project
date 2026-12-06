@@ -1,0 +1,27 @@
+var positions = [1, 2, 3, 4, 5];
+var lo = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5];
+var hi = [1, 2, 3, 4, 5, 2, 3, 4, 5, 3, 4, 5, 4, 5, 5];
+var hypotheses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];   // interval h is [lo[h], hi[h]]
+var learner = dp.cache(function(x, k) {
+  return Infer({method: 'enumerate'}, function() {
+    var h = uniformDraw(hypotheses);
+    if (k == 0) {
+      condition(lo[h] <= x && x <= hi[h]);
+      factor(-Math.log(hi[h] - lo[h] + 1));
+    } else {
+      condition(sample(teacher(h, k - 1)) == x);
+    }
+    return h;
+  });
+});
+var teacher = dp.cache(function(h, k) {
+  return Infer({method: 'enumerate'}, function() {
+    var x = uniformDraw(positions);
+    condition(sample(learner(x, k)) == h);
+    return x;
+  });
+});
+var model = function() {
+  var h = sample(learner(2, 2));
+  return [lo[h], hi[h]];
+};

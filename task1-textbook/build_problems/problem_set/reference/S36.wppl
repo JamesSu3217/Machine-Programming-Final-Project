@@ -1,0 +1,32 @@
+var PARAMS = {"popularity": [0.1, 0.3, 0.05, 0.15, 0.4], "depth": 5};
+// S36 Schelling game with recursive reasoning (agentmodels chapter 7, Schelling coordination games), in the setting
+// of the section's exercise: Bob wants to avoid Alice and Alice knows it. Five bars, deep recursion. Numbers come
+// from PARAMS.
+var bars = ['A', 'B', 'C', 'D', 'E'];
+var locationPrior = function() {
+  return categorical({vs: bars, ps: PARAMS.popularity});
+};
+var alice = dp.cache(function(depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var myLocation = locationPrior();
+    var bobLocation = sample(bob(depth - 1));
+    condition(myLocation === bobLocation);
+    return myLocation;
+  });
+});
+var bob = dp.cache(function(depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var myLocation = locationPrior();
+    if (depth === 0) {
+      return myLocation;
+    } else {
+      var aliceLocation = sample(alice(depth));
+      condition(myLocation !== aliceLocation);
+      return myLocation;
+    }
+  });
+});
+var NAMES = {"A": "Anchor", "B": "Barrel", "C": "Cellar", "D": "Distillery", "E": "Elm"};   // the names the problem text uses; the result must use them (corrected 12/05, see FROZEN.txt)
+var model = function() {
+  return NAMES[sample(alice(PARAMS.depth))];
+};

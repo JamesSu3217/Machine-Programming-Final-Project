@@ -1,0 +1,114 @@
+{
+  "seed": "S63",
+  "instance": "S63-2",
+  "title": "Red marbles and another person's guess",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T3",
+  "params": {
+    "grid": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1
+      ]
+    },
+    "nMarbles": {
+      "kind": "fixed",
+      "original": 8
+    },
+    "threshold": {
+      "kind": "probability",
+      "original": 0.6,
+      "value": 0.95
+    },
+    "selfData": {
+      "kind": "integer",
+      "original": 4,
+      "min": 0,
+      "max": 8,
+      "value": 5
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "An urn holds red and blue marbles. The proportion r of red marbles is one of {grid[0]}, {grid[1]}, {grid[2]}, {grid[3]}, {grid[4]}, {grid[5]}, {grid[6]}, {grid[7]}, {grid[8]}, {grid[9]} and {grid[10]}, each equally likely beforehand."
+    },
+    {
+      "id": "F2",
+      "text": "A draw is {nMarbles} marbles taken from the urn; given r, each marble is red with probability r, independently of the others (so the number of red marbles in a draw is binomial with {nMarbles} trials and probability r)."
+    },
+    {
+      "id": "F3",
+      "text": "A participant makes a draw of their own and sees {selfData} red marbles among the {nMarbles}."
+    },
+    {
+      "id": "F4",
+      "text": "One other person made a separate draw of their own from the same urn, independently given r; the participant does not see how many red marbles they got. This person then reported a prediction (red or blue) and a confidence (high or low)."
+    },
+    {
+      "id": "F5",
+      "text": "The participant assumes that another person who saw k red marbles among the {nMarbles} reports as follows: the person takes r to be one of the eleven values of F1, each equally likely beforehand, updates this belief by Bayes' rule on the k red marbles in the draw, and picks one value of r from the updated belief; the prediction is red with probability equal to that value and blue otherwise; the confidence is high when the prediction is red and the picked value is at least {threshold}, or when the prediction is blue and the picked value is at most 1 - {threshold}, and low otherwise."
+    },
+    {
+      "id": "F6",
+      "text": "The other person's report was: red with high confidence."
+    },
+    {
+      "id": "F7",
+      "text": "The participant knows F1 to F5 and updates their belief about r by Bayes' rule on their own draw (F3) and on the other person's report (F6)."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the participant's expected value of the proportion r of red marbles after this update (the mean of the updated belief)?"
+  },
+  "return_spec": "a number: the proportion r of red marbles (one of {grid[0]}, {grid[1]}, ..., {grid[10]}) according to the participant's updated belief",
+  "query": "function(v) { return v; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the confidence threshold is {threshold} instead of 0.6 and the participant sees {selfData} red marbles instead of 4; the draw size of 8 marbles is kept; of the source's four reports only the first (red with high confidence) is kept (see the shrink entry)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the draw size fixes the problem's structure and the reports are the source's example data"
+    },
+    {
+      "kind": "other",
+      "what": "the report enters through the other person's unseen count k: the probability of the report is the binomial probability of each k given r times the probability of the report given k, summed over k (the reference program samples k for the other person and observes the report). The source's code instead adds to the log-weight the binomial average over k of the logarithm of the report's probability (factor(expectation(kSeenPrior, ... score(datum)))), which is not the likelihood of any process",
+      "why": "the page and the code's comment describe the other people as drawing from the same urn and doing Bayesian inference on their own unseen draw, which is this process; the reference programs sample every hidden variable and observe every data point (CONSTRUCTION_PLAN.md section 3); with the source's numbers and its four reports the two versions give means of about 0.64 and 0.67"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the mean of the participant's updated belief about r; the page shows the whole updated distribution as a histogram",
+      "why": "one key question per problem; the mean summarizes the inferred proportion, and the program returns the whole distribution"
+    },
+    {
+      "kind": "shrink",
+      "what": "number of other people's reports: four in the first instance (the source's four), one here, the first of the source's list (red with high confidence); the new size does not equal the source's (four)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 297; two reports give 396); numbers the two instances share are kept; the draw size cannot serve as the knob, because the participant's own count of {selfData} red marbles needs at least {selfData} marbles per draw and 5 marbles still give 396; the kept report is the first one of the list, as a prefix of the source's data"
+    }
+  ],
+  "knobs": {
+    "normalizations": 10,
+    "table_cells": 29.7
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (297 in 10 normalizations: for each of the 9 possible counts k one table of 11 values of r times 2 predictions for another person's report, and the participant's table of 11 values of r times 9 unseen counts for the one report), written as normalizations times the average table size; in general 22 (n + 1) + 11 (n + 1) R cells for n marbles and R reports",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nQuestion: According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "The probability is about **0.4128**. Only the posterior of L matters, because the noun-head probability x_N depends on the data only through L.\n\n**Reading the data.** A determiner head takes a noun complement, a tense head takes a verb complement, and a verb head takes an adverb complement. The eight phrases therefore give:\n- Determiner head: [determiner, noun] is head-first, and [noun, determiner] twice is complement-first. The likelihood is x_D(1−x_D)².\n- Verb head: [verb, adverb] twice is head-first. The likelihood is x_V².\n- Tense head: [tense, verb] twice is head-first, and [verb, tense] is complement-first. The likelihood is x_T²(1−x_T).\n- Noun head: no phrase was observed, so x_N is informed only through L.\n\n**Prediction.** Since E[x_N | L] = L, we have P(new noun phrase is complement-first | data) = 1 − E[L | data].\n\n**Moments given L.** Let K = 10x. The beta-binomial with a = L, b = 1−L, n = 10 has factorial moments E[K] = 10L, E[K(K−1)] = 45L(L+1), and E[K(K−1)(K−2)] = 120L(L+1)(L+2). These give:\n- E[x²] = (45L² + 55L)/100\n- E[x²(1−x)] = (−120L³ − 45L² + 165L)/1000\n- E[x(1−x)²] = (120L³ − 405L² + 285L)/1000\n\n**Posterior weight of L.** Each expression factors, and the product of the three is proportional to\n\nw(L) ∝ L³(1−L)²(9L+11)(8L+11)(19−8L).\n\nBoth L = 0 and L = 1 give weight 0.\n\n| L | w(L) |\n|---|---|\n| 0.1 | 2.0701 |\n| 0.2 | 14.3681 |\n| 0.3 | 40.3175 |\n| 0.4 | 75.4711 |\n| 0.5 | 108.9844 |\n| 0.6 | 127.1637 |\n| 0.7 | 118.7943 |\n| 0.8 | 81.7186 |\n| 0.9 | 29.9030 |\n\n**Posterior mean.** Σw = 598.7907 and Σ L·w = 351.5983, so E[L | data] = 351.5983 / 598.7907 ≈ 0.58716.\n\n**Answer.** 1 − 0.58716 ≈ 0.41284.\n\nFINAL ANSWER: 0.4128",
+ "usage": {
+  "input_tokens": 947,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 4070,
+  "output_tokens_details": {
+   "thinking_tokens": 3220
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 26.46,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T01:13:31-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.4128,
+  "abs_error": 1.9e-05
+ }
+}

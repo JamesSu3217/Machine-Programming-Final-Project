@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S62",
+ "level": 3,
+ "category": "process: Tossing a coin until heads, tails, heads",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta keeps a lucky coin in her desk drawer, and she has trained it, or so she claims, to favor heads: on every toss it comes up heads with probability 0.9 and tails otherwise, and no toss has any influence on any other. One afternoon she decides to play a game with it. She tosses the coin again and again, watching for the moment when three tosses in a row come out heads, then tails, then heads, in exactly that order. She counts the game as won on the first occasion this happens, meaning that the latest three tosses read heads, tails, heads and no earlier run of three consecutive tosses already read that way. For instance, if her tosses went heads, heads, tails, tails, heads, tails, heads, the pattern would show up for the first time after 7 tosses. Marta stops tossing the moment the pattern has appeared. She is also impatient, so she never makes more than 26 tosses: if the pattern still has not appeared after 26 tosses, she stops there anyway. What is the expected number of tosses Marta makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {tosses: ..., found: ...}: tosses is the number of tosses Marta makes (at most 26), and found is true if the heads-tails-heads pattern occurred and false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta keeps a lucky coin in her desk drawer, and she has trained it, or so she claims, to favor heads: on every toss it comes up heads with probability 0.9 and tails otherwise, and no toss has any influence on any other. One afternoon she decides to play a game with it. She tosses the coin again and again, watching for the moment when three tosses in a row come out heads, then tails, then heads, in exactly that order. She counts the game as won on the first occasion this happens, meaning that the latest three tosses read heads, tails, heads and no earlier run of three consecutive tosses already read that way. For instance, if her tosses went heads, heads, tails, tails, heads, tails, heads, the pattern would show up for the first time after 7 tosses. Marta stops tossing the moment the pattern has appeared. She is also impatient, so she never makes more than 26 tosses: if the pattern still has not appeared after 26 tosses, she stops there anyway. What is the expected number of tosses Marta makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {tosses: ..., found: ...}: tosses is the number of tosses Marta makes (at most 26), and found is true if the heads-tails-heads pattern occurred and false otherwise\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model simulates the tosses recursively, keeping track of the last two results. It stops as soon as the latest three tosses read heads, tails, heads, or when 26 tosses have been made.\n\nEach call to `go` takes the number of tosses so far (`n`) and the previous two tosses (`a`, `b`). It tosses once more and increments `n`. If the new toss completes H, T, H, it returns `{tosses: n, found: true}`. If `n` has reached 26, it returns `{tosses: n, found: false}`. Otherwise it recurses with the last two tosses shifted along.\n\nThe history starts as null values, so no pattern can be detected before three tosses have been made. The check `a === true && b === false && c === true` handles this, since null is never equal to true or false.\n\nEnumeration covers at most 2^26 paths in the worst case, but the recursion stops early on a match, and many paths share structure only if memoized. To keep enumeration cheap, the state is only the last two tosses, but the path tree is still large. Instead, the model samples the tosses sequentially and relies on the enumerator exploring the tree. That is roughly tens of millions of paths, which is heavy. A cleaner alternative is to compute the first-passage distribution with a dynamic program inside the model, but that would not be a faithful simulation. I keep the direct simulation, since that is what the problem describes.\n\n```javascript\nvar model = function() {\n  var go = function(n, a, b) {\n    var c = flip(0.9);\n    var m = n + 1;\n    if (a === true && b === false && c === true) {\n      return {tosses: m, found: true};\n    } else if (m >= 26) {\n      return {tosses: m, found: false};\n    } else {\n      return go(m, b, c);\n    }\n  };\n  return go(0, null, null);\n};\n```",
+   "usage": {
+    "input_tokens": 1012,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 588,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 5.03,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:18:34-05:00",
+   "code": "var model = function() {\n  var go = function(n, a, b) {\n    var c = flip(0.9);\n    var m = n + 1;\n    if (a === true && b === false && c === true) {\n      return {tosses: m, found: true};\n    } else if (m >= 26) {\n      return {tosses: m, found: false};\n    } else {\n      return go(m, b, c);\n    }\n  };\n  return go(0, null, null);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 12.57,
+    "candidate_top": [
+     [
+      "{\"found\":false,\"tosses\":26}",
+      0.110825
+     ],
+     [
+      "{\"found\":true,\"tosses\":4}",
+      0.081
+     ],
+     [
+      "{\"found\":true,\"tosses\":3}",
+      0.081
+     ],
+     [
+      "{\"found\":true,\"tosses\":5}",
+      0.07371
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 12.195281595689554,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 12.57,
+  "candidate_top": [
+   [
+    "{\"found\":false,\"tosses\":26}",
+    0.110825
+   ],
+   [
+    "{\"found\":true,\"tosses\":4}",
+    0.081
+   ],
+   [
+    "{\"found\":true,\"tosses\":3}",
+    0.081
+   ],
+   [
+    "{\"found\":true,\"tosses\":5}",
+    0.07371
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 12.195281595689554,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

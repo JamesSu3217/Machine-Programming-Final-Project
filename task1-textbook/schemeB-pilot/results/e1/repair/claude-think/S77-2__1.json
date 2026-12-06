@@ -1,0 +1,129 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S77-2",
+ "level": 3,
+ "category": "nested: Two tries to find the treasure square",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nA robot named Rover moves on a wall-free grid consisting of one row of 2 squares. From west to east, their coordinates are x = 0 and x = 1; both have y = 0, and there is no other row.\n\nFrom either square, Rover can choose left (x minus one), right (x plus one), up (y plus one), or down (y minus one). It makes the chosen move with probability 1 - 0.2. With probability 0.2, it slips and instead makes either sideways move, with the two equally likely: up or down if it chose left or right, and left or right if it chose up or down. Any move that would leave the grid leaves Rover in place, so up and down, whether chosen or slipped into, always leave it in place.\n\nExactly one square has reward 1, and every other square gives 0. The reward is actually at x = 1, y = 0, but Rover does not know this. Before its first episode, it considers each of the two squares, including its start square, equally likely to hold the reward.\n\nRover plays two episodes, each starting at x = 0, y = 0 and consisting of 3 - 1 moves. In each episode, it receives the reward of every square it stands on, including the start square and the square reached after each move. A square stood on twice counts twice. The episode ends after the last move.\n\nAt the start of each episode, Rover draws a goal square from its current belief about the reward location. Throughout that episode it plans as though its goal square had reward 1 and the other square had reward 0. In any situation, specified by Rover’s actual square and the number of moves still to make including the current one, the value of a move is the goal-based reward of the current square plus the expected value of what follows, averaging over where that move takes Rover, including slips. If no moves remain after it, what follows is the goal-based reward of the square reached; otherwise, it is the value of the move Rover expects to choose there, averaged over that choice.\n\nIn every situation, whether encountered or imagined during planning, Rover chooses each of the four moves with probability proportional to exp(5 times that move’s value). It also expects its later choices to follow this rule.\n\nAfter each move, Rover observes the reward of the square reached, 0 or 1, and updates its belief by Bayes’ rule. It uses the move it chose and the reward observed, but not which square it actually reached. Its belief is joint over its own square and the reward square, initially with its own square known to be the start square. For each update, it advances the square part according to the chosen move and the slip probabilities, retains only combinations for which the reached square would show the observed reward given the reward location, and renormalises. It does not use the start square’s reward in any update.\n\nThe first episode begins with Rover’s original belief. The second begins with the reward-location belief held after the first episode’s last update, with Rover’s own square again known to be the start square; it then draws a new goal from that belief. All slips, choices, and goal draws are independent except for dependencies specified by these rules.\n\nWhat is the expected total reward that Rover receives in the second episode?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {reward1: ..., reward2: ...}: the total reward, as an integer, that Rover receives in the first episode and in the second episode.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nA robot named Rover moves on a wall-free grid consisting of one row of 2 squares. From west to east, their coordinates are x = 0 and x = 1; both have y = 0, and there is no other row.\n\nFrom either square, Rover can choose left (x minus one), right (x plus one), up (y plus one), or down (y minus one). It makes the chosen move with probability 1 - 0.2. With probability 0.2, it slips and instead makes either sideways move, with the two equally likely: up or down if it chose left or right, and left or right if it chose up or down. Any move that would leave the grid leaves Rover in place, so up and down, whether chosen or slipped into, always leave it in place.\n\nExactly one square has reward 1, and every other square gives 0. The reward is actually at x = 1, y = 0, but Rover does not know this. Before its first episode, it considers each of the two squares, including its start square, equally likely to hold the reward.\n\nRover plays two episodes, each starting at x = 0, y = 0 and consisting of 3 - 1 moves. In each episode, it receives the reward of every square it stands on, including the start square and the square reached after each move. A square stood on twice counts twice. The episode ends after the last move.\n\nAt the start of each episode, Rover draws a goal square from its current belief about the reward location. Throughout that episode it plans as though its goal square had reward 1 and the other square had reward 0. In any situation, specified by Rover’s actual square and the number of moves still to make including the current one, the value of a move is the goal-based reward of the current square plus the expected value of what follows, averaging over where that move takes Rover, including slips. If no moves remain after it, what follows is the goal-based reward of the square reached; otherwise, it is the value of the move Rover expects to choose there, averaged over that choice.\n\nIn every situation, whether encountered or imagined during planning, Rover chooses each of the four moves with probability proportional to exp(5 times that move’s value). It also expects its later choices to follow this rule.\n\nAfter each move, Rover observes the reward of the square reached, 0 or 1, and updates its belief by Bayes’ rule. It uses the move it chose and the reward observed, but not which square it actually reached. Its belief is joint over its own square and the reward square, initially with its own square known to be the start square. For each update, it advances the square part according to the chosen move and the slip probabilities, retains only combinations for which the reached square would show the observed reward given the reward location, and renormalises. It does not use the start square’s reward in any update.\n\nThe first episode begins with Rover’s original belief. The second begins with the reward-location belief held after the first episode’s last update, with Rover’s own square again known to be the start square; it then draws a new goal from that belief. All slips, choices, and goal draws are independent except for dependencies specified by these rules.\n\nWhat is the expected total reward that Rover receives in the second episode?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {reward1: ..., reward2: ...}: the total reward, as an integer, that Rover receives in the first episode and in the second episode.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar moves = ['left', 'right', 'up', 'down'];\n\nvar stepPos = function(pos, m) {\n  return m == 'left' ? Math.max(0, pos - 1) :\n         m == 'right' ? Math.min(1, pos + 1) : pos;\n};\n\nvar outcomes = function(pos, m) {\n  var slips = (m == 'left' || m == 'right') ? ['up', 'down'] : ['left', 'right'];\n  return [\n    {s: stepPos(pos, m), p: 0.8},\n    {s: stepPos(pos, slips[0]), p: 0.1},\n    {s: stepPos(pos, slips[1]), p: 0.1}\n  ];\n};\n\n// Q value of move m at position pos with k moves remaining (including current), goal g\nvar Q = mem(function(pos, k, g, m) {\n  var r = (pos == g) ? 1 : 0;\n  var fut = sum(map(function(o) {\n    if (k == 1) {\n      return o.p * ((o.s == g) ? 1 : 0);\n    } else {\n      var qs = map(function(m2) { return Q(o.s, k - 1, g, m2); }, moves);\n      var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n      var Z = sum(ws);\n      var ev = sum(map2(function(w, q) { return w * q; }, ws, qs)) / Z;\n      return o.p * ev;\n    }\n  }, outcomes(pos, m)));\n  return r + fut;\n});\n\nvar policy = function(pos, k, g) {\n  var qs = map(function(m) { return Q(pos, k, g, m); }, moves);\n  var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n  var Z = sum(ws);\n  return map(function(w) { return w / Z; }, ws);\n};\n\nvar updateBelief = function(belief, m, obs) {\n  var expanded = _.flatten(map(function(b) {\n    return map(function(o) {\n      return {own: o.s, r: b.r, p: b.p * o.p};\n    }, outcomes(b.own, m));\n  }, belief));\n  var kept = filter(function(b) {\n    return ((b.own == b.r) ? 1 : 0) == obs;\n  }, expanded);\n  var Z = sum(map(function(b) { return b.p; }, kept));\n  return map(function(b) { return {own: b.own, r: b.r, p: b.p / Z}; }, kept);\n};\n\nvar rMarginal = function(belief) {\n  var p1 = sum(map(function(b) { return b.r == 1 ? b.p : 0; }, belief));\n  return [1 - p1, p1];\n};\n\nvar runSteps = function(pos, k, g, belief, total) {\n  if (k == 0) {\n    return {total: total, belief: belief};\n  } else {\n    var m = categorical({vs: moves, ps: policy(pos, k, g)});\n    var os = outcomes(pos, m);\n    var next = categorical({vs: map(function(o) { return o.s; }, os),\n                            ps: map(function(o) { return o.p; }, os)});\n    var obs = (next == 1) ? 1 : 0;\n    var newBelief = updateBelief(belief, m, obs);\n    return runSteps(next, k - 1, g, newBelief, total + obs);\n  }\n};\n\nvar episode = function(rProbs) {\n  var belief = [{own: 0, r: 0, p: rProbs[0]}, {own: 0, r: 1, p: rProbs[1]}];\n  var g = categorical({vs: [0, 1], ps: rProbs});\n  var startReward = (0 == 1) ? 1 : 0;\n  return runSteps(0, 2, g, belief, startReward);\n};\n\nvar model = function() {\n  var e1 = episode([0.5, 0.5]);\n  var rp = rMarginal(e1.belief);\n  var e2 = episode(rp);\n  return {reward1: e1.total, reward2: e2.total};\n};\n```",
+   "usage": {
+    "input_tokens": 1607,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3669,
+    "output_tokens_details": {
+     "thinking_tokens": 2324
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 26.99,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:20:27-05:00",
+   "code": "var moves = ['left', 'right', 'up', 'down'];\n\nvar stepPos = function(pos, m) {\n  return m == 'left' ? Math.max(0, pos - 1) :\n         m == 'right' ? Math.min(1, pos + 1) : pos;\n};\n\nvar outcomes = function(pos, m) {\n  var slips = (m == 'left' || m == 'right') ? ['up', 'down'] : ['left', 'right'];\n  return [\n    {s: stepPos(pos, m), p: 0.8},\n    {s: stepPos(pos, slips[0]), p: 0.1},\n    {s: stepPos(pos, slips[1]), p: 0.1}\n  ];\n};\n\n// Q value of move m at position pos with k moves remaining (including current), goal g\nvar Q = mem(function(pos, k, g, m) {\n  var r = (pos == g) ? 1 : 0;\n  var fut = sum(map(function(o) {\n    if (k == 1) {\n      return o.p * ((o.s == g) ? 1 : 0);\n    } else {\n      var qs = map(function(m2) { return Q(o.s, k - 1, g, m2); }, moves);\n      var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n      var Z = sum(ws);\n      var ev = sum(map2(function(w, q) { return w * q; }, ws, qs)) / Z;\n      return o.p * ev;\n    }\n  }, outcomes(pos, m)));\n  return r + fut;\n});\n\nvar policy = function(pos, k, g) {\n  var qs = map(function(m) { return Q(pos, k, g, m); }, moves);\n  var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n  var Z = sum(ws);\n  return map(function(w) { return w / Z; }, ws);\n};\n\nvar updateBelief = function(belief, m, obs) {\n  var expanded = _.flatten(map(function(b) {\n    return map(function(o) {\n      return {own: o.s, r: b.r, p: b.p * o.p};\n    }, outcomes(b.own, m));\n  }, belief));\n  var kept = filter(function(b) {\n    return ((b.own == b.r) ? 1 : 0) == obs;\n  }, expanded);\n  var Z = sum(map(function(b) { return b.p; }, kept));\n  return map(function(b) { return {own: b.own, r: b.r, p: b.p / Z}; }, kept);\n};\n\nvar rMarginal = function(belief) {\n  var p1 = sum(map(function(b) { return b.r == 1 ? b.p : 0; }, belief));\n  return [1 - p1, p1];\n};\n\nvar runSteps = function(pos, k, g, belief, total) {\n  if (k == 0) {\n    return {total: total, belief: belief};\n  } else {\n    var m = categorical({vs: moves, ps: policy(pos, k, g)});\n    var os = outcomes(pos, m);\n    var next = categorical({vs: map(function(o) { return o.s; }, os),\n                            ps: map(function(o) { return o.p; }, os)});\n    var obs = (next == 1) ? 1 : 0;\n    var newBelief = updateBelief(belief, m, obs);\n    return runSteps(next, k - 1, g, newBelief, total + obs);\n  }\n};\n\nvar episode = function(rProbs) {\n  var belief = [{own: 0, r: 0, p: rProbs[0]}, {own: 0, r: 1, p: rProbs[1]}];\n  var g = categorical({vs: [0, 1], ps: rProbs});\n  var startReward = (0 == 1) ? 1 : 0;\n  return runSteps(0, 2, g, belief, startReward);\n};\n\nvar model = function() {\n  var e1 = episode([0.5, 0.5]);\n  var rp = rMarginal(e1.belief);\n  var e2 = episode(rp);\n  return {reward1: e1.total, reward2: e2.total};\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: Q is not defined (line 24)",
+    "seconds": 0.88
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: Q is not defined (line 24)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The `ReferenceError` came from `Q` calling itself inside `mem(...)`. I replaced it with a plain recursive function. The recursion is at most 2 levels deep, so memoisation isn't needed. I did not run this corrected program myself.\n\n```javascript\nvar moves = ['left', 'right', 'up', 'down'];\n\nvar stepPos = function(pos, m) {\n  return m == 'left' ? Math.max(0, pos - 1) :\n         m == 'right' ? Math.min(1, pos + 1) : pos;\n};\n\nvar outcomes = function(pos, m) {\n  var slips = (m == 'left' || m == 'right') ? ['up', 'down'] : ['left', 'right'];\n  return [\n    {s: stepPos(pos, m), p: 0.8},\n    {s: stepPos(pos, slips[0]), p: 0.1},\n    {s: stepPos(pos, slips[1]), p: 0.1}\n  ];\n};\n\n// Q value of move m at position pos with k moves remaining (including current), goal g\nvar Q = function(pos, k, g, m) {\n  var r = (pos == g) ? 1 : 0;\n  var fut = sum(map(function(o) {\n    var val = (k == 1) ?\n      ((o.s == g) ? 1 : 0) :\n      (function() {\n        var qs = map(function(m2) { return Q(o.s, k - 1, g, m2); }, moves);\n        var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n        var Z = sum(ws);\n        return sum(map2(function(w, q) { return w * q; }, ws, qs)) / Z;\n      })();\n    return o.p * val;\n  }, outcomes(pos, m)));\n  return r + fut;\n};\n\nvar policy = function(pos, k, g) {\n  var qs = map(function(m) { return Q(pos, k, g, m); }, moves);\n  var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n  var Z = sum(ws);\n  return map(function(w) { return w / Z; }, ws);\n};\n\nvar updateBelief = function(belief, m, obs) {\n  var expanded = _.flatten(map(function(b) {\n    return map(function(o) {\n      return {own: o.s, r: b.r, p: b.p * o.p};\n    }, outcomes(b.own, m));\n  }, belief));\n  var kept = filter(function(b) {\n    return ((b.own == b.r) ? 1 : 0) == obs;\n  }, expanded);\n  var Z = sum(map(function(b) { return b.p; }, kept));\n  return map(function(b) { return {own: b.own, r: b.r, p: b.p / Z}; }, kept);\n};\n\nvar rMarginal = function(belief) {\n  var p1 = sum(map(function(b) { return b.r == 1 ? b.p : 0; }, belief));\n  return [1 - p1, p1];\n};\n\nvar runSteps = function(pos, k, g, belief, total) {\n  if (k == 0) {\n    return {total: total, belief: belief};\n  } else {\n    var m = categorical({vs: moves, ps: policy(pos, k, g)});\n    var os = outcomes(pos, m);\n    var next = categorical({vs: map(function(o) { return o.s; }, os),\n                            ps: map(function(o) { return o.p; }, os)});\n    var obs = (next == 1) ? 1 : 0;\n    var newBelief = updateBelief(belief, m, obs);\n    return runSteps(next, k - 1, g, newBelief, total + obs);\n  }\n};\n\nvar episode = function(rProbs) {\n  var belief = [{own: 0, r: 0, p: rProbs[0]}, {own: 0, r: 1, p: rProbs[1]}];\n  var g = categorical({vs: [0, 1], ps: rProbs});\n  // start square (x = 0) has actual reward 0\n  return runSteps(0, 2, g, belief, 0);\n};\n\nvar model = function() {\n  var e1 = episode([0.5, 0.5]);\n  var rp = rMarginal(e1.belief);\n  var e2 = episode(rp);\n  return {reward1: e1.total, reward2: e2.total};\n};\n```",
+   "usage": {
+    "input_tokens": 3056,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2080,
+    "output_tokens_details": {
+     "thinking_tokens": 665
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 13.04,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:21:43-05:00",
+   "code": "var moves = ['left', 'right', 'up', 'down'];\n\nvar stepPos = function(pos, m) {\n  return m == 'left' ? Math.max(0, pos - 1) :\n         m == 'right' ? Math.min(1, pos + 1) : pos;\n};\n\nvar outcomes = function(pos, m) {\n  var slips = (m == 'left' || m == 'right') ? ['up', 'down'] : ['left', 'right'];\n  return [\n    {s: stepPos(pos, m), p: 0.8},\n    {s: stepPos(pos, slips[0]), p: 0.1},\n    {s: stepPos(pos, slips[1]), p: 0.1}\n  ];\n};\n\n// Q value of move m at position pos with k moves remaining (including current), goal g\nvar Q = function(pos, k, g, m) {\n  var r = (pos == g) ? 1 : 0;\n  var fut = sum(map(function(o) {\n    var val = (k == 1) ?\n      ((o.s == g) ? 1 : 0) :\n      (function() {\n        var qs = map(function(m2) { return Q(o.s, k - 1, g, m2); }, moves);\n        var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n        var Z = sum(ws);\n        return sum(map2(function(w, q) { return w * q; }, ws, qs)) / Z;\n      })();\n    return o.p * val;\n  }, outcomes(pos, m)));\n  return r + fut;\n};\n\nvar policy = function(pos, k, g) {\n  var qs = map(function(m) { return Q(pos, k, g, m); }, moves);\n  var ws = map(function(q) { return Math.exp(5 * q); }, qs);\n  var Z = sum(ws);\n  return map(function(w) { return w / Z; }, ws);\n};\n\nvar updateBelief = function(belief, m, obs) {\n  var expanded = _.flatten(map(function(b) {\n    return map(function(o) {\n      return {own: o.s, r: b.r, p: b.p * o.p};\n    }, outcomes(b.own, m));\n  }, belief));\n  var kept = filter(function(b) {\n    return ((b.own == b.r) ? 1 : 0) == obs;\n  }, expanded);\n  var Z = sum(map(function(b) { return b.p; }, kept));\n  return map(function(b) { return {own: b.own, r: b.r, p: b.p / Z}; }, kept);\n};\n\nvar rMarginal = function(belief) {\n  var p1 = sum(map(function(b) { return b.r == 1 ? b.p : 0; }, belief));\n  return [1 - p1, p1];\n};\n\nvar runSteps = function(pos, k, g, belief, total) {\n  if (k == 0) {\n    return {total: total, belief: belief};\n  } else {\n    var m = categorical({vs: moves, ps: policy(pos, k, g)});\n    var os = outcomes(pos, m);\n    var next = categorical({vs: map(function(o) { return o.s; }, os),\n                            ps: map(function(o) { return o.p; }, os)});\n    var obs = (next == 1) ? 1 : 0;\n    var newBelief = updateBelief(belief, m, obs);\n    return runSteps(next, k - 1, g, newBelief, total + obs);\n  }\n};\n\nvar episode = function(rProbs) {\n  var belief = [{own: 0, r: 0, p: rProbs[0]}, {own: 0, r: 1, p: rProbs[1]}];\n  var g = categorical({vs: [0, 1], ps: rProbs});\n  // start square (x = 0) has actual reward 0\n  return runSteps(0, 2, g, belief, 0);\n};\n\nvar model = function() {\n  var e1 = episode([0.5, 0.5]);\n  var rp = rMarginal(e1.belief);\n  var e2 = episode(rp);\n  return {reward1: e1.total, reward2: e2.total};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 1.52,
+    "candidate_top": [
+     [
+      "{\"reward1\":0,\"reward2\":2}",
+      0.316526
+     ],
+     [
+      "{\"reward1\":2,\"reward2\":2}",
+      0.230118
+     ],
+     [
+      "{\"reward1\":1,\"reward2\":2}",
+      0.110258
+     ],
+     [
+      "{\"reward1\":0,\"reward2\":1}",
+      0.098118
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 1.519361857069733,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 1.52,
+  "candidate_top": [
+   [
+    "{\"reward1\":0,\"reward2\":2}",
+    0.316526
+   ],
+   [
+    "{\"reward1\":2,\"reward2\":2}",
+    0.230118
+   ],
+   [
+    "{\"reward1\":1,\"reward2\":2}",
+    0.110258
+   ],
+   [
+    "{\"reward1\":0,\"reward2\":1}",
+    0.098118
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 1.519361857069733,
+  "abs_error": 0.0
+ },
+ "n_attempts": 2
+}

@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "gpt",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S30-2",
+ "level": 4,
+ "category": "nested: Monty Hall with a careless host and seven doors",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn the television game show \"Lucky Doors,\" there are 7 closed doors on stage. Behind exactly one of these doors is a grand prize, and each door has an equal chance of hiding it; the remaining doors conceal nothing at all. A contestant named Alice steps up and selects one of the 7 doors, choosing uniformly at random because she has no idea where the prize is located. The host, Monty, then randomly picks one of the 7 doors to open, with every door having an equal chance of being selected, completely ignoring both the location of the prize and the door Alice chose. As luck would have it, the door Monty opens happens to be different from Alice's chosen door, and it reveals no prize. At this point, Alice faces a decision: she can either stay with her original door or switch. If she decides to switch, she must pick one of the other doors that remain closed—meaning any door except her original choice and the one Monty opened—and she will choose among those remaining closed doors uniformly at random. What is the probability that Alice wins the prize if she stays with her door?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {stayWins: ..., switchWins: ...}: stayWins is true if staying with her door wins the prize, and switchWins is true if switching (as in F5) wins it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn the television game show \"Lucky Doors,\" there are 7 closed doors on stage. Behind exactly one of these doors is a grand prize, and each door has an equal chance of hiding it; the remaining doors conceal nothing at all. A contestant named Alice steps up and selects one of the 7 doors, choosing uniformly at random because she has no idea where the prize is located. The host, Monty, then randomly picks one of the 7 doors to open, with every door having an equal chance of being selected, completely ignoring both the location of the prize and the door Alice chose. As luck would have it, the door Monty opens happens to be different from Alice's chosen door, and it reveals no prize. At this point, Alice faces a decision: she can either stay with her original door or switch. If she decides to switch, she must pick one of the other doors that remain closed—meaning any door except her original choice and the one Monty opened—and she will choose among those remaining closed doors uniformly at random. What is the probability that Alice wins the prize if she stays with her door?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {stayWins: ..., switchWins: ...}: stayWins is true if staying with her door wins the prize, and switchWins is true if switching (as in F5) wins it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var doors = [0, 1, 2, 3, 4, 5, 6];\n  var prize = uniformDraw(doors);\n  var alice = uniformDraw(doors);\n  var opened = uniformDraw(doors);\n\n  condition(opened !== alice && opened !== prize);\n\n  var switchDoor = uniformDraw(\n    doors.filter(function(door) {\n      return door !== alice && door !== opened;\n    })\n  );\n\n  return {\n    stayWins: alice === prize,\n    switchWins: switchDoor === prize\n  };\n};\n```",
+   "usage": {
+    "prompt_tokens": 676,
+    "completion_tokens": 129,
+    "total_tokens": 805,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 2.55,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:10:15-05:00",
+   "code": "var model = function() {\n  var doors = [0, 1, 2, 3, 4, 5, 6];\n  var prize = uniformDraw(doors);\n  var alice = uniformDraw(doors);\n  var opened = uniformDraw(doors);\n\n  condition(opened !== alice && opened !== prize);\n\n  var switchDoor = uniformDraw(\n    doors.filter(function(door) {\n      return door !== alice && door !== opened;\n    })\n  );\n\n  return {\n    stayWins: alice === prize,\n    switchWins: switchDoor === prize\n  };\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.071429,
+    "detail": null,
+    "seconds": 0.56,
+    "candidate_top": [
+     [
+      "{\"stayWins\":false,\"switchWins\":false}",
+      0.714286
+     ],
+     [
+      "{\"stayWins\":true,\"switchWins\":false}",
+      0.142857
+     ],
+     [
+      "{\"stayWins\":false,\"switchWins\":true}",
+      0.119048
+     ],
+     [
+      "{\"stayWins\":true,\"switchWins\":true}",
+      0.02381
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.16666666666666677,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.071429,
+  "detail": null,
+  "seconds": 0.56,
+  "candidate_top": [
+   [
+    "{\"stayWins\":false,\"switchWins\":false}",
+    0.714286
+   ],
+   [
+    "{\"stayWins\":true,\"switchWins\":false}",
+    0.142857
+   ],
+   [
+    "{\"stayWins\":false,\"switchWins\":true}",
+    0.119048
+   ],
+   [
+    "{\"stayWins\":true,\"switchWins\":true}",
+    0.02381
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.16666666666666677,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

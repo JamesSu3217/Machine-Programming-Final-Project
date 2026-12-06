@@ -1,0 +1,50 @@
+// S52 scope ambiguity of "every horse didn't jump" (forestdb kids-scope, the basic every-not model): the pragmatic
+// speaker S2 when one of the two horses jumped. Numbers come from PARAMS.
+var utterances = ["null", "every-not"];
+var utterancePrior = function() { return uniformDraw(utterances); };
+var numHorses = 2;
+var states = [0, 1, 2];
+var statePrior = function() {
+  var horses = repeat(numHorses, function() { return flip(PARAMS.baserate); });
+  return sum(map(function(h) { return h ? 1 : 0; }, horses));
+};
+var scopePrior = function() { return flip(PARAMS.pSurface) ? "surface" : "inverse"; };
+var meaning = function(utterance, state, scope) {
+  return utterance === "every-not" ? (scope === "surface" ? state === 0 : state < numHorses) : true;
+};
+var QUDs = ["how many?", "all?", "none?"];
+var QUDPrior = function() { return categorical({vs: QUDs, ps: PARAMS.qudPrior}); };
+var QUDFun = function(QUD, state) {
+  return QUD === "all?" ? state === numHorses : (QUD === "none?" ? state === 0 : state);
+};
+var literalListener = dp.cache(function(utterance, scope, QUD) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = uniformDraw(states);
+    condition(meaning(utterance, state, scope));
+    return QUDFun(QUD, state);
+  });
+});
+var speaker = dp.cache(function(scope, state, QUD) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    factor(PARAMS.alpha * (literalListener(utterance, scope, QUD).score(QUDFun(QUD, state)) - PARAMS.cost));
+    return utterance;
+  });
+});
+var pragmaticListener = dp.cache(function(utterance) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    var scope = scopePrior();
+    var QUD = QUDPrior();
+    observe(speaker(scope, state, QUD), utterance);
+    return state;
+  });
+});
+var pragmaticSpeaker = dp.cache(function(state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    factor(pragmaticListener(utterance).score(state));
+    return utterance;
+  });
+});
+var model = function() { return sample(pragmaticSpeaker(PARAMS.observedState)); };

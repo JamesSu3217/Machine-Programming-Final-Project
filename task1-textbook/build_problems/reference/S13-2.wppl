@@ -1,0 +1,26 @@
+// S13 the additional bet at craps (Grinstead & Snell 6.1, exercise 9, with the rules of Example 6.12).
+// "Point before seven" is written as a finite model by conditioning the deciding roll on showing the point or
+// seven (the seed's note). Numbers come from PARAMS.
+var roll = function() {
+  var a = categorical({ps: PARAMS.die, vs: PARAMS.faces});
+  var b = categorical({ps: PARAMS.die, vs: PARAMS.faces});
+  return a + b;
+};
+// the deciding roll: the first later roll that shows the point or seven
+var makesPoint = dp.cache(function(point) {
+  return Infer({method: 'enumerate'}, function() {
+    var s = roll();
+    condition(s === point || s === PARAMS.seven);
+    return s === point;
+  });
+});
+var model = function() {
+  var bet = PARAMS.bet;
+  var first = roll();
+  if (first === PARAMS.seven || first === PARAMS.eleven) { return {first: first, winnings: bet}; }
+  if (PARAMS.crapsSums.indexOf(first) >= 0) { return {first: first, winnings: -bet}; }
+  var odds = PARAMS.points410.indexOf(first) >= 0 ? PARAMS.odds410 :
+             (PARAMS.points59.indexOf(first) >= 0 ? PARAMS.odds59 : PARAMS.odds68);
+  var made = sample(makesPoint(first));
+  return {first: first, winnings: made ? bet + bet * odds[0] / odds[1] : -2 * bet};
+};

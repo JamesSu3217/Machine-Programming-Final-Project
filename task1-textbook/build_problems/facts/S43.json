@@ -1,0 +1,153 @@
+{
+  "seed": "S43",
+  "title": "Tall for a basketball player, or tall for a person?",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "hMin": {
+      "kind": "fixed",
+      "original": 143
+    },
+    "hMax": {
+      "kind": "fixed",
+      "original": 194
+    },
+    "hStep": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "halfStep": {
+      "kind": "fixed",
+      "original": 1.5
+    },
+    "mu": {
+      "kind": "fixed",
+      "original": 170
+    },
+    "sd": {
+      "kind": "fixed",
+      "original": 9
+    },
+    "subMean": {
+      "kind": "integer",
+      "original": 179,
+      "min": 173,
+      "max": 185,
+      "value": 184
+    },
+    "subSd": {
+      "kind": "integer",
+      "original": 4.5,
+      "min": 3,
+      "max": 6,
+      "value": 6
+    },
+    "pSub": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.25
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 5,
+      "min": 2,
+      "max": 6,
+      "value": 2
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Heights are whole numbers of centimeters from {hMin} to {hMax} in steps of {hStep} ({hMin}, {hMin} + {hStep}, and so on up to {hMax}); no other height is possible."
+    },
+    {
+      "id": "F2",
+      "text": "Among all people, the probability of each of these heights is proportional to the density of a normal distribution with mean {mu} and standard deviation {sd} at that height."
+    },
+    {
+      "id": "F3",
+      "text": "Among basketball players, the probability of each of these heights is proportional to the density of a normal distribution with mean {subMean} and standard deviation {subSd} at that height."
+    },
+    {
+      "id": "F4",
+      "text": "\"Tall\" is true of a height above an unknown threshold, and \"short\" is true of a height below another unknown threshold. The threshold for \"tall\" is equally likely to be any of the heights in F1 minus {halfStep}; the threshold for \"short\" is equally likely to be any of the heights in F1 plus {halfStep}; the two thresholds are independent."
+    },
+    {
+      "id": "F5",
+      "text": "A speaker talking about John says one of three things: \"John is tall\", \"John is short\", or nothing. Saying nothing is true of every height."
+    },
+    {
+      "id": "F6",
+      "text": "The speaker means \"tall\" or \"short\" compared with one of two groups: basketball players or all people. The listener thinks it is basketball players with probability {pSub} and all people otherwise."
+    },
+    {
+      "id": "F7",
+      "text": "A literal listener who knows the thresholds and the group the speaker compares with, and hears an utterance, considers only the heights of F1 for which the utterance is true, each with probability proportional to its probability in that group (F2 for all people, F3 for basketball players)."
+    },
+    {
+      "id": "F8",
+      "text": "The speaker knows John's height, the two thresholds and the group. Each of the three utterances is equally likely beforehand, and the speaker chooses one with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener, with the same thresholds and group, gives to John's true height on hearing it. An utterance with p equal to 0 is never chosen."
+    },
+    {
+      "id": "F9",
+      "text": "A pragmatic listener knows that John is a basketball player, so before hearing anything takes John's height to follow F3. The pragmatic listener does not know the thresholds or the group the speaker compares with, hears the speaker say \"John is tall\", and works out the group and John's height."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the speaker meant tall compared with all people?"
+  },
+  "return_spec": "an object {comparisonClass: ..., height: ...}: comparisonClass is \"superordinate\" if the speaker compares with all people and \"subordinate\" if with basketball players, and height is John's height in centimeters (a number from F1), both according to the pragmatic listener",
+  "query": "function(v) { return v.comparisonClass === \"superordinate\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the source's heights in units of the standard deviation of all people (from -3 to 3 in steps of 1/3, mean 0, standard deviation 1) are written in centimeters: mean {mu}, standard deviation {sd}, steps of {hStep} centimeters from {hMin} to {hMax}; the thresholds' half-step offsets (1/6) become {halfStep} centimeters",
+      "why": "the same model in concrete units (each source unit is {sd} centimeters, shifted by {mu}); whole-centimeter heights keep the returned values exact"
+    },
+    {
+      "kind": "renumber",
+      "what": "basketball players' mean height is {subMean} and their standard deviation {subSd} (the source's mean 1 and standard deviation 0.5 are 179 and 4.5 centimeters), the probability of the basketball-player comparison is {pSub} instead of 0.5, and the speaker's exponent alpha is {alpha} instead of 5",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the height grid and the all-people distribution define the units and are kept"
+    },
+    {
+      "kind": "other",
+      "what": "only the source's first condition is kept (a basketball player said to be tall); its other five conditions (short, and soccer players or gymnasts) are left out, and so are the gymnast and soccer-player distributions",
+      "why": "each condition is a different situation; for such multi-part problems only the first situation is kept (Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the probability of the all-people comparison, and John's height is returned with it; the source also displays the expected height",
+      "why": "both are inferred jointly in the same situation; the probability of the comparison class is the source's first probability question"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max over alpha log L0 is written as a power of the literal listener's probability",
+      "why": "the same model in plain words"
+    }
+  ],
+  "knobs": {
+    "normalizations": 11739,
+    "table_cells": 4.087912
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:10",
+    "draws": 2,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.5809038491258497,
+    "answer_with_new_numbers": 0.8003112915038306,
+    "rejected_reasons": {
+      "answer changes by only 18%": 1,
+      "equals the source's number": 1
+    }
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (47988 in 11739 normalizations), written as normalizations times the average table size"
+}

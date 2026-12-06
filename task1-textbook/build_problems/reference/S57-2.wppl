@@ -1,0 +1,27 @@
+// S57 a teacher showing a side of a die to a learner, who reason about each other (probmods2 chapters/
+// social-cognition, 'A Communication Game'), scaled to five dice. Numbers come from PARAMS.
+var sides = ['red', 'green', 'blue'];
+var dice = ['A', 'B', 'C', 'D', 'E'];
+var dieToProbs = {A: PARAMS.dieA, B: PARAMS.dieB, C: PARAMS.dieC, D: PARAMS.dieD, E: PARAMS.dieE};
+var roll = function(die) {
+  return categorical({vs: sides, ps: dieToProbs[die]});
+};
+var teacher = dp.cache(function(die, depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var side = uniformDraw(sides);
+    condition(sample(learner(side, depth)) === die);
+    return side;
+  });
+});
+var learner = dp.cache(function(side, depth) {
+  return Infer({method: 'enumerate'}, function() {
+    var die = uniformDraw(dice);
+    condition(depth === 0 ?
+              side === roll(die) :
+              side === sample(teacher(die, depth - 1)));
+    return die;
+  });
+});
+var model = function() {
+  return sample(learner('green', PARAMS.depth));
+};

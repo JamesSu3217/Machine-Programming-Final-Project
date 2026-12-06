@@ -1,0 +1,61 @@
+{
+ "seed": "S39",
+ "source": "probmods2/exercises/occams-razor.md, lines 6-88 (Exercise 1. The Number Game and Exercise 1.1, up to the end of the code block)",
+ "source_file": "probmods2/exercises/occams-razor.md",
+ "original": "## Exercise 1. The Number Game\n\nIn a task called the [*number game*](https://web.mit.edu/cocosci/Papers/nips99preprint.ps), participants were presented with *sets* of numbers and asked how well different numbers completed them.\nA rule-based generative model accurately captured responses for some stimuli (e.g. for $$16, 8, 2, 64$$ or $$60, 80, 10, 30$$, participants assigned high fit to powers of two and multiples of ten, respectively).\nHowever, it failed to capture others such as the set $$16, 23, 19, 20$$.\nHow good is 18, relative to 13, relative to 99? \n\n### Exercise 1.1\n\nUsing the rule-based model of this task below, examine the posteriors for the following inputs:\n`[3]`, `[3, 9]`, `[3, 5, 9]`.\nDescribe how the posterior probabilities of the rules change based on the observed sets.\nWhy are they so different despite having the same priors?\nDo these results match your intuition? \n\n~~~~\nvar maxNumber = 100;\n\n///fold:\nvar filterByInRange =  function(set) {\n  var inRange = function(v) {v <= maxNumber && v >= 0};\n  return _.uniq(filter(inRange, set));\n}\n\nvar genEvens = function() {\n  return filter(function(v) {return v % 2 == 0}, _.range(1, maxNumber));\n}\n\nvar genOdds = function() {\n  return filter(function(v) {return (v + 1) % 2 == 0}, _.range(1, maxNumber));\n}\n\nvar genMultiples = function(base) {\n  var multiples = map(function(v) {return base * v}, _.range(maxNumber));\n  return filterByInRange(multiples);\n}\n\nvar genPowers = function(base) {\n  var powers = map(function(v) {return Math.pow(base, v)}, _.range(maxNumber));\n  return filterByInRange(powers);\n}\n\nvar inSet = function(val, set) {\n  return _.includes(set, val);\n}\n\nvar getSetFromHypothesis = function(rule) {\n  var parts = rule.split('_');\n  return (parts[0] == 'multiples' ? genMultiples(_.parseInt(parts[2])) : \n          parts[0] == 'powers' ? genPowers(_.parseInt(parts[2])) :\n          parts[0] == 'evens' ? genEvens() :\n          parts[0] == 'odds' ? genOdds() :\n          console.error('unknown rule' + rule))\n};\n///\n\n// Considers 4 kinds of rules: evens, odds, and multiples and powers of small numbers < 12\nvar makeRuleHypothesisSpace = function() {\n  var multipleRules = map(function(base) {return 'multiples_of_' + base}, _.range(1, 12));\n  var powerRules = map(function(base) {return 'powers_of_' + base}, _.range(1, 12));\n  return multipleRules.concat(powerRules).concat(['evens', 'odds']);\n} \n\n// Takes an unordered array of examples of a concept in the number game\n// and a test query (i.e. a new number that the experimenter is asking about)\nvar learnConcept = function(examples, testQuery) {\n Infer({method: 'enumerate'}, function() {\n   var rules = makeRuleHypothesisSpace()\n   var hypothesis = uniformDraw(rules)\n   var set = getSetFromHypothesis(hypothesis)\n   mapData({data: examples}, function(example) {\n     // note: this likelihood corresponds to size principle\n     observe(Categorical({vs: set}), example)\n   })\n   return {hypothesis, testQueryResponse : inSet(testQuery, set)}\n }); \n}\n\nvar examples = [3, 9];\nvar testQuery = 12;\nvar posterior = learnConcept(examples, testQuery);\nviz.marginals(posterior);\n~~~~",
+ "question": "In the model defined by the code above, with examples = [3, 9] and testQuery = 12 as in the code, what is the posterior probability that testQueryResponse is true, that is, that 12 belongs to the set of the hidden rule?",
+ "replacements": [
+  {
+   "old": "var maxNumber = 100;",
+   "new": "var maxNumber = 20;",
+   "param": "maxNumber"
+  },
+  {
+   "old": "var hypothesis = uniformDraw(rules)",
+   "param": "kind",
+   "new": "var hypothesis = categorical({vs: rules, ps: map(function(r) {\n     return r.split('_')[0] == 'multiples' ? 0.35 / 11 :\n            r.split('_')[0] == 'powers' ? 0.15 / 11 :\n            r == 'evens' ? 0.05 : 0.45 }, rules)})",
+   "why": "uniformDraw over the 24 rules gives the kinds multiples, powers, evens and odds the probabilities 11/24, 11/24, 1/24 and 1/24 with a uniform base; the first instance's kind probabilities are 0.35, 0.15, 0.05 and 0.45 with the base still uniform over the 11 bases"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(posterior)",
+   "query": "function(v) { return v.testQueryResponse ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "maxNumber": 100,
+    "maxBase": 11,
+    "kind": [
+     0.4583333333333333,
+     0.4583333333333333,
+     0.041666666666666664,
+     0.041666666666666664
+    ],
+    "examples": [
+     3,
+     9
+    ],
+    "test": 12
+   },
+   "numbers": {
+    "maxNumber": 20,
+    "maxBase": 11,
+    "kind": [
+     0.35,
+     0.15,
+     0.05,
+     0.45
+    ],
+    "examples": [
+     3,
+     9
+    ],
+    "test": 12
+   }
+  }
+ ],
+ "notes": "The limit 20 (the first instance's shrink from 100) is a number in the code, so it is replaced. The exercise asks to describe the posteriors for three inputs; the question asks about the code's own input [3, 9] and test 12, as the first instance does. Same model as the first instance at the first instance's numbers."
+}

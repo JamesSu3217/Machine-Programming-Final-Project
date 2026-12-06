@@ -1,0 +1,124 @@
+{
+  "seed": "S58",
+  "instance": "S58-2",
+  "title": "Smith bets his way out of jail",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "start": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "bail": {
+      "kind": "fixed",
+      "original": 22
+    },
+    "half": {
+      "kind": "fixed",
+      "original": 11
+    },
+    "maxBets": {
+      "kind": "fixed",
+      "original": 7
+    },
+    "pWin": {
+      "kind": "probability",
+      "original": 0.4,
+      "value": 0.35
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Smith is in jail and has {start} dollars. He can get out on bail as soon as he has {bail} dollars."
+    },
+    {
+      "id": "F2",
+      "text": "A guard agrees to make a series of bets with him. In each bet Smith stakes a whole number of dollars, say A dollars: he wins A dollars with probability {pWin} and loses A dollars otherwise. Different bets are independent of each other."
+    },
+    {
+      "id": "F3",
+      "text": "Smith's stake depends only on his present fortune i (in dollars). If i is less than {half} (half the bail), he bets the smaller of i and {half} - i. If i is {half} or more, he bets the smaller of i and {bail} - i, that is, as much as possible but not more than he needs to bring his fortune up to {bail} dollars."
+    },
+    {
+      "id": "F4",
+      "text": "The betting stops as soon as Smith has {bail} dollars (he gets out of jail) or has no money left (he stays in jail)."
+    },
+    {
+      "id": "F5",
+      "text": "At most {maxBets} bets are made: if after {maxBets} bets Smith has neither reached {bail} dollars nor lost all his money, the betting stops there and he stays in jail."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that Smith gets out of jail?"
+  },
+  "return_spec": "an object {fortune: ..., bets: ...}: fortune is Smith's money in dollars when the betting stops (0 to {bail}), and bets is the number of bets made (0 to {maxBets})",
+  "query": "function(v) { return v.fortune === {bail} ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "the bail is {bail} dollars instead of 8, and the strategy switches at {half} dollars (half the bail) instead of 4 (half of 8); Smith still starts with {start} dollars and the rule of the strategy is the source's",
+      "why": "this seed was scaled up toward tier T4 (CONSTRUCTION_PLAN.md section 3); with the source's numbers the strategy from 3 dollars ends within three bets among 5 fortunes (0, 2, 3, 4, 8), so neither steps nor states can grow; a larger bail gives more fortunes: 22 was chosen as the smallest even bail above 8 with which 25 bets or fewer reach 300, since with it the strategy reaches 13 fortunes (0 to 11 and 22) and 24 bets gave 24 x 13 = 312; after the convergence rule set the limit to {maxBets} bets with this instance's numbers (see that entry), Smith can reach only 11 of these fortunes (0, 1, 2, 3, 4, 5, 6, 8, 10, 11 and 22) and steps times states is {maxBets} x 11 = 77, so the instance is in tier T3"
+    },
+    {
+      "kind": "truncate",
+      "what": "at most {maxBets} bets are made (F5); the source's betting goes on until Smith gets out or is broke",
+      "why": "with the scaled bail the strategy can come back to a fortune it had before (for example 3, 6, 1, 2, 4, 8, 5, 10, 9, 7 and 3 again), so the number of bets has no bound; exact enumeration needs one; with at most {maxBets} bets there are two ways out: winning the first three bets (3, 6, 11, 22), or winning one, losing one and winning the next five (3, 6, 1, 2, 4, 8, 11, 22); Smith may still be betting when the limit is reached"
+    },
+    {
+      "kind": "truncate",
+      "what": "the bet limit is {maxBets}, the largest value at which the limit still counts under the convergence rule (applied to every instance on 2026-12-01), here with this instance's own numbers",
+      "why": "this second instance started with the first instance's 8 bets and every number drawn again; with its probability of winning the answer had settled there (one bet less changes nothing and more bets change it by at most 1.4%), so the limit goes down to the largest value that counts: with {maxBets} bets one bet less changes the answer by 2.7%; the first instance's limit of 8 bets comes from the same rule (there more bets still move its answer by 2.3%); until 2026-12-04 this instance had 3 bets and probability 0.25, where three straight wins was the only way out (see the first instance)"
+    },
+    {
+      "kind": "renumber",
+      "what": "Smith wins a bet with probability {pWin} instead of .4",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); it stays below 0.5 as in the source"
+    },
+    {
+      "kind": "other",
+      "what": "the situation of Exercise 13 (Smith in jail, the bail, the bets won or lost with the same stake) is stated in full, and the bold strategy is spelled out where F3 uses it",
+      "why": "the exercise refers to Exercise 13 for the situation and to its part (b) for the bold strategy"
+    },
+    {
+      "kind": "other",
+      "what": "the second question, how this probability compares with that of the bold strategy alone, is left out",
+      "why": "the bold strategy alone is a different situation (Exercise 13(b)); for such multi-part problems only the first situation is kept (Yibo, 2026-11-23)"
+    }
+  ],
+  "knobs": {
+    "steps": 7,
+    "states": 11
+  },
+  "knobs_note": "states = the fortunes Smith can have within {maxBets} bets when he starts with {start} dollars and follows the strategy: 0, 1, 2, 3, 4, 5, 6, 8, 10, {half} and {bail} (11); steps = the {maxBets} bets",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "number_rules": {
+    "differ_from_first": true,
+    "constraints": [
+      "pWin >= 0.1",
+      "pWin ** 3 * (1 - pWin) > 0.02"
+    ],
+    "constraints_note": "the first draw, pWin 0.05, gave a key answer of 0.000125, below the grading floor of 0.0005, so a guess of 0 would be graded correct; such a draw is degenerate (Claude, 2026-12-01); at the cap the convergence rule allows (3 to 6 bets) the key answer is pWin^3 for every grid value, so pWin >= 0.1 (answer at least 0.001) is exactly what the floor needs; pWin^3 (1 - pWin) > 0.02 (Yibo, 2026-12-04): the first way out other than three straight wins (win, lose, then five wins: 3, 6, 1, 2, 4, 8, 11, 22) has probability pWin^6 (1 - pWin), which must add more than 2% to the three straight wins (pWin^3); otherwise the convergence rule cuts the betting to six bets, where three straight wins is the only way out and the answer is just pWin^3 (pWin 0.3 gave 0.027 = 0.3^3)"
+  },
+  "numbers_log": {
+    "time": "2026-12-04 22:53:54",
+    "draws": 8,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": 0.04406987265624998,
+    "answer_of_first_instance": 0.09569207109374997,
+    "simple_guess_rule": true,
+    "rejected_reasons": {
+      "constraint failed": 7,
+      "equals the source's number": 1
+    }
+  }
+}

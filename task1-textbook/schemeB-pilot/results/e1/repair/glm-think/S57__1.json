@@ -1,0 +1,177 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S57",
+ "level": 3,
+ "category": "nested: Which die is the teacher showing?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a classroom game, Professor Quinn hides one of five colored dice from her student Mia. The dice are named Alpha, Beta, Gamma, Delta, and Epsilon. Each die has three possible face colors—red, green, and blue—with the following chances of landing on each color when rolled:\n\n- Alpha: red 0, green 0.3, blue 0.7. Alpha can never show red.\n- Beta: red 0.05, green 0.35, blue 0.6.\n- Gamma: red 0.25, green 0.6, blue 0.15.\n- Delta: red 0.1, green 0.75, blue 0.15.\n- Epsilon: red 0.1, green 0.7, blue 0.2.\n\nProfessor Quinn knows which die she hid. To help Mia guess it, she reveals a single color—red, green, or blue. Mia knows all of the dice's color probabilities. Before seeing any color, Mia considers each of the five dice equally likely to be the hidden one.\n\nThe professor and Mia reason about each other in nested levels, tracked by a number called the depth. A Mia at depth 0 who is shown a color assumes the professor simply rolled the hidden die and showed whatever color came up. Starting from the uniform prior over the five dice, she conditions on the hidden die producing that color on a roll.\n\nA Professor Quinn at depth k (where k is at least 0) whose hidden die is a particular die h chooses which color to show by a method called planning as inference. She begins with the three colors each equally likely, then conditions on a Mia at depth k who is shown that color guessing h—where Mia's guess is drawn from her inferred distribution over the dice. Thus, the professor shows each color with probability proportional to the probability that a Mia at depth k, upon being shown that color, guesses h.\n\nA Mia at depth k (where k is at least 1) who is shown a color starts from the uniform prior over the five dice and conditions on a Professor Quinn at depth k−1 with that die choosing to show that color. So Mia infers each die with probability proportional to the probability that a Professor Quinn at depth k−1, whose hidden die is that one, would show that color.\n\nOn this occasion, Professor Quinn shows green, and Mia reasons at depth 3. According to Mia at depth 3 who is shown green, what is the probability that the hidden die is Alpha?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the die that Mia at depth 3 who is shown green infers, one of \"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a classroom game, Professor Quinn hides one of five colored dice from her student Mia. The dice are named Alpha, Beta, Gamma, Delta, and Epsilon. Each die has three possible face colors—red, green, and blue—with the following chances of landing on each color when rolled:\n\n- Alpha: red 0, green 0.3, blue 0.7. Alpha can never show red.\n- Beta: red 0.05, green 0.35, blue 0.6.\n- Gamma: red 0.25, green 0.6, blue 0.15.\n- Delta: red 0.1, green 0.75, blue 0.15.\n- Epsilon: red 0.1, green 0.7, blue 0.2.\n\nProfessor Quinn knows which die she hid. To help Mia guess it, she reveals a single color—red, green, or blue. Mia knows all of the dice's color probabilities. Before seeing any color, Mia considers each of the five dice equally likely to be the hidden one.\n\nThe professor and Mia reason about each other in nested levels, tracked by a number called the depth. A Mia at depth 0 who is shown a color assumes the professor simply rolled the hidden die and showed whatever color came up. Starting from the uniform prior over the five dice, she conditions on the hidden die producing that color on a roll.\n\nA Professor Quinn at depth k (where k is at least 0) whose hidden die is a particular die h chooses which color to show by a method called planning as inference. She begins with the three colors each equally likely, then conditions on a Mia at depth k who is shown that color guessing h—where Mia's guess is drawn from her inferred distribution over the dice. Thus, the professor shows each color with probability proportional to the probability that a Mia at depth k, upon being shown that color, guesses h.\n\nA Mia at depth k (where k is at least 1) who is shown a color starts from the uniform prior over the five dice and conditions on a Professor Quinn at depth k−1 with that die choosing to show that color. So Mia infers each die with probability proportional to the probability that a Professor Quinn at depth k−1, whose hidden die is that one, would show that color.\n\nOn this occasion, Professor Quinn shows green, and Mia reasons at depth 3. According to Mia at depth 3 who is shown green, what is the probability that the hidden die is Alpha?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: the die that Mia at depth 3 who is shown green infers, one of \"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to model nested reasoning between Mia and Professor Quinn:\n\n- **Mia at depth 0** shown color c: uniform prior over dice, condition on die producing c on a roll\n- **Mia at depth k≥1** shown c: uniform prior, condition on Prof at depth k−1 with that die showing c\n- **Prof at depth k** with die h: uniform over colors, condition on Mia at depth k shown that color guessing h (where guess is sampled from Mia's inferred distribution)\n- **Top level**: Mia at depth 3 shown green → infer die ∝ P(Prof at depth 2 with that die showing green)\n\nLet me verify with hand calculation:\n- Mia depth 0 (green): P∝[0.3, 0.35, 0.6, 0.75, 0.7]\n- Prof depth 0 (each die): proportional to Mia depth 0's P(h|color)\n- Continue recursing through depth 1, 2, 3...\n\nI'll use mutually recursive `mem`'d functions returning `Infer` distributions.\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Mia at depth k shown color c returns a distribution over dice\nvar mia = mem(function(k, c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    if (k === 0) {\n      // condition on the hidden die producing color c on a roll\n      var roll = categorical({\n        vs: colors,\n        ps: [probs[h].red, probs[h].green, probs[h].blue]\n      });\n      condition(roll === c);\n    } else {\n      // condition on Prof at depth k-1 with die h choosing to show c\n      var shown = sample(prof(k - 1, h));\n      condition(shown === c);\n    }\n    return h;\n  });\n});\n\n// Prof at depth k with hidden die h returns a distribution over colors\nvar prof = mem(function(k, h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    // Mia at depth k shown c guesses h; her guess is sampled from her inferred dist\n    var guess = sample(mia(k, c));\n    condition(guess === h);\n    return c;\n  });\n});\n\nvar model = function() {\n  // Mia at depth 3 shown green: uniform prior over dice, condition on\n  // Prof at depth 2 with that die choosing to show green\n  var h = uniformDraw(dice);\n  var shown = sample(prof(2, h));\n  condition(shown === 'green');\n  return h;\n};\n```",
+   "usage": {
+    "completion_tokens": 6016,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5282
+    },
+    "prompt_tokens": 969,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 6985
+   },
+   "latency_s": 64.98,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:04:02-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Mia at depth k shown color c returns a distribution over dice\nvar mia = mem(function(k, c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    if (k === 0) {\n      // condition on the hidden die producing color c on a roll\n      var roll = categorical({\n        vs: colors,\n        ps: [probs[h].red, probs[h].green, probs[h].blue]\n      });\n      condition(roll === c);\n    } else {\n      // condition on Prof at depth k-1 with die h choosing to show c\n      var shown = sample(prof(k - 1, h));\n      condition(shown === c);\n    }\n    return h;\n  });\n});\n\n// Prof at depth k with hidden die h returns a distribution over colors\nvar prof = mem(function(k, h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    // Mia at depth k shown c guesses h; her guess is sampled from her inferred dist\n    var guess = sample(mia(k, c));\n    condition(guess === h);\n    return c;\n  });\n});\n\nvar model = function() {\n  // Mia at depth 3 shown green: uniform prior over dice, condition on\n  // Prof at depth 2 with that die choosing to show green\n  var h = uniformDraw(dice);\n  var shown = sample(prof(2, h));\n  condition(shown === 'green');\n  return h;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: prof is not defined (line 18)",
+    "seconds": 0.24
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: prof is not defined (line 18)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The issue is that WebPPL doesn't support mutual recursion between two separately-declared `var` bindings (forward references fail). I'll consolidate both agents into a single self-referential `mem`'d function that dispatches by role. Self-recursion works fine in WebPPL.\n\nI also switched from \"sample then condition on equality\" to `observe(dist, value)`, which is cleaner and equivalent:\n- Mia depth 0: observe color `c` from the die's color distribution\n- Mia depth k≥1: observe `c` from `prof(k-1, h)`'s distribution  \n- Prof depth k: observe Mia's guess being `h` from `mia(k, c)`'s distribution\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Single self-referential function dispatching by role to avoid mutual\n// recursion between separately-declared bindings (which WebPPL disallows).\nvar agent = mem(function(role, k, x) {\n  return Infer({method: 'enumerate'}, function() {\n    if (role === 'mia') {\n      // x is the color shown to Mia\n      var c = x;\n      var h = uniformDraw(dice);\n      if (k === 0) {\n        // Mia depth 0: condition on the hidden die producing c on a roll\n        observe(Categorical({\n          vs: colors,\n          ps: [probs[h].red, probs[h].green, probs[h].blue]\n        }), c);\n      } else {\n        // Mia depth k>=1: condition on Prof at depth k-1 with die h showing c\n        observe(agent('prof', k - 1, h), c);\n      }\n      return h;\n    } else {\n      // x is the hidden die h that the professor holds\n      var cc = uniformDraw(colors);\n      // Prof at depth k: condition on Mia at depth k shown cc guessing h\n      observe(agent('mia', k, cc), x);\n      return cc;\n    }\n  });\n});\n\nvar model = function() {\n  // Mia at depth 3 shown green:\n  // uniform prior over dice, condition on Prof at depth 2 with that die showing green\n  var h = uniformDraw(dice);\n  observe(agent('prof', 2, h), 'green');\n  return h;\n};\n```",
+   "usage": {
+    "completion_tokens": 12056,
+    "completion_tokens_details": {
+     "reasoning_tokens": 11406
+    },
+    "prompt_tokens": 1771,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 13827
+   },
+   "latency_s": 133.4,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:05:07-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Single self-referential function dispatching by role to avoid mutual\n// recursion between separately-declared bindings (which WebPPL disallows).\nvar agent = mem(function(role, k, x) {\n  return Infer({method: 'enumerate'}, function() {\n    if (role === 'mia') {\n      // x is the color shown to Mia\n      var c = x;\n      var h = uniformDraw(dice);\n      if (k === 0) {\n        // Mia depth 0: condition on the hidden die producing c on a roll\n        observe(Categorical({\n          vs: colors,\n          ps: [probs[h].red, probs[h].green, probs[h].blue]\n        }), c);\n      } else {\n        // Mia depth k>=1: condition on Prof at depth k-1 with die h showing c\n        observe(agent('prof', k - 1, h), c);\n      }\n      return h;\n    } else {\n      // x is the hidden die h that the professor holds\n      var cc = uniformDraw(colors);\n      // Prof at depth k: condition on Mia at depth k shown cc guessing h\n      observe(agent('mia', k, cc), x);\n      return cc;\n    }\n  });\n});\n\nvar model = function() {\n  // Mia at depth 3 shown green:\n  // uniform prior over dice, condition on Prof at depth 2 with that die showing green\n  var h = uniformDraw(dice);\n  observe(agent('prof', 2, h), 'green');\n  return h;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: agent is not defined (line 15)",
+    "seconds": 0.23
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: agent is not defined (line 15)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The issue is that WebPPL doesn't allow forward references in `var` bindings—even self-references. I'll fix this by explicitly defining each depth level in order, with each function only referencing previously defined functions. No recursion needed since depth 3 only requires levels 0, 1, and 2.\n\n```javascript\nvar dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Mia at depth 0 shown color c: uniform over dice, observe c from die's color distribution\nvar mia0 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(Categorical({\n      vs: colors,\n      ps: [probs[h].red, probs[h].green, probs[h].blue]\n    }), c);\n    return h;\n  });\n});\n\n// Prof at depth 0 with die h: uniform over colors, observe Mia depth 0 guessing h\nvar prof0 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia0(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 1 shown color c: uniform over dice, observe Prof depth 0 with h showing c\nvar mia1 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(prof0(h), c);\n    return h;\n  });\n});\n\n// Prof at depth 1 with die h: uniform over colors, observe Mia depth 1 guessing h\nvar prof1 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia1(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 2 shown color c: uniform over dice, observe Prof depth 1 with h showing c\nvar mia2 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(prof1(h), c);\n    return h;\n  });\n});\n\n// Prof at depth 2 with die h: uniform over colors, observe Mia depth 2 guessing h\nvar prof2 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia2(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 3 shown green: uniform over dice, observe Prof depth 2 with h showing green\nvar model = function() {\n  var h = uniformDraw(dice);\n  observe(prof2(h), 'green');\n  return h;\n};\n```",
+   "usage": {
+    "completion_tokens": 7964,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7238
+    },
+    "prompt_tokens": 2489,
+    "prompt_tokens_details": {
+     "cached_tokens": 1536
+    },
+    "total_tokens": 10453
+   },
+   "latency_s": 75.81,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:07:21-05:00",
+   "code": "var dice = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Epsilon\"];\nvar colors = [\"red\", \"green\", \"blue\"];\n\nvar probs = {\n  Alpha:   {red: 0,    green: 0.3,  blue: 0.7},\n  Beta:    {red: 0.05, green: 0.35, blue: 0.6},\n  Gamma:   {red: 0.25, green: 0.6,  blue: 0.15},\n  Delta:   {red: 0.1,  green: 0.75, blue: 0.15},\n  Epsilon: {red: 0.1,  green: 0.7,  blue: 0.2}\n};\n\n// Mia at depth 0 shown color c: uniform over dice, observe c from die's color distribution\nvar mia0 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(Categorical({\n      vs: colors,\n      ps: [probs[h].red, probs[h].green, probs[h].blue]\n    }), c);\n    return h;\n  });\n});\n\n// Prof at depth 0 with die h: uniform over colors, observe Mia depth 0 guessing h\nvar prof0 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia0(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 1 shown color c: uniform over dice, observe Prof depth 0 with h showing c\nvar mia1 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(prof0(h), c);\n    return h;\n  });\n});\n\n// Prof at depth 1 with die h: uniform over colors, observe Mia depth 1 guessing h\nvar prof1 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia1(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 2 shown color c: uniform over dice, observe Prof depth 1 with h showing c\nvar mia2 = mem(function(c) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(dice);\n    observe(prof1(h), c);\n    return h;\n  });\n});\n\n// Prof at depth 2 with die h: uniform over colors, observe Mia depth 2 guessing h\nvar prof2 = mem(function(h) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = uniformDraw(colors);\n    observe(mia2(c), h);\n    return c;\n  });\n});\n\n// Mia at depth 3 shown green: uniform over dice, observe Prof depth 2 with h showing green\nvar model = function() {\n  var h = uniformDraw(dice);\n  observe(prof2(h), 'green');\n  return h;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.8,
+    "candidate_top": [
+     [
+      "\"Delta\"",
+      0.288307
+     ],
+     [
+      "\"Epsilon\"",
+      0.266266
+     ],
+     [
+      "\"Gamma\"",
+      0.154415
+     ],
+     [
+      "\"Alpha\"",
+      0.146461
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.14646109656508596,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.8,
+  "candidate_top": [
+   [
+    "\"Delta\"",
+    0.288307
+   ],
+   [
+    "\"Epsilon\"",
+    0.266266
+   ],
+   [
+    "\"Gamma\"",
+    0.154415
+   ],
+   [
+    "\"Alpha\"",
+    0.146461
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.14646109656508596,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 0.35,
+   "candidate_top": [
+    [
+     "\"Delta\"",
+     0.288307
+    ],
+    [
+     "\"Epsilon\"",
+     0.266266
+    ],
+    [
+     "\"Gamma\"",
+     0.154415
+    ],
+    [
+     "\"Alpha\"",
+     0.146461
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.146461
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "seed": "S43",
+ "source": "materials/problang/chapters/05-vagueness.md, lines 284-499 (Application 2: Inferring the comparison class, up to the end of the full model's code block)",
+ "source_file": "materials/problang/chapters/05-vagueness.md",
+ "original": "#### Application 2: Inferring the comparison class\n\nImplicit in the adjectives model from reft:lassitergoodman2013 is an awareness of the relevant comparison class: expensive for a watch vs. for a sweater. But what if we don't know what the relevant comparison class is? Take the adjective *tall*: if I tell you John is a basketball player and he is tall, you probably infer that the comparison class is the superordinate category of all people. Similarly, if I tell you that John is a gymnast and tall, you probably infer that he is short compared to all people. But if I tell you that John is a soccer player and tall/short, you might instead infer that John is tall/short just for the subordinate category of soccer players. In an attempt to formalize the reasoning that goes into this inference, [Tessler et al. (2017)](http://stanford.edu/~mtessler/papers/Tessler2017-cogsci-submitted.pdf) augment the basic adjectives model to include uncertainty about the relevant comparison class: superordinate (e.g., compared to all people) or subordinate (e.g., compared to gymnasts or soccer players or basketball players).\n\nThis reasoning depends crucially on our prior knowledge about the relevant categories. To model this knowledge, we'll need to intelligently simulate various categories: the heights of all people, the heights of gymnasts, the heights of soccer players, and the heights of basketball players.\n\n~~~~\n// helper function\nvar exp = function(x){return Math.exp(x)}\n\n// for discretization\nvar binParam = 5;\n\n// information about the superordinate category prior\n// e.g., the height distribution for all people\nvar superordinate = {mu: 0, sigma: 1};\n\n// calculate the range in pre-defined steps;\n// these values correspond to possible heights\nvar stateVals = _.range(superordinate.mu - 3 * superordinate.sigma,\n          superordinate.mu + 3 * superordinate.sigma,\n          superordinate.sigma/binParam)\n\n// for each possible height, calculate its probability of occurrence\nvar stateProbs = cache(function(stateParams){\n  return map(function(s){\n    exp(Gaussian(stateParams).score(s))\n  }, stateVals)\n});\n\n// generate a statePrior using the possible heights and their probabilities\nvar generateStatePrior = cache(function(stateParams) {\n  return Infer({\n    model: function(){\n      return categorical({vs: stateVals, ps: stateProbs(stateParams)})\n    }\n  })\n});\n\n// information about the subordinate category priors\nvar subParams = {\n  low: {mu: -1, sigma: 0.5}, // gymnast heights\n  middle: {mu: 0, sigma: 0.5}, // soccer player heights\n  high: {mu: 1, sigma: 0.5} // basketball player heights\n}\n\ndisplay(\"hypothetical height prior for all people\")\nviz.density(generateStatePrior(superordinate))\ndisplay(\"hypothetical height prior for gymnasts\")\nviz.density(generateStatePrior(subParams[\"low\"]))\ndisplay(\"hypothetical height prior for soccer players\")\nviz.density(generateStatePrior(subParams[\"middle\"]))\ndisplay(\"hypothetical height prior for basketball players\")\nviz.density(generateStatePrior(subParams[\"high\"]))\n\n~~~~\n\n> **Exercise**: Try altering the `subParams` to generate different subordinate category priors.\n\nWe can add these state priors to the basic adjectives model, together with a lifted variable concerning the comparison class. Now, the pragmatic listener $$L_1$$ is told the relevant subordinate category (e.g., *John is a basketball player*) and hears the utterance with the scalar adjective (i.e., *John is tall*). On the basis of this information, $$L_1$$ jointly infers the state (i.e., John's height) and the relevant comparison class the speaker intended (e.g., *tall for all people* vs. *tall for a basketball player*).\n\n\n~~~~\n///fold:\n// helper function\nvar exp = function(x){return Math.exp(x)}\n\n// for discretization\nvar binParam = 3;\n\n// information about the superordinate category prior\n// e.g., the height distribution for all people\nvar superordinate_params = {mu: 0, sigma: 1};\n\n// calculate the range in pre-defined steps;\n// these values correspond to possible heights\nvar stateVals = _.range(superordinate_params.mu - 3 * superordinate_params.sigma,\n                        superordinate_params.mu + 3 * superordinate_params.sigma,\n                        superordinate_params.sigma/binParam)\n\n// for each possible height, calculate its probability of occurrence\nvar stateProbs = cache(function(stateParams){\n  return map(function(s){\n    exp(Gaussian(stateParams).score(s))\n  }, stateVals)\n});\n\n// generate a statePrior using the possible heights and their probabilities\nvar generateStatePrior = cache(function(stateParams) {\n  return Infer({\n    model: function(){\n      return categorical({vs: stateVals, ps: stateProbs(stateParams)})\n    }\n  })\n});\n\n// generate the uniform threshold prior\nvar thresholdBins ={\n  positive: map(function(x){\n    return  x - (1/(binParam*2));\n  }, sort(stateVals)),\n  negative: map(function(x){\n    return  x + (1/(binParam*2));\n  }, sort(stateVals))\n};\n\nvar thresholdPrior = cache(function(form){\n  return Infer({\n    model: function() { return uniformDraw(thresholdBins[form]) }\n  });\n});\n///\n\n// information about the superordinate category priors\nvar subParams = {\n  gymnasts: {mu: -1, sigma: 0.5}, // gymnast heights\n  soccerPlayers: {mu: 0, sigma: 0.5}, // soccer player heights\n  basketballPlayers: {mu: 1, sigma: 0.5} // basketball player heights\n}\n\n// possible utterances can be either positive (tall) or negative (short) or a null utterance\nvar utterances = [\"tall\", \"short\", \"silence\"]\n\n// meaning function for utterances\nvar meaning = function(utterance, state, thresholds) {\n  utterance == \"tall\" ? state > thresholds.tall :\n  utterance == \"short\" ? state < thresholds.short :\n  true\n}\n\n// assume a uniform prior over comparison classes\nvar classPrior = Infer({\n  model: function(){return uniformDraw([\"subordinate\", \"superordinate\"])}\n});\n\n// set speaker optimality\nvar alpha = 5;\n\nvar literalListener = cache(\n  function(utterance, thresholds, comparisonClass) {\n    Infer({model: function(){\n      var StatePrior = generateStatePrior(comparisonClass)\n      var state = sample(StatePrior);\n      var m = meaning(utterance, state, thresholds);\n      condition(m);\n      return state;\n    }})\n  }, 10000 // limit cache size\n)\n\nvar speaker1 = cache(\n  function(state, thresholds, comparisonClass) {\n    Infer({model: function(){\n      var utterance = uniformDraw(utterances);\n      var L0 = literalListener(utterance, thresholds, comparisonClass);\n      factor( alpha * L0.score(state) );\n      return utterance;\n    }})\n  }, 10000 // limit cache size\n)\n\nvar pragmaticListener = cache(function(utterance, subordinate_params) {\n  Infer({model: function(){\n\n    var statePrior = generateStatePrior(subordinate_params);\n    var state = sample(statePrior);\n    // separate thresholds for positive adjective and negative adjective\n    var thresholds = {\n      tall: sample(thresholdPrior(\"positive\")),\n      short: sample(thresholdPrior(\"negative\"))\n    }\n\n    // uncertainty about the comparison class (superordinate vs. subordinate)\n    var c = sample(classPrior)\n    var comparisonClass = c == \"subordinate\" ? subordinate_params : superordinate_params\n\n    var S1 = speaker1(state, thresholds, comparisonClass);\n    observe(S1, utterance);\n\n    return { comparisonClass: c, state : state }\n  }})\n}, 10000 // limit cache size\n                             )\n\n// the possible experiment conditions:\n// you hear that someone is a member of a subordinate category\n// then you are told that they are tall/short;\n// the task is to figure out the implicit comparison class\nvar exptConditions = [\n  {utt: \"tall\", sub: \"basketballPlayers\"},\n  {utt: \"short\", sub: \"basketballPlayers\"},\n  {utt: \"tall\", sub: \"soccerPlayers\"},\n  {utt: \"short\", sub: \"soccerPlayers\"},\n  {utt: \"tall\",  sub: \"gymnasts\"},\n  {utt: \"short\", sub: \"gymnasts\"}\n];\n\n// generate structure predictions by mapping through the experiment conditions\nvar L1predictions = map(function(stim){\n  var L1posterior = pragmaticListener(stim.utt, subParams[stim.sub])\n  return {\n    utterance: stim.utt,\n    \"P(superordinate comparison class)\": exp(marginalize(L1posterior, \"comparisonClass\").score(\"superordinate\")),\n    \"subordinate category\": stim.sub,\n    model: \"L1\"\n  }\n}, exptConditions)\n\ndisplay(\"the basketball player is tall\")\ndisplay(\"--> height = \" + expectation(marginalize(pragmaticListener(\"tall\",{mu: 1, sigma: 0.5}), \"state\")))\ndisplay(\"the basketball player is short\")\ndisplay(\"--> height = \" + expectation(marginalize(pragmaticListener(\"short\",{mu: 1, sigma: 0.5}), \"state\")))\n\ndisplay(\"probability of superordinate comparison class (i.e., tall for all people)\")\nviz.bar(L1predictions, {groupBy: \"subordinate category\"})\n~~~~",
+ "question": "In the full model above (the last code block), for the condition {utt: \"tall\", sub: \"basketballPlayers\"}, what is the pragmatic listener's probability that the comparison class is \"superordinate\" (tall compared with all people)?",
+ "replacements": [
+  {
+   "old": "{mu: 1, sigma: 0.5}",
+   "count": 4,
+   "param": "subMean, subSd",
+   "new": "{mu: 14/9, sigma: 2/3}",
+   "why": "the source measures heights in standard deviations of all people (all people: mean 0, standard deviation 1), which the first instance writes as 170 and 9 centimeters; its basketball players' mean 184 cm and standard deviation 6 cm are 14/9 and 2/3 in the source's units"
+  },
+  {
+   "old": "var alpha = 5;",
+   "new": "var alpha = 2;",
+   "param": "alpha"
+  },
+  {
+   "old": "uniformDraw([\"subordinate\", \"superordinate\"])",
+   "param": "pSub",
+   "new": "categorical({ps: [0.25, 0.75], vs: [\"subordinate\", \"superordinate\"]})",
+   "why": "uniformDraw gives each comparison class 0.5; the first instance's probability of the subordinate (basketball-player) class is 0.25"
+  }
+ ],
+ "unmapped": {
+  "subMean": "in 'subMean, subSd'",
+  "subSd": "same"
+ },
+ "answer": [
+  {
+   "method": "code",
+   "blocks": [
+    -1
+   ],
+   "model": "sample(pragmaticListener(\"tall\", subParams[\"basketballPlayers\"]))",
+   "query": "function(v) { return v.comparisonClass === 'superordinate' ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "hMin": 143,
+    "hMax": 194,
+    "hStep": 3,
+    "halfStep": 1.5,
+    "mu": 170,
+    "sd": 9,
+    "subMean": 179,
+    "subSd": 4.5,
+    "pSub": 0.5,
+    "alpha": 5
+   },
+   "numbers": {
+    "hMin": 143,
+    "hMax": 194,
+    "hStep": 3,
+    "halfStep": 1.5,
+    "mu": 170,
+    "sd": 9,
+    "subMean": 184,
+    "subSd": 6,
+    "pSub": 0.25,
+    "alpha": 2
+   }
+  }
+ ],
+ "notes": "The first instance writes the source's units in centimeters (mean 170, standard deviation 9, so 3 standard deviations = 27 cm and steps of 1/3 = 3 cm); that is a change of units, and the two models are the same. The -e4n numbers are the first instance's, converted to the source's units. All four copies of the basketball players' parameters (the first code box, subParams and the two display lines) are replaced."
+}

@@ -1,0 +1,16 @@
+PROBLEM:
+Maya has a project to complete before a deadline. Time runs in days numbered from 1 to 10. On day 1, the project is not done and Maya has waited 0 days.
+
+On any day when the project is not done, Maya chooses between two actions: wait, which has utility 0, and work, which has utility -1. If she waits on a day before day 10, then on the next day the project is still not done and she has waited 1 more day. If she works on a day before day 10, the next day is the reward day. On the reward day, Maya has only one action available, which is to relax; that day has utility equal to the project's reward plus -0.1 times the number of days she waited before working, and the process ends after the reward day. If the project is still not done on day 10, Maya again chooses between wait (utility 0) and work (utility -1), but the process ends after day 10 whatever she chooses, so working on day 10 is not followed by a reward day.
+
+Beforehand, the project's reward is equally likely to be any of 0.5, 2, 3, 4, 5, 6, 7, or 8. Maya has a soft-max exponent that beforehand is 4 with probability 0.05, 2 with probability 0.05, 5 with probability 0.4, 3 with probability 0.45, and 1 with probability 0.05. She also discounts future utilities hyperbolically with a discount rate that beforehand is equally likely to be any of 0, 0.5, 1, 2, or 4 (where a discount rate of 0 means no discounting). The reward, the soft-max exponent, and the discount rate are independent beforehand.
+
+Under hyperbolic discounting, a utility that Maya expects to receive d days after the day on which she is deciding counts as that utility times 1 / (1 + rate * d), where rate is her discount rate. The value of an action in a situation (either the project not done with a given number of days waited on a given day, or the reward day) at delay d is the action's utility times 1 / (1 + rate * d), plus, unless the process ends after that day, the expected value at delay d + 1 of the action Maya expects to take in the next situation. Maya is naive: she expects her future self to choose with the same delays she uses now, meaning that in the next situation she expects to take each available action with probability proportional to exp(exponent * that action's value at delay d + 1), and so on for later days, where exponent is her soft-max exponent. When she actually stands in a situation, she takes each available action with probability proportional to exp(exponent * the action's value at delay 0).
+
+We observe that Maya waits on each of the first 8 days and works on the day after them. Consider also a repeat choice: a new choice that Maya makes, by the same decision rule and independently of everything else given the reward, the soft-max exponent, and the discount rate, in the situation in which she was seen to work (the project not done, 8 days waited, on the day after the first 8 days). The repeat choice is not observed.
+
+Given the observations, what is the expected value of the project's reward?
+QUESTION:
+Given the observations, what is the expected value of the project's reward?
+RETURN FORMAT:
+an object {reward: ..., alpha: ..., discount: ..., predictWorkLastMinute: ...}: the project's reward, Maya's soft-max exponent, Maya's discount rate, and predictWorkLastMinute true if the repeat choice is work (false if it is wait)

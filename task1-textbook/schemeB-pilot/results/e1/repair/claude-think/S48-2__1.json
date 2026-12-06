@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S48-2",
+ "level": 3,
+ "category": "process: Balls between two urns until one urn is empty or full",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nProfessor Lin has two glass jars on her desk, which she calls the left jar and the right jar. Together, the two jars hold exactly 13 marbles. At the beginning of her experiment, the left jar contains 1 marble, and the right jar holds all the remaining marbles.\n\nDuring each step of the experiment, Professor Lin picks one of the 13 marbles uniformly at random, with every marble having an equal chance of being selected. She then moves that chosen marble from whichever jar it currently sits in into the other jar. The random selection made at any given step is completely independent of the selections made at all other steps.\n\nThe experiment ends immediately if the left jar ever becomes empty (holding 0 marbles) or becomes full (holding all 13 marbles), and no further steps are taken once this happens. Additionally, Professor Lin will perform at most 20 steps: if after 20 steps the left jar is neither empty nor full, she stops the experiment right there.\n\nWhat is the probability that the process stops because the left jar has become empty?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., steps: ...}: end is the number of marbles in the left jar when the experiment stops (0 to 13), and steps is the number of steps made (0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nProfessor Lin has two glass jars on her desk, which she calls the left jar and the right jar. Together, the two jars hold exactly 13 marbles. At the beginning of her experiment, the left jar contains 1 marble, and the right jar holds all the remaining marbles.\n\nDuring each step of the experiment, Professor Lin picks one of the 13 marbles uniformly at random, with every marble having an equal chance of being selected. She then moves that chosen marble from whichever jar it currently sits in into the other jar. The random selection made at any given step is completely independent of the selections made at all other steps.\n\nThe experiment ends immediately if the left jar ever becomes empty (holding 0 marbles) or becomes full (holding all 13 marbles), and no further steps are taken once this happens. Additionally, Professor Lin will perform at most 20 steps: if after 20 steps the left jar is neither empty nor full, she stops the experiment right there.\n\nWhat is the probability that the process stops because the left jar has become empty?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {end: ..., steps: ...}: end is the number of marbles in the left jar when the experiment stops (0 to 13), and steps is the number of steps made (0 to 20)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "This is an Ehrenfest urn process. The state is the number of marbles in the left jar, and each step picks one of the 13 marbles uniformly at random.\n\n- With probability `left/13` the chosen marble is in the left jar, so the left count decreases by 1.\n- Otherwise the chosen marble is in the right jar, so the left count increases by 1.\n\nThe recursion stops as soon as the left count is 0 or 13, or when 20 steps have been taken. The model returns `{end, steps}`, and the probability of stopping because the left jar became empty is the probability that `end == 0`. Nothing in the problem is an observation, so no `condition` is needed.\n\n```javascript\nvar model = function() {\n  var go = function(left, steps) {\n    if (left == 0 || left == 13 || steps == 20) {\n      return {end: left, steps: steps};\n    }\n    var pickLeft = flip(left / 13);\n    var newLeft = pickLeft ? left - 1 : left + 1;\n    return go(newLeft, steps + 1);\n  };\n  return go(1, 0);\n};\n```",
+   "usage": {
+    "input_tokens": 1005,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 355,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 2.93,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:17:22-05:00",
+   "code": "var model = function() {\n  var go = function(left, steps) {\n    if (left == 0 || left == 13 || steps == 20) {\n      return {end: left, steps: steps};\n    }\n    var pickLeft = flip(left / 13);\n    var newLeft = pickLeft ? left - 1 : left + 1;\n    return go(newLeft, steps + 1);\n  };\n  return go(1, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 1.51,
+    "candidate_top": [
+     [
+      "{\"end\":7,\"steps\":20}",
+      0.367767
+     ],
+     [
+      "{\"end\":5,\"steps\":20}",
+      0.307631
+     ],
+     [
+      "{\"end\":9,\"steps\":20}",
+      0.136113
+     ],
+     [
+      "{\"end\":0,\"steps\":1}",
+      0.076923
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.09647161578488397,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 1.51,
+  "candidate_top": [
+   [
+    "{\"end\":7,\"steps\":20}",
+    0.367767
+   ],
+   [
+    "{\"end\":5,\"steps\":20}",
+    0.307631
+   ],
+   [
+    "{\"end\":9,\"steps\":20}",
+    0.136113
+   ],
+   [
+    "{\"end\":0,\"steps\":1}",
+    0.076923
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.09647161578488397,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

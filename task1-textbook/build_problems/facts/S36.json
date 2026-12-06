@@ -1,0 +1,125 @@
+{
+  "seed": "S36",
+  "title": "Meeting someone who wants to avoid you",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "popularity": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.1,
+        0.3,
+        0.05,
+        0.15,
+        0.4
+      ]
+    },
+    "depth": {
+      "kind": "fixed",
+      "original": 5
+    }
+  },
+  "number_rules": {
+    "constraints": [
+      "len(set(popularity)) == len(popularity)"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Alice and Bob have lost their phones and cannot contact each other. Tonight each of them goes to exactly one of five bars, called A, B, C, D and E."
+    },
+    {
+      "id": "F2",
+      "text": "Both use the same prior over bars, which reflects how popular the bars are: bar A with probability {popularity[0]}, bar B {popularity[1]}, bar C {popularity[2]}, bar D {popularity[3]} and bar E {popularity[4]}."
+    },
+    {
+      "id": "F3",
+      "text": "Alice wants to be at the same bar as Bob. Bob wants to avoid Alice, and Alice knows this. Each reasons about the other to a limited depth, as in F4 to F6."
+    },
+    {
+      "id": "F4",
+      "text": "Bob at depth 0 does not think about Alice: he chooses a bar from the prior of F2."
+    },
+    {
+      "id": "F5",
+      "text": "Alice at depth d (d at least 1) chooses a bar by planning as inference: she draws a bar from the prior and conditions on Bob at depth d - 1 choosing that same bar. So she chooses each bar with probability proportional to its prior probability times the probability that Bob at depth d - 1 chooses it."
+    },
+    {
+      "id": "F6",
+      "text": "Bob at depth d (d at least 1) chooses a bar by planning as inference: he draws a bar from the prior and conditions on Alice at depth d (as in F5) not choosing that bar. So he chooses each bar with probability proportional to its prior probability times one minus the probability that Alice at depth d chooses it."
+    },
+    {
+      "id": "F7",
+      "text": "Alice reasons at depth {depth}."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that Alice, reasoning at depth {depth}, goes to bar A?"
+  },
+  "return_spec": "a string: the bar that Alice at depth {depth} chooses, one of \"A\", \"B\", \"C\", \"D\", \"E\"",
+  "query": "function(v) { return v === \"A\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "Bob wants to avoid Alice and Alice knows it (Bob conditions on Alice not being at his bar), instead of both wanting to meet; this is the setting of the exercise that follows the section's code, which asks how the predictions change as the reasoning depth grows",
+      "why": "in the section's coordination game Alice at depth d chooses each bar with probability proportional to its prior probability raised to the power 2d, so raising the depth (the scaling knob named by the seed's note) drives the key answer to almost exactly 1 for the most popular bar; the exercise's avoidance setting keeps the same recursion and the same code (only Bob's condition changes) and does not collapse; the exercise's other questions (Alice not knowing that Bob avoids her, reasoning that stops at random) are different situations and are left out (only the first situation is kept, Yibo 2026-11-23)"
+    },
+    {
+      "kind": "scale",
+      "what": "there are five bars (A to E) instead of two, and Alice reasons at depth {depth} instead of 10",
+      "why": "the seed's target is tier T4 (CONSTRUCTION_PLAN.md section 3, T4 line 300), but this recursion settles quickly: with the drawn prior, the answer at depth 31 (310 table cells) is already within the 2% grading tolerance of the answer at depth 4, so deeper levels would be counted as work without changing the answer. The depth is therefore set by a rule: the largest depth at which stopping one level earlier changes the answer by more than 2% (depth 5: depth 4 is about 3% away, while depth 6 is within 2% of depth 5). The problem then has 10 tables of 5 bars, 50 in all, and lands in T3, like S15 (Claude, 2026-11-28, under Yibo's authorisation for single problems). With two bars the avoidance recursion only alternates (Alice at every even depth is at each bar with probability exactly 1/2), so more bars are needed; five is the most bars whose prior probabilities can all differ on the 0.05 grid"
+    },
+    {
+      "kind": "renumber",
+      "what": "the source's prior (popular bar 0.55, unpopular bar 0.45) becomes a prior over five bars drawn by the number rules, with all five probabilities different",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the five bars are new, so the prior has no source numbers; different probabilities avoid ties between bars, which would be an easy symmetry"
+    },
+    {
+      "kind": "other",
+      "what": "the pilot problem H09 drawn for this seed (a hider and a seeker with four boxes) is used only as a reference; the fact list follows the agentmodels source (Alice, Bob, bars, Alice's depth d uses Bob's depth d - 1 and Bob's depth d uses Alice's depth d)",
+      "why": "drawn pilot problems are built from the textbook model they adapted (CONSTRUCTION_PLAN.md section 5, 2026-11-21)"
+    }
+  ],
+  "knobs": {
+    "normalizations": 10,
+    "table_cells": 5
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (50 in 10 normalizations: Alice at depths 1 to 5 and Bob at depths 0 to 4, each a table of 5 bars; Bob at depth 0 is the prior itself, and without it the count is 45), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:43:52",
+    "draws": 6,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {
+      "constraint failed": 5
+    }
+  },
+  "source_extra": [
+    {
+      "file": "materials/agentmodels/chapters/7-multi-agent.md",
+      "lines": [
+        11,
+        105
+      ],
+      "why": "the Schelling coordination section with its depth-limited recursion and the exercise (Bob avoids Alice, Alice knows it; how predictions change with depth) that the fact list follows"
+    }
+  ]
+}

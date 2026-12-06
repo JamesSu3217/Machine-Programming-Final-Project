@@ -1,0 +1,90 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S67-2",
+ "level": 3,
+ "category": "nested: A second offer after a rejection",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara and Jon are playing the ultimatum game for a pot of 10 dollars. In each round, Mara, acting as the proposer, must offer Jon a whole number of dollars x, where x can be any integer from 0 to 10. If Jon accepts the offer, he receives x dollars and Mara keeps the remaining 10 - x dollars. If Jon rejects the offer, neither of them receives anything for that round.\n\nJon's behavior is governed by a personal spitefulness parameter called alpha. When offered x dollars, Jon accepts with probability (x / 10) raised to the power alpha. This means an offer of 0 is always rejected and an offer of 10 is always accepted. For any fixed value of alpha, Jon's acceptance decisions across different rounds are independent of one another.\n\nMara does not know Jon's alpha. Before the game begins, she believes alpha is equally likely to be one of 24 equally spaced numbers ranging from 0.5 to 5. The smallest of these numbers is 0.5, the largest is 5, and each successive number exceeds the previous one by (5 - 0.5) / (24 - 1).\n\nIn the first round, Mara offered Jon 7 dollars, and Jon rejected the offer. Mara then updates her belief about alpha using Bayes' rule, conditioning on this rejection.\n\nA second round is then played with the same Jon, meaning the same alpha applies. To decide her second offer, Mara proceeds in two steps. First, she draws a single value of alpha from her updated belief after the first round. Second, treating that drawn value as Jon's true alpha, she selects her offer using a soft maximizer rule. Under this rule, each possible offer x from 0 to 10 begins equally likely and is then weighted by the expected value of e raised to the power of Mara's reward, where her reward is 10 - x if Jon accepts and 0 if Jon rejects. Thus, the probability that Mara chooses offer x is proportional to p * e^(10 - x) + (1 - p), where p = (x / 10) raised to the power alpha is the probability Jon accepts.\n\nWhat is the expected number of dollars Mara offers in the second round?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 10: Mara's offer in the second round\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara and Jon are playing the ultimatum game for a pot of 10 dollars. In each round, Mara, acting as the proposer, must offer Jon a whole number of dollars x, where x can be any integer from 0 to 10. If Jon accepts the offer, he receives x dollars and Mara keeps the remaining 10 - x dollars. If Jon rejects the offer, neither of them receives anything for that round.\n\nJon's behavior is governed by a personal spitefulness parameter called alpha. When offered x dollars, Jon accepts with probability (x / 10) raised to the power alpha. This means an offer of 0 is always rejected and an offer of 10 is always accepted. For any fixed value of alpha, Jon's acceptance decisions across different rounds are independent of one another.\n\nMara does not know Jon's alpha. Before the game begins, she believes alpha is equally likely to be one of 24 equally spaced numbers ranging from 0.5 to 5. The smallest of these numbers is 0.5, the largest is 5, and each successive number exceeds the previous one by (5 - 0.5) / (24 - 1).\n\nIn the first round, Mara offered Jon 7 dollars, and Jon rejected the offer. Mara then updates her belief about alpha using Bayes' rule, conditioning on this rejection.\n\nA second round is then played with the same Jon, meaning the same alpha applies. To decide her second offer, Mara proceeds in two steps. First, she draws a single value of alpha from her updated belief after the first round. Second, treating that drawn value as Jon's true alpha, she selects her offer using a soft maximizer rule. Under this rule, each possible offer x from 0 to 10 begins equally likely and is then weighted by the expected value of e raised to the power of Mara's reward, where her reward is 10 - x if Jon accepts and 0 if Jon rejects. Thus, the probability that Mara chooses offer x is proportional to p * e^(10 - x) + (1 - p), where p = (x / 10) raised to the power alpha is the probability Jon accepts.\n\nWhat is the expected number of dollars Mara offers in the second round?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer from 0 to 10: Mara's offer in the second round\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Prior over alpha: 24 equally spaced values from 0.5 to 5\n  var alphas = map(function(i) {\n    return 0.5 + i * (5 - 0.5) / (24 - 1);\n  }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);\n  \n  var alpha = uniformDraw(alphas);\n  \n  // Round 1: Mara offered 7, Jon rejected\n  // Jon accepts offer x with probability (x/10)^alpha\n  var pAccept7 = Math.pow(7 / 10, alpha);\n  observe(Bernoulli({p: pAccept7}), false);  // rejection\n  \n  // Round 2: Mara samples alpha from posterior, then soft-maximizes\n  var offers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n  var weights = map(function(x) {\n    var p = Math.pow(x / 10, alpha);\n    return p * Math.exp(10 - x) + (1 - p);\n  }, offers);\n  \n  // Soft maximizer: each offer starts equally likely, then weighted\n  // probability proportional to (1/11) * weight, which is proportional to weight\n  var totalWeight = sum(weights);\n  var probs = map(function(w) { return w / totalWeight; }, weights);\n  \n  return categorical({vs: offers, ps: probs});\n};\n```",
+   "usage": {
+    "completion_tokens": 386,
+    "prompt_tokens": 885,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 1271
+   },
+   "latency_s": 4.11,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:33:45-05:00",
+   "code": "var model = function() {\n  // Prior over alpha: 24 equally spaced values from 0.5 to 5\n  var alphas = map(function(i) {\n    return 0.5 + i * (5 - 0.5) / (24 - 1);\n  }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);\n  \n  var alpha = uniformDraw(alphas);\n  \n  // Round 1: Mara offered 7, Jon rejected\n  // Jon accepts offer x with probability (x/10)^alpha\n  var pAccept7 = Math.pow(7 / 10, alpha);\n  observe(Bernoulli({p: pAccept7}), false);  // rejection\n  \n  // Round 2: Mara samples alpha from posterior, then soft-maximizes\n  var offers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n  var weights = map(function(x) {\n    var p = Math.pow(x / 10, alpha);\n    return p * Math.exp(10 - x) + (1 - p);\n  }, offers);\n  \n  // Soft maximizer: each offer starts equally likely, then weighted\n  // probability proportional to (1/11) * weight, which is proportional to weight\n  var totalWeight = sum(weights);\n  var probs = map(function(w) { return w / totalWeight; }, weights);\n  \n  return categorical({vs: offers, ps: probs});\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.69,
+    "candidate_top": [
+     [
+      "3",
+      0.179057
+     ],
+     [
+      "2",
+      0.163622
+     ],
+     [
+      "4",
+      0.16329
+     ],
+     [
+      "5",
+      0.131271
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 4.005991892473432,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.69,
+  "candidate_top": [
+   [
+    "3",
+    0.179057
+   ],
+   [
+    "2",
+    0.163622
+   ],
+   [
+    "4",
+    0.16329
+   ],
+   [
+    "5",
+    0.131271
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 4.005991892473432,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

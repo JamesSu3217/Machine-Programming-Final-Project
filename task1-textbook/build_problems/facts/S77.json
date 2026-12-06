@@ -1,0 +1,156 @@
+{
+  "seed": "S77",
+  "title": "Two tries to find the treasure square",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "size": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "T": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "slip": {
+      "kind": "probability",
+      "original": 0.1,
+      "value": 0.2
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1000,
+      "min": 1,
+      "max": 5,
+      "value": 5
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A grid has {size} by {size} squares and no walls: x = 0 or 1 from west to east and y = 0 or 1 from south to north."
+    },
+    {
+      "id": "F2",
+      "text": "On every square an agent can choose any of four moves: left (x minus one), right (x plus one), up (y plus one) or down (y minus one). A chosen move is carried out with probability 1 - {slip}; with probability {slip} the agent slips and instead makes one of the two sideways moves (up or down for a chosen left or right, left or right for a chosen up or down), each of the two equally likely. A move that would leave the grid keeps the agent on its square."
+    },
+    {
+      "id": "F3",
+      "text": "Exactly one square holds a reward of 1; every other square gives 0. In fact the reward square is x = 1, y = 1. The agent does not know this: before the first episode it believes each of the four squares (its start square included) equally likely to be the reward square."
+    },
+    {
+      "id": "F4",
+      "text": "The agent plays two episodes. Each episode starts with the agent on x = 0, y = 0 and consists of {T} - 1 moves. In an episode the agent receives the reward of every square it stands on: the start square and the square reached by each move (a square stood on twice counts twice). The episode ends after its last move."
+    },
+    {
+      "id": "F5",
+      "text": "At the start of each episode the agent draws a goal square from its current belief about the reward square and, for the whole episode, acts as if the reward were on that goal square: its goal-based reward of a square is 1 on the goal square and 0 elsewhere. The value of a move in a situation (its actual square and the number of moves still to make, this one included) is the goal-based reward of its current square plus the expected value, over where the move takes it (slips included), of what follows: the goal-based reward of that square if no moves are left, otherwise the value of the move it expects to choose there, averaged over that choice."
+    },
+    {
+      "id": "F6",
+      "text": "In every situation, real or imagined in its plan, the agent chooses each of the four moves with probability proportional to exp({alpha} times the move's value, F5), and it expects to choose this way later too."
+    },
+    {
+      "id": "F7",
+      "text": "After each move the agent sees the reward of the square it reached (0 or 1) and updates its belief by Bayes' rule. In this update it uses the move it chose and the reward it saw, but not which square it actually reached: its belief is a joint belief about its own square and the reward square, which starts with its square known to be the start square. Each update moves the square part on by the chosen move with the slip probabilities of F2, keeps only the combinations in which the square reached would show the reward seen (given that combination's reward square), and renormalises. The reward of the start square is not used in any update."
+    },
+    {
+      "id": "F8",
+      "text": "The first episode starts with the belief of F3. The second episode starts with the belief about the reward square that the agent holds after the last update of the first episode (with its square again known to be the start square), and the agent draws its new goal square from it. All slips, choices and goal draws are independent of each other except as these rules make them depend."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the expected total reward that the agent receives in the second episode?"
+  },
+  "return_spec": "an object {reward1: ..., reward2: ...}: the total reward (an integer) that the agent receives in the first episode and in the second episode",
+  "query": "function(v) { return v.reward2; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "the 4 x 4 grid with four walls becomes a 2 x 2 grid without walls (start at the bottom left, the true reward square at the top right, as in the source), the time horizon of 8 becomes 3 (two moves per episode), and the 10 episodes become 2",
+      "why": "the seed's note asks for a very small grid and 2 episodes; exact enumeration of the routes multiplies by 12 per move (4 soft-max choices x 3 slip outcomes): two moves in each of two episodes give about 330 thousand paths, three moves about 48 million, beyond 2^22"
+    },
+    {
+      "kind": "renumber",
+      "what": "the slip probability is {slip} instead of 0.1 and the soft-max exponent is {alpha} instead of 1000; the rewards 1 and 0 are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the source's act function uses factor(1000 * eu) (the alpha 100 in its params is never used), which makes the agent almost deterministic"
+    },
+    {
+      "kind": "other",
+      "what": "the agent's prior puts the reward on each square of the grid with equal probability (in the source on each of the 16 squares, walls included)",
+      "why": "the same uniform one-hot prior over all squares on the smaller grid"
+    },
+    {
+      "kind": "other",
+      "what": "the PSRL agent, the MDP planner and the gridworld with slips are written out in F2 to F8 (all four moves always available, sideways slips, staying put at the edge, reward on every square stood on, the episode's goal drawn from the belief)",
+      "why": "the seed's note: the reference program must not use the library, so its rules become facts"
+    },
+    {
+      "kind": "other",
+      "what": "the belief update follows the source's code: it conditions only on the reward seen and the chosen move, and tracks the agent's own square inside the belief (F7); the start square's reward is never used, because an episode starts with the action 'noAction', for which the code skips the update",
+      "why": "the code's observeState returns only the reward and its updateBelief samples the next square from the slips; the chapter's text says the transitions are observed, but the code is what produces the source's runs"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the expected total reward of the second episode, and a program returns the rewards of both episodes",
+      "why": "the source draws the routes of all episodes; with two episodes, the second shows what the agent has learned from the first"
+    },
+    {
+      "kind": "other",
+      "what": "the agent's formal action on the last square of an episode is not stated; the belief updates of F7 also happen during the second episode, but nothing after them is asked",
+      "why": "the action on the last square has no effect (the episode is over), and the updates of the second episode would only matter for a third episode, so they cannot change the answer"
+    }
+  ],
+  "knobs": {
+    "normalizations": 50,
+    "table_cells": 6.12
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations, counted in verify/S77.py: 16 soft-max tables of the 4 moves (4 goal squares x the 4 situations with a move still to choose; the situations with no move left have no choice and no table) and 34 belief updates (each a table over the joint combinations of square and reward square that are still possible), 306 cells in 50 normalizations, written as normalizations times the average table size (Claude, 2026-11-28, after an independent recount; the first note counted 66 tables, including 16 with no choice)",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "number_rules": {
+    "constraints": [],
+    "min_relative_change": 0.2
+  },
+  "source_extra": [
+    {
+      "file": "materials/agentmodels/chapters/3d-reinforcement-learning.md",
+      "lines": [
+        196,
+        222
+      ],
+      "why": "the chapter's description of PSRL and of the gridworld example"
+    },
+    {
+      "file": "materials/webppl-agents/src/environments/makeGridWorldMDP.wppl",
+      "lines": [
+        20,
+        110
+      ],
+      "why": "the library's grid moves: time, staying put at an edge, sideways slips with the noise probability"
+    },
+    {
+      "file": "materials/webppl-agents/src/environments/makeGridWorldPOMDP.wppl",
+      "lines": [
+        70,
+        97
+      ],
+      "why": "the transition used by the code (the gridworld transition, no restaurants here)"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:51:53",
+    "draws": 1,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.39841803850056123,
+    "answer_with_new_numbers": 0.2936403835977384,
+    "rejected_reasons": {}
+  }
+}

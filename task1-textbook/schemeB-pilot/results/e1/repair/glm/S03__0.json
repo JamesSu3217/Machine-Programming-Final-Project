@@ -1,0 +1,113 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S03",
+ "level": 1,
+ "category": "compute: Passengers leaving an elevator",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nFive riders step into an elevator at the lobby of a building: Maya, Dev, Priya, Tomas, and Lena. Once they are aboard, the elevator makes stops at 6 floors. Each of the 5 riders leaves the elevator at exactly one of these 6 floors. For every rider, the floor where they get off is picked at random, and each of the 6 floors is equally likely to be that rider's choice. The choices made by the 5 riders are independent of one another. What is the probability that all the passengers get off at different floors, that is, no two passengers get off at the same floor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of different floors at which at least one of the 5 riders gets off\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nFive riders step into an elevator at the lobby of a building: Maya, Dev, Priya, Tomas, and Lena. Once they are aboard, the elevator makes stops at 6 floors. Each of the 5 riders leaves the elevator at exactly one of these 6 floors. For every rider, the floor where they get off is picked at random, and each of the 6 floors is equally likely to be that rider's choice. The choices made by the 5 riders are independent of one another. What is the probability that all the passengers get off at different floors, that is, no two passengers get off at the same floor?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of different floors at which at least one of the 5 riders gets off\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var riders = [\"Maya\", \"Dev\", \"Priya\", \"Tomas\", \"Lena\"];\n  var numFloors = 6;\n  var choices = map(function(rider) {\n    return randomInteger(numFloors);\n  }, riders);\n  var distinctFloors = uniq(choices);\n  return length(distinctFloors);\n};\n```",
+   "usage": {
+    "completion_tokens": 82,
+    "prompt_tokens": 555,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 637
+   },
+   "latency_s": 1.71,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:17:33-05:00",
+   "code": "var model = function() {\n  var riders = [\"Maya\", \"Dev\", \"Priya\", \"Tomas\", \"Lena\"];\n  var numFloors = 6;\n  var choices = map(function(rider) {\n    return randomInteger(numFloors);\n  }, riders);\n  var distinctFloors = uniq(choices);\n  return length(distinctFloors);\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: uniq is not defined (line 11)",
+    "seconds": 0.56
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: uniq is not defined (line 11)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var riders = [\"Maya\", \"Dev\", \"Priya\", \"Tomas\", \"Lena\"];\n  var numFloors = 6;\n  var choices = map(function(rider) {\n    return randomInteger(numFloors);\n  }, riders);\n  var distinctFloors = filter(\n    function(floor) {\n      return true;\n    },\n    sort(choices)\n  );\n  var numDistinct = reduce(function(prev, curr, i) {\n    if (i === 0) {\n      return 1;\n    }\n    return prev + (curr !== choices[i - 1] ? 1 : 0);\n  }, 0, choices);\n  return numDistinct;\n};\n```",
+   "usage": {
+    "completion_tokens": 152,
+    "prompt_tokens": 706,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 858
+   },
+   "latency_s": 2.29,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:19:43-05:00",
+   "code": "var model = function() {\n  var riders = [\"Maya\", \"Dev\", \"Priya\", \"Tomas\", \"Lena\"];\n  var numFloors = 6;\n  var choices = map(function(rider) {\n    return randomInteger(numFloors);\n  }, riders);\n  var distinctFloors = filter(\n    function(floor) {\n      return true;\n    },\n    sort(choices)\n  );\n  var numDistinct = reduce(function(prev, curr, i) {\n    if (i === 0) {\n      return 1;\n    }\n    return prev + (curr !== choices[i - 1] ? 1 : 0);\n  }, 0, choices);\n  return numDistinct;\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.515432,
+    "detail": null,
+    "seconds": 0.78,
+    "candidate_top": [
+     [
+      "1",
+      0.166667
+     ],
+     [
+      "2",
+      0.166667
+     ],
+     [
+      "3",
+      0.166667
+     ],
+     [
+      "4",
+      0.166667
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.16666666666666669,
+    "abs_error": 0.074074
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.515432,
+  "detail": null,
+  "seconds": 0.78,
+  "candidate_top": [
+   [
+    "1",
+    0.166667
+   ],
+   [
+    "2",
+    0.166667
+   ],
+   [
+    "3",
+    0.166667
+   ],
+   [
+    "4",
+    0.166667
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.16666666666666669,
+  "abs_error": 0.074074
+ },
+ "n_attempts": 2
+}

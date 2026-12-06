@@ -1,0 +1,39 @@
+// S09 Codenames with word similarities (forestdb codenames), the vectors replaced by a table; fifteen words on the
+// board. Numbers come from PARAMS.
+var clues = ["farm", "animal", "bird"];
+var oldWords = ["chicken", "eagle", "pig"];
+var newWords = ["cow", "crow", "duck", "goat", "goose", "hawk", "horse", "owl", "rabbit", "sheep", "swan", "turkey"];
+var words = ["chicken", "cow", "crow", "duck", "eagle", "goat", "goose", "hawk", "horse", "owl", "pig", "rabbit",
+             "sheep", "swan", "turkey"];
+var fit = function(clue, word) {
+  var c = clues.indexOf(clue);
+  return oldWords.indexOf(word) > -1 ? PARAMS.fit[c * 3 + oldWords.indexOf(word)]
+                                     : PARAMS.fitNew[c * 12 + newWords.indexOf(word)];
+};
+var meaning = function(clue, pair) {
+  return all(function(x) { return x; }, map(function(word) { return flip(fit(clue, word)); }, pair));
+};
+var pairs = _.flatten(map(function(i) {
+  return map(function(j) { return [words[i], words[j]]; }, _.range(i + 1, words.length));
+}, _.range(0, words.length)));
+var wordsPrior = function() { return uniformDraw(pairs); };
+var cluePrior = function() { return uniformDraw(clues); };
+var literalListener = dp.cache(function(clue) {
+  return Infer({method: 'enumerate'}, function() {
+    var pair = wordsPrior();
+    condition(meaning(clue, pair));
+    return pair;
+  });
+});
+var speaker = dp.cache(function(pair) {
+  return Infer({method: 'enumerate'}, function() {
+    var clue = cluePrior();
+    factor(PARAMS.alpha * literalListener(clue).score(pair));
+    return clue;
+  });
+});
+var model = function() {
+  var pair = wordsPrior();
+  observe(speaker(pair), "farm");
+  return pair;
+};

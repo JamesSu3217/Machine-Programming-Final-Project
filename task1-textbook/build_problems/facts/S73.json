@@ -1,0 +1,165 @@
+{
+  "seed": "S73",
+  "title": "Waiting for a strong football team",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "fromStrong": {
+      "kind": "simplex",
+      "original": [
+        0.5,
+        0.5,
+        0
+      ],
+      "zero_at": [
+        2
+      ],
+      "value": [
+        0.4,
+        0.6,
+        0.0
+      ]
+    },
+    "fromAverage": {
+      "kind": "simplex",
+      "original": [
+        0.25,
+        0.5,
+        0.25
+      ],
+      "value": [
+        0.1,
+        0.6,
+        0.3
+      ]
+    },
+    "fromWeak": {
+      "kind": "simplex",
+      "original": [
+        0,
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "zero_at": [
+        0
+      ],
+      "value": [
+        0.0,
+        0.45,
+        0.55
+      ]
+    },
+    "years": {
+      "kind": "fixed",
+      "original": 9
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "fromStrong[0]",
+        ">",
+        "fromAverage[0]"
+      ],
+      [
+        "fromStrong[1]",
+        ">",
+        "fromWeak[1]"
+      ],
+      [
+        "fromAverage[1]",
+        ">",
+        "fromWeak[1]"
+      ],
+      [
+        "fromAverage[2]",
+        "<",
+        "fromWeak[2]"
+      ]
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Each year, a school's football team is strong, average or weak."
+    },
+    {
+      "id": "F2",
+      "text": "If a school's team is strong one year, then the next year it is strong with probability {fromStrong[0]}, average with probability {fromStrong[1]}, and never weak."
+    },
+    {
+      "id": "F3",
+      "text": "If a school's team is average one year, then the next year it is strong with probability {fromAverage[0]}, average with probability {fromAverage[1]}, and weak with probability {fromAverage[2]}."
+    },
+    {
+      "id": "F4",
+      "text": "If a school's team is weak one year, then the next year it is never strong, it is average with probability {fromWeak[1]}, and weak with probability {fromWeak[2]}."
+    },
+    {
+      "id": "F5",
+      "text": "Next year's strength depends only on this year's strength, as in F2 to F4, and not on earlier years."
+    },
+    {
+      "id": "F6",
+      "text": "Two schools, X and Y, are followed. This year school X has a strong team and school Y has a weak team. The teams of the two schools change independently of each other."
+    },
+    {
+      "id": "F7",
+      "text": "For each school, its alumni wait for the first strong team after this year: they count the years from this year to the first later year in which the school has a strong team (1 if it is next year). They wait at most {years} years: if none of the next {years} years has a strong team, they stop waiting after {years} years, and the number of years they waited is {years}."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "For school X, which has a strong team this year, what is the expected number of years its alumni wait?"
+  },
+  "return_spec": "an object {x: {years: ..., strong: ...}, y: {years: ..., strong: ...}}: for school X (x) and school Y (y), years is the number of years its alumni wait (1 to {years}) and strong is true if their wait ended with a strong team and false if they stopped after {years} years without one",
+  "query": "function(v) { return v.x.years; }",
+  "changes": [
+    {
+      "kind": "truncate",
+      "what": "the alumni wait at most {years} years (F7); the source's mean times count every year until the next strong team, without a limit",
+      "why": "exact enumeration needs a bounded number of years (the two schools together give about a million paths; enumeration also follows the impossible changes, which have probability 0, so 10 years would already come close to 2^22); this also scales the seed toward tier T3 (CONSTRUCTION_PLAN.md section 3): steps times states is 9 x 3 = 27, far below the T3/T4 line of 300"
+    },
+    {
+      "kind": "renumber",
+      "what": "every row of transition probabilities is drawn anew (F2 to F4); a strong team is still never followed by a weak one and a weak team never by a strong one",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), keeping the source's directions (number_rules.order); the impossible changes of the source stay impossible (zero_at)"
+    },
+    {
+      "kind": "other",
+      "what": "the source's words ('equally likely to have a strong team or average team', 'half the time it is average next year, and if it changes it is just as likely to become strong as weak', '2/3 ... and 1/3') become rows of probabilities",
+      "why": "with new numbers the equalities no longer hold, so each row is stated as numbers"
+    },
+    {
+      "kind": "other",
+      "what": "parts (a) and (b) become two schools in one problem, X (strong this year) and Y (weak this year), followed independently; (a) is the key question and (b) is returned with it",
+      "why": "both parts ask about the same chain from different starting years, so they are quantities of the same situation: both are kept and the first one is the key question (Yibo, 2026-11-23); independence of the two schools is stated so that the joint result has only one reading"
+    },
+    {
+      "kind": "other",
+      "what": "'on the average, how long will it be before it has another strong team' is read as the expected number of years from this year to the first later strong year",
+      "why": "this is the mean first passage (return) time of the source's section, 1 if next year is strong"
+    }
+  ],
+  "knobs": {
+    "steps": 9,
+    "states": 3
+  },
+  "knobs_note": "states = strong, average and weak; steps = the {years} years of waiting (school Y repeats the same computation from another start)",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:46:34",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 4,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {}
+  }
+}

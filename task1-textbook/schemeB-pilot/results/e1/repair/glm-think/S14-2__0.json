@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S14-2",
+ "level": 4,
+ "category": "process: Jumping to larger integers",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is playing a board game called Summit Climb. The board has spaces numbered from 1 to 18, and her token begins on space 1. On each turn, she moves her token to a higher-numbered space, choosing uniformly at random among all the spaces with numbers greater than her current position, up to space 18. Her choices on different turns are completely independent of one another. The moment her token lands on space 18, the game ends. What is the expected number of turns Mara takes to reach space 18?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of turns Mara takes to reach space 18\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is playing a board game called Summit Climb. The board has spaces numbered from 1 to 18, and her token begins on space 1. On each turn, she moves her token to a higher-numbered space, choosing uniformly at random among all the spaces with numbers greater than her current position, up to space 18. Her choices on different turns are completely independent of one another. The moment her token lands on space 18, the game ends. What is the expected number of turns Mara takes to reach space 18?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of turns Mara takes to reach space 18\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar stepsToReach = function(current) {\n  if (current >= 18) {\n    return 0;\n  } else {\n    var next = current + 1 + randomInteger(18 - current);\n    return 1 + stepsToReach(next);\n  }\n};\n\nvar model = function() {\n  return stepsToReach(1);\n};\n```",
+   "usage": {
+    "completion_tokens": 4288,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4212
+    },
+    "prompt_tokens": 536,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 4824
+   },
+   "latency_s": 39.84,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T16:47:17-05:00",
+   "code": "var stepsToReach = function(current) {\n  if (current >= 18) {\n    return 0;\n  } else {\n    var next = current + 1 + randomInteger(18 - current);\n    return 1 + stepsToReach(next);\n  }\n};\n\nvar model = function() {\n  return stepsToReach(1);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.33,
+    "candidate_top": [
+     [
+      "3",
+      0.289558
+     ],
+     [
+      "4",
+      0.244815
+     ],
+     [
+      "2",
+      0.198866
+     ],
+     [
+      "5",
+      0.135979
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 3.4395525226407564,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.33,
+  "candidate_top": [
+   [
+    "3",
+    0.289558
+   ],
+   [
+    "4",
+    0.244815
+   ],
+   [
+    "2",
+    0.198866
+   ],
+   [
+    "5",
+    0.135979
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 3.4395525226407564,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

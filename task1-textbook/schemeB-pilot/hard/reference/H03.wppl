@@ -1,0 +1,37 @@
+var countRed = function(apples) { return filter(function(a) { return a; }, apples).length; };
+var seenRed = function(apples, unseen) {
+  return sum(mapIndexed(function(i, a) { return (i != unseen && a) ? 1 : 0; }, apples));
+};
+var drawApples = function() { return repeat(4, function() { return flip(0.6); }); };
+var meaning = function(words, state) {
+  return words == 'none' ? state == 0 : (words == 'some' ? state > 0 : state == 4);
+};
+var literalListener = mem(function(words) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = countRed(drawApples());
+    condition(meaning(words, state));
+    return state;
+  });
+});
+var belief = mem(function(observed) {
+  return Infer({method: 'enumerate'}, function() {
+    var apples = drawApples();
+    var unseen = randomInteger(4);
+    condition(seenRed(apples, unseen) == observed);
+    return countRed(apples);
+  });
+});
+var speaker = mem(function(observed) {
+  return Infer({method: 'enumerate'}, function() {
+    var words = uniformDraw(['none', 'some', 'all']);
+    var state = sample(belief(observed));
+    condition(sample(literalListener(words)) == state);
+    return words;
+  });
+});
+var model = function() {
+  var apples = drawApples();
+  var unseen = randomInteger(4);
+  observe(speaker(seenRed(apples, unseen)), 'some');
+  return countRed(apples);
+};

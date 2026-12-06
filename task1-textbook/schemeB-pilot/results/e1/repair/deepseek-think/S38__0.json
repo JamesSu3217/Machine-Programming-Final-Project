@@ -1,0 +1,95 @@
+{
+ "mode": "repair",
+ "model": "deepseek-think",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S38",
+ "level": 1,
+ "category": "compute: Lung cancer, TB, or something else?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nA doctor is examining a patient named Marcus. Marcus may be suffering from any of five conditions: lung cancer, with probability 0.45; tuberculosis (TB), with probability 0.15; a cold, with probability 0.05; stomach flu, with probability 0.35; and some other disease, with probability 0.35. Marcus could have more than one of these at the same time, since the five conditions occur independently of one another.\n\nThe doctor is watching for four symptoms: cough, fever, chest pain and shortness of breath. Each condition Marcus has gets one opportunity to bring about each symptom that it is associated with, succeeding with the probability stated for that pairing. A symptom shows up if and only if at least one of these opportunities succeeds: a symptom never appears without a cause, and a condition that is not associated with a symptom never brings it about. Once we know which conditions Marcus has, all of these opportunities are independent of one another.\n\nA cough is brought about by a cold with probability 0.65, by lung cancer with probability 0.35, by TB with probability 0.75, and by the other disease with probability 0.2.\n\nA fever is brought about by a cold with probability 0.15, by stomach flu with probability 0.05, by TB with probability 0.4, and by the other disease with probability 0.45.\n\nChest pain is brought about by lung cancer with probability 0.2, by TB with probability 0.1, and by the other disease with probability 0.4.\n\nShortness of breath is brought about by lung cancer with probability 0.45, by TB with probability 0.2, and by the other disease with probability 0.35.\n\nMarcus has all four symptoms: a cough, a fever, chest pain and shortness of breath. What is the probability that Marcus has lung cancer?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {lungCancer: ..., TB: ...}: lungCancer is true if Marcus has lung cancer, and TB is true if Marcus has TB\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nA doctor is examining a patient named Marcus. Marcus may be suffering from any of five conditions: lung cancer, with probability 0.45; tuberculosis (TB), with probability 0.15; a cold, with probability 0.05; stomach flu, with probability 0.35; and some other disease, with probability 0.35. Marcus could have more than one of these at the same time, since the five conditions occur independently of one another.\n\nThe doctor is watching for four symptoms: cough, fever, chest pain and shortness of breath. Each condition Marcus has gets one opportunity to bring about each symptom that it is associated with, succeeding with the probability stated for that pairing. A symptom shows up if and only if at least one of these opportunities succeeds: a symptom never appears without a cause, and a condition that is not associated with a symptom never brings it about. Once we know which conditions Marcus has, all of these opportunities are independent of one another.\n\nA cough is brought about by a cold with probability 0.65, by lung cancer with probability 0.35, by TB with probability 0.75, and by the other disease with probability 0.2.\n\nA fever is brought about by a cold with probability 0.15, by stomach flu with probability 0.05, by TB with probability 0.4, and by the other disease with probability 0.45.\n\nChest pain is brought about by lung cancer with probability 0.2, by TB with probability 0.1, and by the other disease with probability 0.4.\n\nShortness of breath is brought about by lung cancer with probability 0.45, by TB with probability 0.2, and by the other disease with probability 0.35.\n\nMarcus has all four symptoms: a cough, a fever, chest pain and shortness of breath. What is the probability that Marcus has lung cancer?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {lungCancer: ..., TB: ...}: lungCancer is true if Marcus has lung cancer, and TB is true if Marcus has TB\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var lungCancer = flip(0.45);\n  var tb = flip(0.15);\n  var cold = flip(0.05);\n  var stomachFlu = flip(0.35);\n  var otherDisease = flip(0.35);\n\n  var coughFromCold = flip(0.65);\n  var coughFromLungCancer = flip(0.35);\n  var coughFromTb = flip(0.75);\n  var coughFromOther = flip(0.2);\n\n  var feverFromCold = flip(0.15);\n  var feverFromStomachFlu = flip(0.05);\n  var feverFromTb = flip(0.4);\n  var feverFromOther = flip(0.45);\n\n  var chestPainFromLungCancer = flip(0.2);\n  var chestPainFromTb = flip(0.1);\n  var chestPainFromOther = flip(0.4);\n\n  var shortBreathFromLungCancer = flip(0.45);\n  var shortBreathFromTb = flip(0.2);\n  var shortBreathFromOther = flip(0.35);\n\n  var cough =\n    (cold && coughFromCold) ||\n    (lungCancer && coughFromLungCancer) ||\n    (tb && coughFromTb) ||\n    (otherDisease && coughFromOther);\n\n  var fever =\n    (cold && feverFromCold) ||\n    (stomachFlu && feverFromStomachFlu) ||\n    (tb && feverFromTb) ||\n    (otherDisease && feverFromOther);\n\n  var chestPain =\n    (lungCancer && chestPainFromLungCancer) ||\n    (tb && chestPainFromTb) ||\n    (otherDisease && chestPainFromOther);\n\n  var shortBreath =\n    (lungCancer && shortBreathFromLungCancer) ||\n    (tb && shortBreathFromTb) ||\n    (otherDisease && shortBreathFromOther);\n\n  condition(cough && fever && chestPain && shortBreath);\n\n  return {lungCancer: lungCancer, TB: tb};\n};\n```",
+   "usage": {
+    "prompt_tokens": 858,
+    "completion_tokens": 2371,
+    "total_tokens": 3229,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1914
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 858
+   },
+   "latency_s": 11.67,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:18:48-05:00",
+   "code": "var model = function() {\n  var lungCancer = flip(0.45);\n  var tb = flip(0.15);\n  var cold = flip(0.05);\n  var stomachFlu = flip(0.35);\n  var otherDisease = flip(0.35);\n\n  var coughFromCold = flip(0.65);\n  var coughFromLungCancer = flip(0.35);\n  var coughFromTb = flip(0.75);\n  var coughFromOther = flip(0.2);\n\n  var feverFromCold = flip(0.15);\n  var feverFromStomachFlu = flip(0.05);\n  var feverFromTb = flip(0.4);\n  var feverFromOther = flip(0.45);\n\n  var chestPainFromLungCancer = flip(0.2);\n  var chestPainFromTb = flip(0.1);\n  var chestPainFromOther = flip(0.4);\n\n  var shortBreathFromLungCancer = flip(0.45);\n  var shortBreathFromTb = flip(0.2);\n  var shortBreathFromOther = flip(0.35);\n\n  var cough =\n    (cold && coughFromCold) ||\n    (lungCancer && coughFromLungCancer) ||\n    (tb && coughFromTb) ||\n    (otherDisease && coughFromOther);\n\n  var fever =\n    (cold && feverFromCold) ||\n    (stomachFlu && feverFromStomachFlu) ||\n    (tb && feverFromTb) ||\n    (otherDisease && feverFromOther);\n\n  var chestPain =\n    (lungCancer && chestPainFromLungCancer) ||\n    (tb && chestPainFromTb) ||\n    (otherDisease && chestPainFromOther);\n\n  var shortBreath =\n    (lungCancer && shortBreathFromLungCancer) ||\n    (tb && shortBreathFromTb) ||\n    (otherDisease && shortBreathFromOther);\n\n  condition(cough && fever && chestPain && shortBreath);\n\n  return {lungCancer: lungCancer, TB: tb};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 3.41,
+    "candidate_top": [
+     [
+      "{\"TB\":false,\"lungCancer\":true}",
+      0.425428
+     ],
+     [
+      "{\"TB\":true,\"lungCancer\":true}",
+      0.323638
+     ],
+     [
+      "{\"TB\":true,\"lungCancer\":false}",
+      0.153084
+     ],
+     [
+      "{\"TB\":false,\"lungCancer\":false}",
+      0.09785
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7490658403964557,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 3.41,
+  "candidate_top": [
+   [
+    "{\"TB\":false,\"lungCancer\":true}",
+    0.425428
+   ],
+   [
+    "{\"TB\":true,\"lungCancer\":true}",
+    0.323638
+   ],
+   [
+    "{\"TB\":true,\"lungCancer\":false}",
+    0.153084
+   ],
+   [
+    "{\"TB\":false,\"lungCancer\":false}",
+    0.09785
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7490658403964557,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

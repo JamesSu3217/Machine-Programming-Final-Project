@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S69",
+ "level": 3,
+ "category": "compute: Bertrand's box with four colors",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a box of 10 two-sided cards. Each side is blue, red, green or yellow. The box contains exactly one card for each possible pair of side colors, without regard to which side has which color: blue-blue, blue-red, blue-green, blue-yellow, red-red, red-green, red-yellow, green-green, green-yellow and yellow-yellow.\n\nMaya draws a card, with each of the 10 cards equally likely, and shows you one of its sides, choosing each side with equal probability. If both sides are the same color, you see that color no matter which side she shows. You cannot see the other side, and the side she shows you is blue. Given what you saw, what is the probability that the other side of the card is also blue?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A string: the card Maya drew, written as its two colors joined by a hyphen, in the order blue, red, green, yellow (\"blue-blue\", \"blue-red\", \"blue-green\" and so on, as listed in the problem).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a box of 10 two-sided cards. Each side is blue, red, green or yellow. The box contains exactly one card for each possible pair of side colors, without regard to which side has which color: blue-blue, blue-red, blue-green, blue-yellow, red-red, red-green, red-yellow, green-green, green-yellow and yellow-yellow.\n\nMaya draws a card, with each of the 10 cards equally likely, and shows you one of its sides, choosing each side with equal probability. If both sides are the same color, you see that color no matter which side she shows. You cannot see the other side, and the side she shows you is blue. Given what you saw, what is the probability that the other side of the card is also blue?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A string: the card Maya drew, written as its two colors joined by a hyphen, in the order blue, red, green, yellow (\"blue-blue\", \"blue-red\", \"blue-green\" and so on, as listed in the problem).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model draws one of the 10 cards uniformly, then picks which side to show with equal probability. It conditions on the shown side being blue and returns the card name.\n\nFor a card with two different colors, each side is shown with probability 1/2. For a card with two identical colors, the shown color is that color either way.\n\nThe posterior follows from the likelihood of showing blue for each card:\n- blue-blue: 1\n- blue-red, blue-green, blue-yellow: 1/2 each\n- all other cards: 0\n\nThe total is 1 + 3/2 = 5/2, so P(blue-blue | blue shown) = 1 / (5/2) = 2/5.\n\n```javascript\nvar model = function() {\n  var cards = [\n    [\"blue\",\"blue\"], [\"blue\",\"red\"], [\"blue\",\"green\"], [\"blue\",\"yellow\"],\n    [\"red\",\"red\"], [\"red\",\"green\"], [\"red\",\"yellow\"],\n    [\"green\",\"green\"], [\"green\",\"yellow\"],\n    [\"yellow\",\"yellow\"]\n  ];\n  var card = uniformDraw(cards);\n  var showFirst = flip(0.5);\n  var shown = showFirst ? card[0] : card[1];\n  condition(shown === \"blue\");\n  return card[0] + \"-\" + card[1];\n};\n```",
+   "usage": {
+    "input_tokens": 919,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 408,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 3.08,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:19:41-05:00",
+   "code": "var model = function() {\n  var cards = [\n    [\"blue\",\"blue\"], [\"blue\",\"red\"], [\"blue\",\"green\"], [\"blue\",\"yellow\"],\n    [\"red\",\"red\"], [\"red\",\"green\"], [\"red\",\"yellow\"],\n    [\"green\",\"green\"], [\"green\",\"yellow\"],\n    [\"yellow\",\"yellow\"]\n  ];\n  var card = uniformDraw(cards);\n  var showFirst = flip(0.5);\n  var shown = showFirst ? card[0] : card[1];\n  condition(shown === \"blue\");\n  return card[0] + \"-\" + card[1];\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.76,
+    "candidate_top": [
+     [
+      "\"blue-blue\"",
+      0.4
+     ],
+     [
+      "\"blue-yellow\"",
+      0.2
+     ],
+     [
+      "\"blue-green\"",
+      0.2
+     ],
+     [
+      "\"blue-red\"",
+      0.2
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.39999999999999997,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.76,
+  "candidate_top": [
+   [
+    "\"blue-blue\"",
+    0.4
+   ],
+   [
+    "\"blue-yellow\"",
+    0.2
+   ],
+   [
+    "\"blue-green\"",
+    0.2
+   ],
+   [
+    "\"blue-red\"",
+    0.2
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.39999999999999997,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

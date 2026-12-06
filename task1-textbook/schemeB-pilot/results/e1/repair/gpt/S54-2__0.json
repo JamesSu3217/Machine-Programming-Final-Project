@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "gpt",
+ "model_id": "gpt-6.1-terra",
+ "problem_set": "bench",
+ "problem": "S54-2",
+ "level": 2,
+ "category": "nested: Some of the circles are red",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a board with 10 circular tokens, each either red or black. Before anyone looks, the count of red tokens is equally likely to be any whole number from 0 to 10.\n\nWhen Maya describes the board, she uses one of six quantifier words: \"None\", \"Few\", \"Some\", \"Half\", \"Most\", or \"All\". Each word is literally true exactly for a specific range of red-token counts (inclusive on both ends): \"None\" covers only 0; \"Few\" covers 0 or 1; \"Some\" covers 1 through 10; \"Half\" covers only 5; \"Most\" covers 6 through 10; and \"All\" covers only 10.\n\nMaya has habitual tendencies for these words, even before she sees the board. Her prior probabilities of choosing each word are: \"None\" 0.1, \"Few\" 0.3, \"Some\" 0.1, \"Half\" 0.4, \"Most\" 0.05, and \"All\" 0.05.\n\nA literal-minded listener named Leo, upon hearing Maya say a quantifier word, assigns equal probability to every red-token count for which that word is literally true, and zero probability to all other counts.\n\nMaya never actually counts the tokens. Instead, she perceives a number. For any true red count t, define a perceptual model: for each whole number m from 0 to 10, let the perceptual density profile B_m be a distribution over the whole numbers 0 to 10 where each value q has probability proportional to the density at q of a normal distribution with mean mu and standard deviation 0.4 times mu, where mu equals m when m is greater than 0 and mu equals 0.01 when m equals 0; B_m is normalized over 0 to 10. When the true red count is t, Maya perceives the number p (a whole number from 0 to 10) with probability proportional to B_t(p) times B_(10 - t)(10 - p), reflecting her approximate perception of both the red and the black tokens, normalized over p from 0 to 10.\n\nMaya picks her word as follows. For a true red count t, each combination of a quantifier word Q and a perceived number p receives a weight equal to her prior probability of Q times the probability she perceives p given t times the square of Leo's probability of p upon hearing Q. Only Leo's probability factor is squared; the other two factors are not raised to any power. If Leo's probability of p upon hearing Q is zero, that combination's weight is zero. The probability Maya chooses a particular word Q is the total weight of all combinations involving Q divided by the total weight of all combinations.\n\nA pragmatic listener named Nora knows all of the above. She hears Maya say \"Some of the circles are red\" and, starting from the original prior over red-token counts, works out the true number of red tokens. What is the expected number of red tokens according to Nora?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the true number of red tokens (0 to 10) according to Nora\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya has a board with 10 circular tokens, each either red or black. Before anyone looks, the count of red tokens is equally likely to be any whole number from 0 to 10.\n\nWhen Maya describes the board, she uses one of six quantifier words: \"None\", \"Few\", \"Some\", \"Half\", \"Most\", or \"All\". Each word is literally true exactly for a specific range of red-token counts (inclusive on both ends): \"None\" covers only 0; \"Few\" covers 0 or 1; \"Some\" covers 1 through 10; \"Half\" covers only 5; \"Most\" covers 6 through 10; and \"All\" covers only 10.\n\nMaya has habitual tendencies for these words, even before she sees the board. Her prior probabilities of choosing each word are: \"None\" 0.1, \"Few\" 0.3, \"Some\" 0.1, \"Half\" 0.4, \"Most\" 0.05, and \"All\" 0.05.\n\nA literal-minded listener named Leo, upon hearing Maya say a quantifier word, assigns equal probability to every red-token count for which that word is literally true, and zero probability to all other counts.\n\nMaya never actually counts the tokens. Instead, she perceives a number. For any true red count t, define a perceptual model: for each whole number m from 0 to 10, let the perceptual density profile B_m be a distribution over the whole numbers 0 to 10 where each value q has probability proportional to the density at q of a normal distribution with mean mu and standard deviation 0.4 times mu, where mu equals m when m is greater than 0 and mu equals 0.01 when m equals 0; B_m is normalized over 0 to 10. When the true red count is t, Maya perceives the number p (a whole number from 0 to 10) with probability proportional to B_t(p) times B_(10 - t)(10 - p), reflecting her approximate perception of both the red and the black tokens, normalized over p from 0 to 10.\n\nMaya picks her word as follows. For a true red count t, each combination of a quantifier word Q and a perceived number p receives a weight equal to her prior probability of Q times the probability she perceives p given t times the square of Leo's probability of p upon hearing Q. Only Leo's probability factor is squared; the other two factors are not raised to any power. If Leo's probability of p upon hearing Q is zero, that combination's weight is zero. The probability Maya chooses a particular word Q is the total weight of all combinations involving Q divided by the total weight of all combinations.\n\nA pragmatic listener named Nora knows all of the above. She hears Maya say \"Some of the circles are red\" and, starting from the original prior over red-token counts, works out the true number of red tokens. What is the expected number of red tokens according to Nora?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the true number of red tokens (0 to 10) according to Nora\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var counts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n  var words = [\"None\", \"Few\", \"Some\", \"Half\", \"Most\", \"All\"];\n  var priors = [0.1, 0.3, 0.1, 0.4, 0.05, 0.05];\n\n  var listenerProbability = function(word, p) {\n    return word === \"None\" ? (p === 0 ? 1 : 0) :\n           word === \"Few\"  ? (p <= 1 ? 1 / 2 : 0) :\n           word === \"Some\" ? (p >= 1 ? 1 / 10 : 0) :\n           word === \"Half\" ? (p === 5 ? 1 : 0) :\n           word === \"Most\" ? (p >= 6 ? 1 / 5 : 0) :\n                             (p === 10 ? 1 : 0);\n  };\n\n  var sum = function(xs) {\n    return xs.length === 0 ? 0 : xs[0] + sum(xs.slice(1));\n  };\n\n  var densityProfile = function(m) {\n    var mu = m === 0 ? 0.01 : m;\n    var sigma = 0.4 * mu;\n    var weights = map(function(q) {\n      var z = (q - mu) / sigma;\n      return Math.exp(-0.5 * z * z);\n    }, counts);\n    var total = sum(weights);\n    return map(function(w) { return w / total; }, weights);\n  };\n\n  var wordWeights = function(t) {\n    var red = densityProfile(t);\n    var black = densityProfile(10 - t);\n    var perceptionWeights = map(function(p) {\n      return red[p] * black[10 - p];\n    }, counts);\n    var perceptionTotal = sum(perceptionWeights);\n\n    return map(function(i) {\n      var word = words[i];\n      var weightedPercepts = map(function(p) {\n        var leo = listenerProbability(word, p);\n        return (perceptionWeights[p] / perceptionTotal) * leo * leo;\n      }, counts);\n      return priors[i] * sum(weightedPercepts);\n    }, [0, 1, 2, 3, 4, 5]);\n  };\n\n  var t = uniformDraw(counts);\n  var weights = wordWeights(t);\n  var total = sum(weights);\n  observe(Categorical({\n    vs: words,\n    ps: map(function(w) { return w / total; }, weights)\n  }), \"Some\");\n  return t;\n};\n```",
+   "usage": {
+    "prompt_tokens": 1062,
+    "completion_tokens": 589,
+    "total_tokens": 1651,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 1059,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "latency_s": 7.73,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:10:58-05:00",
+   "code": "var model = function() {\n  var counts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];\n  var words = [\"None\", \"Few\", \"Some\", \"Half\", \"Most\", \"All\"];\n  var priors = [0.1, 0.3, 0.1, 0.4, 0.05, 0.05];\n\n  var listenerProbability = function(word, p) {\n    return word === \"None\" ? (p === 0 ? 1 : 0) :\n           word === \"Few\"  ? (p <= 1 ? 1 / 2 : 0) :\n           word === \"Some\" ? (p >= 1 ? 1 / 10 : 0) :\n           word === \"Half\" ? (p === 5 ? 1 : 0) :\n           word === \"Most\" ? (p >= 6 ? 1 / 5 : 0) :\n                             (p === 10 ? 1 : 0);\n  };\n\n  var sum = function(xs) {\n    return xs.length === 0 ? 0 : xs[0] + sum(xs.slice(1));\n  };\n\n  var densityProfile = function(m) {\n    var mu = m === 0 ? 0.01 : m;\n    var sigma = 0.4 * mu;\n    var weights = map(function(q) {\n      var z = (q - mu) / sigma;\n      return Math.exp(-0.5 * z * z);\n    }, counts);\n    var total = sum(weights);\n    return map(function(w) { return w / total; }, weights);\n  };\n\n  var wordWeights = function(t) {\n    var red = densityProfile(t);\n    var black = densityProfile(10 - t);\n    var perceptionWeights = map(function(p) {\n      return red[p] * black[10 - p];\n    }, counts);\n    var perceptionTotal = sum(perceptionWeights);\n\n    return map(function(i) {\n      var word = words[i];\n      var weightedPercepts = map(function(p) {\n        var leo = listenerProbability(word, p);\n        return (perceptionWeights[p] / perceptionTotal) * leo * leo;\n      }, counts);\n      return priors[i] * sum(weightedPercepts);\n    }, [0, 1, 2, 3, 4, 5]);\n  };\n\n  var t = uniformDraw(counts);\n  var weights = wordWeights(t);\n  var total = sum(weights);\n  observe(Categorical({\n    vs: words,\n    ps: map(function(w) { return w / total; }, weights)\n  }), \"Some\");\n  return t;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.49,
+    "candidate_top": [
+     [
+      "8",
+      0.400802
+     ],
+     [
+      "9",
+      0.327651
+     ],
+     [
+      "2",
+      0.075191
+     ],
+     [
+      "7",
+      0.051878
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 7.373604524689482,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.49,
+  "candidate_top": [
+   [
+    "8",
+    0.400802
+   ],
+   [
+    "9",
+    0.327651
+   ],
+   [
+    "2",
+    0.075191
+   ],
+   [
+    "7",
+    0.051878
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 7.373604524689482,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

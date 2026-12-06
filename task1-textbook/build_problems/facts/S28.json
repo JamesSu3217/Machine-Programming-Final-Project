@@ -1,0 +1,149 @@
+{
+  "seed": "S28",
+  "title": "Which model describes the participants?",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "grid": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1
+      ]
+    },
+    "spins": {
+      "kind": "fixed",
+      "original": 20
+    },
+    "heads": {
+      "kind": "integer",
+      "original": 15,
+      "min": 11,
+      "max": 19,
+      "value": 13
+    },
+    "predict": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "fair": {
+      "kind": "fixed",
+      "original": 0.5
+    },
+    "pSame": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.1
+    },
+    "pObserver": {
+      "kind": "probability",
+      "original": 0.5,
+      "value": 0.95
+    },
+    "data": {
+      "kind": "fixed",
+      "original": [
+        5,
+        10,
+        9,
+        7,
+        0,
+        7,
+        10,
+        5,
+        9,
+        2,
+        0,
+        7,
+        8,
+        6,
+        10,
+        1,
+        0,
+        6,
+        2,
+        1
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A spinner lands heads with an unknown probability p. In an experiment, each participant is told that the spinner was spun {spins} times and landed heads {heads} times, and then predicts how many of the next {predict} spins will land heads."
+    },
+    {
+      "id": "F2",
+      "text": "Observer model: a participant first takes p to be one of {grid[0]}, {grid[1]}, {grid[2]}, {grid[3]}, {grid[4]}, {grid[5]}, {grid[6]}, {grid[7]}, {grid[8]}, {grid[9]} and {grid[10]}, each equally likely; updates this belief by Bayes' rule on the {heads} heads in {spins} spins (spins are independent given p); and then gives a prediction by drawing p from the updated belief and the number of heads in {predict} new independent spins with that p."
+    },
+    {
+      "id": "F3",
+      "text": "Skeptical model: a participant first thinks that, with probability {pSame}, the spinner behaves exactly like a fair coin, so p = {fair}; otherwise p is one of the eleven values of F2, each equally likely. The participant updates this belief by Bayes' rule on the {heads} heads in {spins} spins and predicts as in F2."
+    },
+    {
+      "id": "F4",
+      "text": "A scientist thinks that the observer model describes all the participants with probability {pObserver}, and that the skeptical model describes all of them otherwise. Given the model, the participants' predictions are independent of each other."
+    },
+    {
+      "id": "F5",
+      "text": "The twenty participants' predictions are {data[0]}, {data[1]}, {data[2]}, {data[3]}, {data[4]}, {data[5]}, {data[6]}, {data[7]}, {data[8]}, {data[9]}, {data[10]}, {data[11]}, {data[12]}, {data[13]}, {data[14]}, {data[15]}, {data[16]}, {data[17]}, {data[18]} and {data[19]}."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the scientist, that the observer model is the one that describes the participants?"
+  },
+  "return_spec": "a string: \"observerModel\" or \"skepticalModel\", the model the scientist infers",
+  "query": "function(v) { return v === \"observerModel\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "p takes the eleven values {grid[0]}, {grid[1]}, ..., {grid[10]} with equal probability instead of a uniform distribution on 0 to 1",
+      "why": "the discretization rule for continuous parameters on 0 to 1 (CONSTRUCTION_PLAN.md section 3, 2026-11-22)"
+    },
+    {
+      "kind": "other",
+      "what": "participants predict the number of heads in {predict} spins, as in the source; the problem keeps the source's size",
+      "why": "this seed's target is tier T3 (CONSTRUCTION_PLAN.md section 3); a first version with 20 predicted spins measured 485, above the T4 line of 300 set on 2026-11-24, so the source's 10 spins are kept (255)"
+    },
+    {
+      "kind": "renumber",
+      "what": "{heads} heads in {spins} spins instead of 15; the scientist's prior on the observer model {pObserver} and the skeptical model's probability of a fair-coin spinner {pSame} instead of 0.5 each; the twenty predictions are new",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); each prediction was drawn with a fixed random seed (sha256 of \"20261123:S28:data:i\") by picking one of the eleven values of p uniformly and then a binomial number of heads in {predict} spins (the hash picks p as h mod 11 and a uniform number in [0, 1) from the next twelve decimal digits of h div 11)"
+    },
+    {
+      "kind": "other",
+      "what": "the source's sampled predictive (binomial(p, 10) after observing the spins) is stated as drawing p from the updated belief and then the heads in the new spins",
+      "why": "the same model in plain words"
+    }
+  ],
+  "knobs": {
+    "normalizations": 3,
+    "table_cells": 85
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (255 in 3 normalizations: the observer model's 11 values of p times 11 predictions, the skeptical model's 12 values (the fair spinner and the eleven values) times 11 predictions, and the scientist's 2 models), written as normalizations times the average table size",
+  "numbers_log": {
+    "time": "2026-11-24 21:36:58",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 0,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {}
+  }
+}

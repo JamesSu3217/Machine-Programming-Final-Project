@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S31-2",
+ "level": 3,
+ "category": "nested: What does Sally want from the vending machine?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt the campus snack kiosk, a vending machine has four buttons labeled a, b, c, and d. Each press of a button dispenses exactly one snack at random—a bagel, a cookie, a doughnut, or a muffin—and every press is independent of every other press. Button a produces a bagel with probability 0.55, a cookie with probability 0.05, a doughnut with probability 0.35, and a muffin with probability 0.05. Button b produces a bagel with probability 0.05, a cookie with probability 0.8, a doughnut with probability 0.05, and a muffin with probability 0.1. Button c produces a bagel with probability 0.1, a cookie with probability 0.15, a doughnut with probability 0.55, and a muffin with probability 0.2. Button d produces a bagel with probability 0.15, a cookie with probability 0.1, a doughnut with probability 0.05, and a muffin with probability 0.7.\n\nSally is familiar with all of these probabilities. She has in mind exactly one of the four snacks that she hopes to get—her goal—but she has not told anyone which one. Before watching her act, an observer named Marcus believes each of the four snacks is equally likely to be Sally's goal.\n\nSally decides which button to press using a particular reasoning strategy. She imagines starting from the four buttons, each equally likely to be chosen, and then conditions on the imagined press of that button yielding her goal snack. In other words, given her goal, the probability she presses each button is proportional to the probability that pressing that button would give her goal snack.\n\nMarcus knows the machine's probabilities and he also knows that Sally reasons in this way. He watches Sally press button b, but he does not see which snack comes out. According to Marcus, what is the probability that Sally's goal is the cookie?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: Sally's goal, one of \"bagel\", \"cookie\", \"doughnut\", \"muffin\", as Marcus infers it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt the campus snack kiosk, a vending machine has four buttons labeled a, b, c, and d. Each press of a button dispenses exactly one snack at random—a bagel, a cookie, a doughnut, or a muffin—and every press is independent of every other press. Button a produces a bagel with probability 0.55, a cookie with probability 0.05, a doughnut with probability 0.35, and a muffin with probability 0.05. Button b produces a bagel with probability 0.05, a cookie with probability 0.8, a doughnut with probability 0.05, and a muffin with probability 0.1. Button c produces a bagel with probability 0.1, a cookie with probability 0.15, a doughnut with probability 0.55, and a muffin with probability 0.2. Button d produces a bagel with probability 0.15, a cookie with probability 0.1, a doughnut with probability 0.05, and a muffin with probability 0.7.\n\nSally is familiar with all of these probabilities. She has in mind exactly one of the four snacks that she hopes to get—her goal—but she has not told anyone which one. Before watching her act, an observer named Marcus believes each of the four snacks is equally likely to be Sally's goal.\n\nSally decides which button to press using a particular reasoning strategy. She imagines starting from the four buttons, each equally likely to be chosen, and then conditions on the imagined press of that button yielding her goal snack. In other words, given her goal, the probability she presses each button is proportional to the probability that pressing that button would give her goal snack.\n\nMarcus knows the machine's probabilities and he also knows that Sally reasons in this way. He watches Sally press button b, but he does not see which snack comes out. According to Marcus, what is the probability that Sally's goal is the cookie?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: Sally's goal, one of \"bagel\", \"cookie\", \"doughnut\", \"muffin\", as Marcus infers it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar snacks = [\"bagel\", \"cookie\", \"doughnut\", \"muffin\"];\nvar buttons = [\"a\", \"b\", \"c\", \"d\"];\n\nvar machine = function(button) {\n  if (button === \"a\") {\n    return categorical({vs: snacks, ps: [0.55, 0.05, 0.35, 0.05]});\n  } else if (button === \"b\") {\n    return categorical({vs: snacks, ps: [0.05, 0.8, 0.05, 0.1]});\n  } else if (button === \"c\") {\n    return categorical({vs: snacks, ps: [0.1, 0.15, 0.55, 0.2]});\n  } else {\n    return categorical({vs: snacks, ps: [0.15, 0.1, 0.05, 0.7]});\n  }\n};\n\n// Sally: given goal, imagines uniform button choice and conditions on getting goal\nvar sally = function(goal) {\n  return Infer({method: 'enumerate'}, function() {\n    var button = uniformDraw(buttons);\n    var snack = machine(button);\n    condition(snack === goal);\n    return button;\n  });\n};\n\nvar model = function() {\n  var goal = uniformDraw(snacks);\n  var button = sample(sally(goal));\n  condition(button === \"b\");\n  return goal;\n};\n```",
+   "usage": {
+    "input_tokens": 1245,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 427,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 2.86,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:11:23-05:00",
+   "code": "var snacks = [\"bagel\", \"cookie\", \"doughnut\", \"muffin\"];\nvar buttons = [\"a\", \"b\", \"c\", \"d\"];\n\nvar machine = function(button) {\n  if (button === \"a\") {\n    return categorical({vs: snacks, ps: [0.55, 0.05, 0.35, 0.05]});\n  } else if (button === \"b\") {\n    return categorical({vs: snacks, ps: [0.05, 0.8, 0.05, 0.1]});\n  } else if (button === \"c\") {\n    return categorical({vs: snacks, ps: [0.1, 0.15, 0.55, 0.2]});\n  } else {\n    return categorical({vs: snacks, ps: [0.15, 0.1, 0.05, 0.7]});\n  }\n};\n\n// Sally: given goal, imagines uniform button choice and conditions on getting goal\nvar sally = function(goal) {\n  return Infer({method: 'enumerate'}, function() {\n    var button = uniformDraw(buttons);\n    var snack = machine(button);\n    condition(snack === goal);\n    return button;\n  });\n};\n\nvar model = function() {\n  var goal = uniformDraw(snacks);\n  var button = sample(sally(goal));\n  condition(button === \"b\");\n  return goal;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.67,
+    "candidate_top": [
+     [
+      "\"cookie\"",
+      0.780893
+     ],
+     [
+      "\"muffin\"",
+      0.10226
+     ],
+     [
+      "\"bagel\"",
+      0.06316
+     ],
+     [
+      "\"doughnut\"",
+      0.053686
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7808932697171451,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.67,
+  "candidate_top": [
+   [
+    "\"cookie\"",
+    0.780893
+   ],
+   [
+    "\"muffin\"",
+    0.10226
+   ],
+   [
+    "\"bagel\"",
+    0.06316
+   ],
+   [
+    "\"doughnut\"",
+    0.053686
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7808932697171451,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

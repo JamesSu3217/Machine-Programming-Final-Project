@@ -1,0 +1,123 @@
+{
+ "seed": "S38",
+ "source": "probmods2/chapters/conditioning.md, lines 516-549 (Example: Causal Inference in Medical Diagnosis: the paragraph introducing the diagnosis network and its code block)",
+ "source_file": "probmods2/chapters/conditioning.md",
+ "original": "A causal model framed in this way can scale up to significantly more complex situations.  Recall our more elaborate medical diagnosis network from the previous section, which was also framed in this way using noisy-logical functions to describe the dependence of symptoms on disease:\n\n~~~~\nvar dist = Infer({method: 'enumerate'},\n  function () {\n    var lungCancer = flip(0.01)\n    var TB = flip(0.005)\n    var cold = flip(0.2)\n    var stomachFlu = flip(0.1)\n    var other = flip(0.1)\n\n    var cough = ((cold && flip(0.5)) ||\n                 (lungCancer && flip(0.3)) ||\n                 (TB && flip(0.7)) ||\n                 (other && flip(0.01)))\n\n    var fever = ((cold && flip(0.3)) ||\n                 (stomachFlu && flip(0.5)) ||\n                 (TB && flip(0.2)) ||\n                 (other && flip(0.01)))\n\n    var chestPain = ((lungCancer && flip(0.4)) ||\n                     (TB && flip(0.5)) ||\n                     (other && flip(0.01)))\n\n    var shortnessOfBreath = ((lungCancer && flip(0.4)) ||\n                             (TB && flip(0.5)) ||\n                             (other && flip(0.01)))\n\n    condition(cough && fever && chestPain && shortnessOfBreath)\n    return {lungCancer: lungCancer, TB: TB}\n})\nviz(dist)\n~~~~",
+ "question": "In the model defined by the code above, what is the posterior probability that the patient has lung cancer (lungCancer is true), given the observed symptoms?",
+ "replacements": [
+  {
+   "old": "var lungCancer = flip(0.01)",
+   "new": "var lungCancer = flip(0.45)",
+   "param": "pLungCancer"
+  },
+  {
+   "old": "var TB = flip(0.005)",
+   "new": "var TB = flip(0.15)",
+   "param": "pTB"
+  },
+  {
+   "old": "var cold = flip(0.2)",
+   "new": "var cold = flip(0.05)",
+   "param": "pCold"
+  },
+  {
+   "old": "var stomachFlu = flip(0.1)",
+   "new": "var stomachFlu = flip(0.35)",
+   "param": "pStomachFlu"
+  },
+  {
+   "old": "var other = flip(0.1)",
+   "new": "var other = flip(0.35)",
+   "param": "pOther"
+  },
+  {
+   "old": "var cough = ((cold && flip(0.5)) ||\n                 (lungCancer && flip(0.3)) ||\n                 (TB && flip(0.7)) ||\n                 (other && flip(0.01)))",
+   "new": "var cough = ((cold && flip(0.65)) ||\n                 (lungCancer && flip(0.35)) ||\n                 (TB && flip(0.75)) ||\n                 (other && flip(0.2)))",
+   "param": "coughCold, coughLung, coughTB, coughOther"
+  },
+  {
+   "old": "var fever = ((cold && flip(0.3)) ||\n                 (stomachFlu && flip(0.5)) ||\n                 (TB && flip(0.2)) ||\n                 (other && flip(0.01)))",
+   "new": "var fever = ((cold && flip(0.15)) ||\n                 (stomachFlu && flip(0.05)) ||\n                 (TB && flip(0.4)) ||\n                 (other && flip(0.45)))",
+   "param": "feverCold, feverFlu, feverTB, feverOther"
+  },
+  {
+   "old": "var chestPain = ((lungCancer && flip(0.4)) ||\n                     (TB && flip(0.5)) ||\n                     (other && flip(0.01)))",
+   "new": "var chestPain = ((lungCancer && flip(0.2)) ||\n                     (TB && flip(0.1)) ||\n                     (other && flip(0.4)))",
+   "param": "chestLung, chestTB, chestOther"
+  },
+  {
+   "old": "var shortnessOfBreath = ((lungCancer && flip(0.4)) ||\n                             (TB && flip(0.5)) ||\n                             (other && flip(0.01)))",
+   "new": "var shortnessOfBreath = ((lungCancer && flip(0.45)) ||\n                             (TB && flip(0.2)) ||\n                             (other && flip(0.35)))",
+   "param": "breathLung, breathTB, breathOther"
+  }
+ ],
+ "unmapped": {
+  "coughCold": "in the replacement for its statement",
+  "coughLung": "in the replacement for its statement",
+  "coughTB": "in the replacement for its statement",
+  "coughOther": "in the replacement for its statement",
+  "feverCold": "in the replacement for its statement",
+  "feverFlu": "in the replacement for its statement",
+  "feverTB": "in the replacement for its statement",
+  "feverOther": "in the replacement for its statement",
+  "chestLung": "in the replacement for its statement",
+  "chestTB": "in the replacement for its statement",
+  "chestOther": "in the replacement for its statement",
+  "breathLung": "in the replacement for its statement",
+  "breathTB": "in the replacement for its statement",
+  "breathOther": "in the replacement for its statement"
+ },
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(dist)",
+   "query": "function(v) { return v.lungCancer ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "pLungCancer": 0.01,
+    "pTB": 0.005,
+    "pCold": 0.2,
+    "pStomachFlu": 0.1,
+    "pOther": 0.1,
+    "coughCold": 0.5,
+    "coughLung": 0.3,
+    "coughTB": 0.7,
+    "coughOther": 0.01,
+    "feverCold": 0.3,
+    "feverFlu": 0.5,
+    "feverTB": 0.2,
+    "feverOther": 0.01,
+    "chestLung": 0.4,
+    "chestTB": 0.5,
+    "chestOther": 0.01,
+    "breathLung": 0.4,
+    "breathTB": 0.5,
+    "breathOther": 0.01
+   },
+   "numbers": {
+    "pLungCancer": 0.45,
+    "pTB": 0.15,
+    "pCold": 0.05,
+    "pStomachFlu": 0.35,
+    "pOther": 0.35,
+    "coughCold": 0.65,
+    "coughLung": 0.35,
+    "coughTB": 0.75,
+    "coughOther": 0.2,
+    "feverCold": 0.15,
+    "feverFlu": 0.05,
+    "feverTB": 0.4,
+    "feverOther": 0.45,
+    "chestLung": 0.2,
+    "chestTB": 0.1,
+    "chestOther": 0.4,
+    "breathLung": 0.45,
+    "breathTB": 0.2,
+    "breathOther": 0.35
+   }
+  }
+ ],
+ "notes": "The seed was drawn at the section's breast-cancer block (line 463); the first instance uses the section's diagnosis network (lines 518-549), so the text is that network's paragraph and code. The breast-cancer passages, which print their own answers, are left out. Same model as the first instance."
+}

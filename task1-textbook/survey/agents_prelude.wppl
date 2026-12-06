@@ -1,0 +1,1867 @@
+// ---- src/utils/utils.wppl
+var extend = function(base, ext) {
+  return _.extend({}, base, ext);
+};
+
+var isPOMDPWithManifestLatent = function(obj){
+  return (_.has(obj, 'transition') &&
+          _.has(obj, 'observe') &&
+          _.has(obj, 'manifestStateToActions'));
+};
+
+var stateHasManifestLatent = function (state){
+  return (_.has(state, 'latentState') &&
+          _.has(state, 'manifestState') &&
+          _.isFinite(state.manifestState.timeLeft));
+};
+
+// ---- src/environments/makeGridWorldMDP.wppl
+// TODO: looks like if you have named features in a gridworld, then
+// they have to be terminal (or at terminal after *timeAtRestaurant*
+// is exceeded). we should change this so that features can be
+// non-terminal.
+
+
+var inGrid_ = function(gridMap, loc) {
+  return (loc[0] >= 0 && loc[0] < gridMap.xLim &&
+    loc[1] >= 0 && loc[1] < gridMap.yLim);
+}
+
+
+var isBlockedLoc = function(gridMap, loc) {
+  var getFeature = gridMap.feature;
+  var feature = getFeature({
+    loc: loc
+  });
+  return feature === '#';
+}
+
+
+var isAllowedState_ = function(gridMap, loc) {
+  return (inGrid_(gridMap, loc)) && !isBlockedLoc(gridMap, loc);
+};
+
+
+var advanceStateTime = function(state) {
+  return extend(state, {
+    timeLeft: state.timeLeft - 1,
+    terminateAfterAction: state.timeLeft - 1 > 1 ? state.terminateAfterAction : true,
+    previousLoc: state.loc
+  });
+};
+
+
+var addPrevious = function(state) {
+  return extend(state, {
+    previousLoc: state.loc
+  });
+};
+
+
+var advanceRestaurant = function(state, maxTimeAtRestaurant) {
+  var timeAtRestaurant = ((state.timeAtRestaurant === undefined) ? 0 :
+                          state.timeAtRestaurant + 1);
+  var state = extend(state, { timeAtRestaurant });
+  if (state.timeAtRestaurant < maxTimeAtRestaurant - 1) {
+    return state;
+  } else {
+    return extend(state, { terminateAfterAction: true });
+  }
+};
+
+
+var moveState = function(gridMap, state, action) {
+  var loc = state.loc;
+  var gridTransition = {
+    l: [loc[0] - 1, loc[1]],
+    r: [loc[0] + 1, loc[1]],
+    u: [loc[0], loc[1] + 1],
+    d: [loc[0], loc[1] - 1]
+  };
+
+  var possibleNextLoc = gridTransition[action];
+  assert.ok(possibleNextLoc != undefined, 'action was not found');
+
+  var nextLoc = isAllowedState_(gridMap, possibleNextLoc) ? possibleNextLoc : loc;
+  return extend(state, {
+    loc: nextLoc
+  });
+};
+
+
+var makeGridTransition_ = function(gridMap, options) {
+  return function(state, action) {
+    var getFeature = gridMap.feature;
+    var state = options.noReverse ? addPrevious(state) : state;
+    var state = !getFeature(state).name ? advanceStateTime(state) : state;
+
+    var state = !getFeature(state).name ? moveState(gridMap, state, action) : state;
+    var state = getFeature(state).name ? advanceRestaurant(state, options.maxTimeAtRestaurant) : state;
+
+    return state;
+  };
+};
+
+
+var makeNoisyGridTransition_ = function(gridMap, options, transitionNoiseProb) {
+  var deterministicTransition = makeGridTransition_(gridMap, options);
+  // If agent selects *key*, with *transitionNoiseProb* they do one of the two
+  // orthogonal actions
+  var noiseActionTable = {
+    u: ['l', 'r'],
+    d: ['l', 'r'],
+    l: ['u', 'd'],
+    r: ['u', 'd']
+  };
+
+  return function(state, action) {
+    return flip(1 - transitionNoiseProb) ? deterministicTransition(state, action) :
+      deterministicTransition(state, uniformDraw(noiseActionTable[action]));
+  };
+};
+
+
+var makeGridMap = function(rfeatures) {
+  var features = rfeatures.reverse();
+  return {
+    features: features,
+    xLim: features[0].length,
+    yLim: features.length,
+    feature: function(state) {
+      return features[state.loc[1]][state.loc[0]];
+    }
+  };
+};
+
+
+var makeGridWorldDeterministic = function(features, options) {
+  var defaults = {
+    noReverse: false,
+    maxTimeAtRestaurant: 1
+  };
+  var options = extend(defaults, options);
+
+  var gridMap = makeGridMap(features);
+
+  var transition = makeGridTransition_(gridMap, options);
+  var actions = ['l', 'r', 'u', 'd'];
+
+  var stateToActions = function(state) {
+
+    var possibleActions = filter(function(action) {
+      var newState = transition(state, action);
+      if (options.noReverse &&
+        state.previousLoc &&
+        state.previousLoc[0] === newState.loc[0] && state.previousLoc[1] === newState.loc[1]) {
+        return false;
+      }
+      return state.loc[0] !== newState.loc[0] || state.loc[1] !== newState.loc[1];
+    }, actions);
+
+    if (possibleActions.length > 0) {
+      return possibleActions;
+    } else {
+      return [actions[0]];
+    }
+  };
+
+  return extend(gridMap, { transition, actions, stateToActions });
+};
+
+
+var makeNoisyGridworld = function(features, inputOptions, transitionNoiseProb) {
+  var defaults = {
+    noReverse: false,
+    maxTimeAtRestaurant: 1
+  };
+
+  var options = extend(defaults, inputOptions);
+  var gridMap = makeGridMap(features);
+
+  var transition = makeNoisyGridTransition_(gridMap, options,
+    transitionNoiseProb);
+  var actions = ['l', 'r', 'u', 'd'];
+
+  var stateToActions = function(state) {
+    var possibleActions = filter(function(action) {
+      // if noReverse, check that MAP of newState doesn't reverse you
+      var transitionDist = Infer({
+        method: 'enumerate'
+      }, function() {
+        return transition(state, action);
+      });
+      var likelyNewState = MAP(transitionDist).val;
+      if (options.noReverse && state.previousLoc &&
+        state.previousLoc[0] === likelyNewState.loc[0] &&
+        state.previousLoc[1] === likelyNewState.loc[1]) {
+        return false;
+      } else {
+        return state.loc[0] !== likelyNewState.loc[0] ||
+          state.loc[1] !== likelyNewState.loc[1];
+      }
+    }, actions);
+
+
+    if (possibleActions.length > 0) {
+      return possibleActions;
+    } else {
+      return [actions[0]];
+    }
+  };
+
+  return extend(gridMap, { transition, actions, stateToActions });
+};
+
+
+var makeGridWorldMDP = function(options) {
+
+  var defaults = {
+    noReverse: false,
+    maxTimeAtRestaurant: 1,
+    transitionNoiseProbability: 0,
+    start: [0, 0],
+    totalTime: 2
+  };
+
+  var options = extend(defaults, options);
+
+  map(function(el) {
+    assert.ok(_.isString(el) || _.isString(el.name), 'grid is invalid')
+  }, _.flatten(options.grid));
+
+  assert.ok(options.totalTime >= 1,
+            'totalTime is invalid');
+  assert.ok(options.transitionNoiseProbability <= 1,
+            'transitionNoiseProbability is invalid');
+  assert.ok(options.start.length == 2,
+            'start is invalid');
+
+  var world = (
+    (options.transitionNoiseProbability == 0) ?
+    makeGridWorldDeterministic(options.grid, options) :
+    makeNoisyGridworld(options.grid, options, options.transitionNoiseProbability));
+
+  var startState = {
+    loc: options.start,
+    terminateAfterAction: false,
+    timeLeft: options.totalTime
+  };
+
+  // assumes that utilities are only defined on named features and timeCost
+  // doesnt work for the hyperbolic case
+  var makeUtilityFunction = function(utilityTable) {
+    assert.ok(utilityTable.hasOwnProperty('timeCost'),
+              'makeUtilityFunction utilityTable lacks timeCost');
+    return function(state, action) {
+      var getFeature = world.feature;
+      var feature = getFeature(state);
+
+      if (feature.name) {
+        return utilityTable[feature.name];
+      }
+      return utilityTable.timeCost;
+    };
+  };
+
+  return { world, startState, makeUtilityFunction };
+
+};
+
+// ---- src/environments/makeBanditPOMDP.wppl
+// Stochastic bandit POMDP constructor: outputs Bandit environments
+// whose prizes are strings or numbers.
+
+// The latent state stores each arm's Dist over prizes, and the
+// manifest state location contains the reward gained after the
+// previous arm pull.
+
+
+var inSupport = function(x, dist){
+  return _.isFinite(dist.score(x));
+};
+
+
+var makeBanditStartState = function(numberOfTrials, armToPrizeDist) {
+  return {
+    manifestState: {
+      loc: 'start',
+      timeLeft: numberOfTrials,
+      terminateAfterAction: false // numberOfTrials == 1
+    },
+    latentState: armToPrizeDist
+  };
+};
+
+
+var makeBanditWorld = function(numberOfArms) {
+  var actions = _.range(numberOfArms);
+
+  var advanceTime = function(manifestState) {
+    var newTimeLeft = manifestState.timeLeft - 1;
+    var terminateAfterAction = (newTimeLeft === 1);
+    return extend(manifestState, {timeLeft: newTimeLeft,
+  				  terminateAfterAction: terminateAfterAction});
+  };
+  
+  var manifestStateToActions = function(manifestState) {return actions;};
+
+  var transition = function(state, action){
+    
+    assert.ok(state.latentState[action].sample,
+              'bandit transition: latent state has no Dist for given action');
+    
+    // figure out what the prize is
+    var prize = sample(state.latentState[action]);
+
+    // make the new location the prize, advance the time
+    var manifestStateWithReward = extend(state.manifestState, {loc: prize});
+    var newManifestState = advanceTime(manifestStateWithReward);
+
+    return {
+      manifestState: newManifestState,
+      latentState: state.latentState
+    };
+  };
+
+  var observe = function(state){
+    // in beliefAgent, the observation here will be augmented with an 
+    // observation of the manifest state, and belief updating will depend on
+    // both that full observation and the action the agent took. This is all the
+    // agent needs to update, so there is no need to have an observation here.
+    // However, if we make the observation 'noObservation', the agent will not
+    // update its beliefs, which is bad, so we arbitrarily set the observation
+    // to always be 0.
+    return 0;
+  };
+
+  return {
+    manifestStateToActions: manifestStateToActions,
+    transition: transition,
+    observe: observe
+  };
+};
+
+
+var makeBanditPOMDP = function(options) {
+
+  assert.ok(_.has(options, 'numberOfArms') &&
+            _.has(options, 'armToPrizeDist') &&
+            _.has(options, 'numberOfTrials'),
+	    'makeBanditPOMDP args: options does not contain one or more' +
+            ' of numberOfArms, armToPrizeDist, and numberOfTrials');
+
+  var numberOfArms = options.numberOfArms;
+  var armToPrizeDist = options.armToPrizeDist;
+  var numberOfTrials = options.numberOfTrials;
+  var numericalPrizes = options.numericalPrizes;
+  var prizeToUtility = options.prizeToUtility;
+  
+  // ensure that armToPrizeDist has an entry for every arm
+  mapN(function(arm){
+    assert.ok(_.has(armToPrizeDist, arm.toString()),
+	      'makeBandit: arm ' + arm + ' has no entry in armToPrizeDist');
+  }, numberOfArms);
+  
+  // ensure that armToPrizeDist has an Dist for every arm
+  mapN(function(arm){
+    assert.ok(armToPrizeDist[arm.toString()].sample,
+	      'makeBandit: arm ' + arm + ' has no Dist in armToPrizeDist');
+  }, numberOfArms);
+
+  // ensure that prizes are numerical iff numericalPrizes is true,
+  // and strings iff numericalPrizes is false
+  // also, if numericalPrizes is false, and prizeToUtility is defined, ensure
+  // that every prize has a utility
+  if (numericalPrizes) {
+    var supportIsNumeric = function(arm) {
+      var dist = armToPrizeDist[arm];
+      map(function(x){
+	assert.ok(_.isFinite(x) && inSupport(x, dist),
+		  'makeBandit: some prizes are non-numeric but numericalPrizes is true');
+      }, dist.support());
+    };
+
+    mapN(supportIsNumeric, numberOfArms);
+    
+  } else {
+    var supportIsStringy = function(arm) {
+      var dist = armToPrizeDist[arm];
+      map(function(x){
+	assert.ok(_.isString(x) && inSupport(x, dist),
+		  'makeBandit: some prizes are not strings but numericalPrizes is false');
+      }, dist.support());
+    };
+
+    mapN(supportIsStringy, numberOfArms);
+  }
+  
+  var world = makeBanditWorld(numberOfArms);
+  var startState = makeBanditStartState(numberOfTrials, armToPrizeDist);
+
+  return { world, startState, armToPrizeDist, numericalPrizes, numberOfArms };
+};
+
+// ---- src/environments/makeGridWorldPOMDP.wppl
+// function that builds a gridworld POMDP
+
+// arg is a gridworld MDP, which is an object with features (an array of
+// arrays of the features at each point), xLim, yLim, feature (a function of
+// a (manifest) state that returns the features of that state), transition
+// (a transition function on manifest states), actions, and stateToActions.
+// noReverse must be false in the MDP.
+
+// manifest states in this POMDP are objects with loc (an array of two
+// numbers), timeLeft, terminateAfterAction, and timeAtRestraurant - the same as states in gridworld MDPs.
+// latent states are an object listing whether each restaurant type is open.
+// transition acts the same as in gridworld MDPs, not touching the latent state,
+// unless the transition would take the agent into a closed restaurant, in which
+// case the agent stays put.
+// observe tells the agent which adjacent restaurants are open. If the agent is not
+// adjacent to any restaurants, they get 'noObservation'.
+
+
+var makeGridWorldPOMDP = function(options) {
+
+  var gridworld = makeGridWorldMDP(options).world;
+
+  var actions = gridworld.actions;
+  var feature = gridworld.feature;
+
+  // returns an array of restaurants that neighbour a state
+  var neighbourRestaurants = function(manifestState) {
+    var loc = manifestState.loc;
+    var updateStateLoc = function(manifestState, newLoc) {
+      return extend(manifestState, {
+        loc: newLoc
+      });
+    };
+
+    var potentialneighbourStates = [
+      updateStateLoc(manifestState, [loc[0] - 1, loc[1]]),
+      updateStateLoc(manifestState, [loc[0] + 1, loc[1]]),
+      updateStateLoc(manifestState, [loc[0], loc[1] + 1]),
+      updateStateLoc(manifestState, [loc[0], loc[1] - 1]),
+    ];
+
+    var neighbourStates = filter(function(manifestState) {
+      return inGrid_(gridworld, manifestState.loc);
+    }, potentialneighbourStates);
+
+    var isRestaurant = function(manifestState) {
+      return feature(manifestState).name;
+    };
+
+    return filter(isRestaurant, neighbourStates);
+  };
+
+  // returns a subobject of latentState that gives the status of adjacent restaurants
+  var observe = function(state) {
+    var neighbourRests = neighbourRestaurants(state.manifestState);
+    if (_.isEmpty(neighbourRests)) {
+      return 'noObservation';
+    } else {
+      var restaurantNames = map(function(manifestState) {
+        return feature(manifestState).name;
+      }, neighbourRests);
+
+      return map(function(name) {
+          return [name, state.latentState[name]];
+        },
+        restaurantNames);
+    }
+  };
+
+  var _mdpTransition = gridworld.transition;
+  var mdpTransition = function(state, action) {
+    // transition the manifest state as it would be transitioned in the gridworld
+    // mdp, leave the latent state alone
+    var newManifestState = _mdpTransition(state.manifestState, action);
+    return {
+      manifestState: newManifestState,
+      latentState: state.latentState
+    };
+  };
+
+  var transition = function(state, action) {
+    assert.ok(stateHasManifestLatent(state), 'transition state arg');
+
+    var proposedNewState = mdpTransition(state, action);
+    var newFeatureName = feature(proposedNewState.manifestState).name;
+
+    // if proposedNewState is a restaurant that is closed, stay put, but increment
+    // time. otherwise, change to proposed new state.
+    if (newFeatureName && !proposedNewState.latentState[newFeatureName]) {
+      return {
+        manifestState: advanceStateTime(state.manifestState),
+        latentState: state.latentState
+      };
+    } else {
+      return proposedNewState;
+    }
+  };
+
+  var manifestStateToActions = function(manifestState) {
+    var neighbourRestaurantArray = neighbourRestaurants(manifestState);
+    if (neighbourRestaurantArray.length == 0) {
+      var manifestStateToActions_ = gridworld.stateToActions;
+      return manifestStateToActions_(manifestState);
+    } else {
+      return gridworld.actions;
+    }
+  };
+
+  return {
+    manifestStateToActions: manifestStateToActions,
+    transition: transition,
+    observe: observe,
+    feature: feature,
+    MDPWorld: gridworld
+  };
+};
+
+
+var inferGridWorldPOMDP = function(world, startState, baseParams, trueAgentParams, prior, agentTypeAndFunctions, trajectoryOrOffPolicy, numRejectionSamples) {
+
+  var makeAgent = agentTypeAndFunctions.makeAgent;
+  var simulate = agentTypeAndFunctions.simulate;
+  var beliefOrBeliefDelay = agentTypeAndFunctions.type;
+
+  var isJointPrior = prior.isJoint;
+
+  // try just not defining things instead of having them as 'undefined'
+  var jointPrior = isJointPrior ? prior.jointPrior : undefined;
+  var priorUtilityTable = isJointPrior ? undefined : prior.priorUtilityTable;
+  var priorAgentPrior = isJointPrior ? undefined : prior.priorAgentPrior;
+
+  if (isJointPrior) {
+    assert.ok(stateHasManifestLatent(startState) && jointPrior.sample,
+      'inferGridworld args');
+  } else {
+    assert.ok(stateHasManifestLatent(startState) &&
+      priorUtilityTable.sample &&
+      priorAgentPrior.sample,
+      'inferGridworld args');
+  }
+
+  assert.ok(trajectoryOrOffPolicy == 'trajectory' || trajectoryOrOffPolicy == 'offPolicy',
+    'trajectoryOrOffPolicy is not valid');
+
+  assert.ok(_.isNumber(numRejectionSamples) && isPOMDPWithManifestLatent(world), 'inferGridWorld args');
+
+  // get observations using trueAgentParams
+  var agent = makeAgent(trueAgentParams, world);
+  var observedStateAction = simulatePOMDP(startState, world, agent, 'stateAction');
+  var observe = agent.POMDPFunctions.observe;
+
+  assert.ok(stateHasManifestLatent(observedStateAction[0][0]), 'fullstate in trajectory for inferGridWorld');
+
+  return Infer({
+    method: 'enumerate'
+  }, function() {
+    var utilityAndPrior = isJointPrior ? sample(jointPrior) : null;
+
+    var utilityTable = isJointPrior ? utilityAndPrior.utilityTable :
+      sample(priorUtilityTable);
+    var utility = makeRestaurantUtilityFunction(world, utilityTable);
+
+    var priorBelief = isJointPrior ? utilityAndPrior.priorBelief :
+      sample(priorAgentPrior);
+
+    var params = extend(baseParams, {
+      utility: utility,
+      priorBelief: priorBelief
+    });
+
+    var agent = makeAgent(params, world);
+    var agentAct = agent.act;
+    var agentUpdateBelief = agent.updateBelief;
+
+    // Factor on whole sampled trajectory (SLOW IF TRANSITIONS NOT DETERMINISTIC OR IF NUM SAMPLES HIGH)
+    var factorOnTrajectory = function() {
+      var trajectoryDist = Infer({
+        method: 'rejection',
+        samples: numRejectionSamples
+      }, function() {
+        return simulatePOMDP(startState, world, agent, 'states')
+      });
+      factor(trajectoryDist.score(map(first, observedStateAction)));
+    };
+
+    // Move agent through observed sequence
+    var factorSequenceOffPolicy = function(currentBelief, previousAction, timeIndex) {
+      if (timeIndex < observedStateAction.length) {
+
+        // Go to next world state and sample observation from that state
+        var state = observedStateAction[timeIndex][0];
+        var observation = observe(state);
+
+        // Update agent's internal state and get action Dist
+        var delay = 0;
+        var nextBelief = beliefOrBeliefDelay == 'belief' ?
+          agentUpdateBelief(currentBelief, observation, previousAction) :
+          agentUpdateBelief(currentBelief, observation, previousAction, delay);
+
+
+        var nextActionDist = beliefOrBeliefDelay == 'belief' ?
+          agentAct(nextBelief) : agentAct(nextBelief, delay);
+
+        var observedAction = observedStateAction[timeIndex][1];
+
+        factor(nextActionDist.score(observedAction));
+
+        // condition on next world state, passing through updated internal state
+        factorSequenceOffPolicy(nextBelief, observedAction, timeIndex + 1);
+      }
+    };
+
+    var doInfer = (trajectoryOrOffPolicy == 'trajectory') ? factorOnTrajectory() :
+      factorSequenceOffPolicy(priorBelief, 'noAction', 0);
+
+    return { utilityTable, priorBelief };
+  });
+};
+
+// ---- src/agents/makeMDPAgent.wppl
+var hasProperties = function(object, listProperties) {
+  assert.ok(_.isObject(object) && _.isArray(listProperties), 'fail hasProperties');
+  return _.every(map(
+    function(property) {
+      return _.has(object, property);
+    }, listProperties));
+};
+
+
+var makeMDPAgentOptimal = function(params, world) {
+  // *params* should be an object containing *utility*, a utility function, and
+  // *alpha*, which regulates the agent's softmax noise.
+  map(function(s) {
+    assert.ok(params.hasOwnProperty(s), 'makeMDPAgent args');
+  }, ['utility', 'alpha']);
+
+  var stateToActions = world.stateToActions;
+  var transition = world.transition;
+  var utility = params.utility;
+  var alpha = params.alpha;
+
+  var act = dp.cache(
+    function(state) {
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(stateToActions(state));
+        var eu = expectedUtility(state, action);
+        factor(alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtility = dp.cache(
+    function(state, action) {
+      var u = utility(state, action);
+      if (state.terminateAfterAction) {
+        return u;
+      } else {
+        return u + expectation(Infer({
+          method: 'enumerate'
+        }, function() {
+          var nextState = transition(state, action);
+          var nextAction = sample(act(nextState));
+          return expectedUtility(nextState, nextAction);
+        }));
+      }
+    });
+
+  return {
+    params,
+    expectedUtility,
+    act
+  };
+};
+
+
+var makeMDPAgentHyperbolic = function(params, world) {
+  assert.ok(hasProperties(params, ['utility', 'alpha', 'discount', 'sophisticatedOrNaive']),
+            'makeMDPAgentHyperbolic params');
+
+  var stateToActions = world.stateToActions;
+  var transition = world.transition;
+  var utility = params.utility;
+
+  // we can specify a discount function so that our 'hyperbolic' agent can
+  // actually be an exponential discounter (or some other kind of discounter)
+  var paramsDiscountFunction = params.discountFunction;
+
+  var discountFunction = (
+    paramsDiscountFunction ||
+    function(delay) {
+      return 1 / (1 + params.discount * delay);
+    });
+
+  var isNaive = params.sophisticatedOrNaive == 'naive';
+
+  var act = dp.cache(
+    function(state, delay) {
+      var delay = delay ? delay : 0; //make sure delay is never 'undefined'
+
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(stateToActions(state));
+        var eu = expectedUtility(state, action, delay);
+        factor(params.alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtility = dp.cache(
+    function(state, action, delay) {
+      var u = discountFunction(delay) * utility(state, action);
+      assert.ok(!_.isUndefined(u),
+        "utility undefined" + JSON.stringify([state, action, delay, utility(state, action)]));
+
+      if (state.terminateAfterAction) {
+        return u;
+      } else {
+        return u + expectation(Infer({
+          method: 'enumerate'
+        }, function() {
+          var nextState = transition(state, action);
+          var perceivedDelay = isNaive ? delay + 1 : 0;
+          var nextAction = sample(act(nextState, perceivedDelay));
+          return expectedUtility(nextState, nextAction, delay + 1);
+        }));
+      }
+    });
+
+  return {
+    params,
+    expectedUtility,
+    act
+  };
+};
+
+
+var isOptimalMDPAgent = function(agentParams) {
+  var optimalProperties = function() {
+    return !(_.has(agentParams, 'discount') ||
+      _.has(agentParams, 'discountFunction') ||
+      _.has(agentParams, 'sophisticatedOrNaive'));
+  };
+  return _.isUndefined(agentParams.optimal) ? optimalProperties() : agentParams.optimal;
+};
+
+
+var makeMDPAgent = function(params, world) {
+  return (isOptimalMDPAgent(params) ?
+          makeMDPAgentOptimal(params, world) :
+          makeMDPAgentHyperbolic(params, world));
+};
+
+// ---- src/agents/makePOMDPAgent.wppl
+// HELPER FUNCTIONS
+var hasUtilityPriorBelief = function(agentParams) {
+  if (_.has(agentParams, 'utility') && _.has(agentParams, 'priorBelief')) {
+    var utility = agentParams.utility;
+    var priorBelief = agentParams.priorBelief;
+    return _.isFunction(utility);
+  }
+  return false;
+};
+
+
+var hasTransitionObserve = function(world) {
+  if (_.has(world, 'transition') && _.has(world, 'observe')) {
+    var transition = world.transition;
+    var observe = world.observe;
+    return _.isFunction(transition) && _.isFunction(observe);
+  }
+  return false;
+};
+
+
+// Test whether belief has right form for fastUpdateBelief, i.e. it's not
+// an Dist but an object with 'manifestState' and 'latentStateDist' properties
+var isDistOverLatent = function(belief) {
+  return (
+    _.has(belief, 'manifestState') &&
+    _.has(belief, 'latentStateDist') &&
+    !_.has(belief, 'support') &&
+    belief.latentStateDist.sample);
+};
+
+
+// Convert priorBelief from Dist over full states to Dist over latents
+var toDistOverLatent = function(belief) {
+  var manifestState = belief.support()[0].manifestState;
+  var latentStateDist = Infer({
+    method: 'enumerate'
+  }, function() {
+    return sample(belief).latentState;
+  })
+  return {
+    manifestState: manifestState,
+    latentStateDist: latentStateDist
+  };
+};
+
+
+// Construct functions needed for running the POMDP agent
+// Most of the code is for the manifest-latent optimization
+
+var getPOMDPFunctions = function(params, world) {
+
+  // Sample a state from belief: works for general states and manifestLatent states.
+  var sampleBelief = function(belief) {
+    if (isDistOverLatent(belief)) {
+      return {
+        manifestState: belief.manifestState,
+        latentState: sample(belief.latentStateDist)
+      };
+    } else {
+      return sample(belief);
+    };
+  };
+
+
+  // ----------------------------
+  // Manifest-latent Optimization
+
+  // Helper functions
+
+  var getBeliefToActions = function(manifestStateToActions) {
+    return function(belief) {
+      var manifestState = isDistOverLatent(belief) ? belief.manifestState :
+          sample(belief).manifestState;
+      return manifestStateToActions(manifestState);
+    };
+  };
+
+  var getFullObserve = function(observeLatent) {
+    return function(state) {
+      return {
+        manifestState: state.manifestState,
+        observation: observeLatent(state)
+      };
+    };
+  };
+
+  // Agent gets an obervation in starting state without having taken an action
+  var isNullAction = function(action) {
+    return action == 'noAction';
+  };
+
+  // Optimized belief update for manifest/latent POMDPs
+  var getUpdateBeliefManifestLatent = function(transition, observe) {
+
+    var isDeltaDist = function(dist) {
+      return dist.support().length === 1;
+    };
+
+    return dp.cache(
+      function(belief_, observation, action) {
+
+        // If belief has form of "Dist over {manifest:, latent:}" then we convert
+        // to form of "{manifest:, Dist over latent}".
+        var belief = isDistOverLatent(belief_) ? belief_ : toDistOverLatent(belief_);
+
+        // we set the manifest state to the observed manifest state
+        var newManifestState = observation.manifestState;
+
+        // Don't update latent when you don't need to
+        if (observation.observation === 'noObservation' ||
+            isDeltaDist(belief.latentStateDist)) {
+          return extend(belief, {
+            manifestState: newManifestState
+          });
+        } else {
+
+          // Sample latent, update state, compare predicted observation from state
+          // to actual observation.
+
+          var newLatentDist = Infer({
+            method: 'enumerate'
+          }, function() {
+            var latentState = sample(belief.latentStateDist);
+            var state = {
+              manifestState: belief.manifestState,
+              latentState
+            };
+            var predictedNextState = isNullAction(action) ? state : transition(state, action);
+            var predictedObservation = observe(predictedNextState);
+
+            condition(_.isEqual(predictedObservation, observation));
+            return latentState;
+          });
+
+          return {
+            manifestState: newManifestState,
+            latentStateDist: newLatentDist
+          };
+        }
+      });
+  };
+
+
+  // updateBelief function for general POMDPs (no manifest/latent structure)
+  var getUpdateBeliefSimple = function(transition, observe) {
+    return dp.cache(
+      function(belief, observation, action) {
+        return Infer({
+          method: 'enumerate'
+        }, function() {
+          var state = sample(belief);
+          var predictedNextState = isNullAction(action) ? state : transition(state, action);
+          var predictedObservation = observe(predictedNextState);
+          condition(_.isEqual(predictedObservation, observation));
+          return predictedNextState;
+        });
+      });
+  };
+
+
+  var useManifestLatent = !_.isUndefined(params.useManifestLatent) ?
+      params.useManifestLatent :
+      stateHasManifestLatent(sampleBelief(params.priorBelief))
+
+  if (useManifestLatent) {
+    assert.ok(stateHasManifestLatent(sampleBelief(params.priorBelief)),
+              'state is not manifestLatent in form')
+  }
+
+
+  if (useManifestLatent) {
+    var observe = getFullObserve(world.observe);
+    return {
+      sampleBelief: sampleBelief,
+      useManifestLatent: true,
+      observe: observe,
+      beliefToActions: getBeliefToActions(world.manifestStateToActions),
+      updateBelief: getUpdateBeliefManifestLatent(world.transition, observe),
+      shouldTerminate: function(state) {
+        return state.manifestState.terminateAfterAction;
+      }
+    };
+  };
+
+  return {
+    sampleBelief: sampleBelief,
+    useManifestLatent: false,
+    observe: world.observe,
+    beliefToActions: world.beliefToActions,
+    updateBelief: getUpdateBeliefSimple(world.transition, world.observe),
+    shouldTerminate: function(state) {
+      return state.terminateAfterAction;
+    }
+  };
+};
+
+
+// --------------------------------------------------------------------
+// Optimal POMDP agent
+
+var makePOMDPAgentOptimal = function(params, world) {
+  assert.ok(hasUtilityPriorBelief(params) && hasTransitionObserve(world),
+            'makePOMDPAgent params and world');
+
+  // set defaults
+  var defaults = {
+    recurseOnStateOrBelief: 'belief',
+    alpha: 1000,
+  };
+
+  var params = extend(defaults, params);
+
+  var utility = params.utility;
+  var transition = world.transition;
+  var POMDPFunctions = getPOMDPFunctions(params, world);
+
+  var observe = POMDPFunctions.observe;
+  var beliefToActions = POMDPFunctions.beliefToActions;
+  var updateBelief = POMDPFunctions.updateBelief;
+  var shouldTerminate = POMDPFunctions.shouldTerminate;
+  var sampleBelief = POMDPFunctions.sampleBelief;
+
+
+  // RECURSE ON BELIEF (BELLMAN STYLE)
+  var act = dp.cache(
+    function(belief) {
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(beliefToActions(belief));
+        var eu = expectedUtilityBelief(belief, action);
+        factor(params.alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtilityBelief = dp.cache(
+    function(belief, action) {
+      return expectation(
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          var state = sampleBelief(belief);
+          var u = utility(state, action);
+          assert.ok(_.isFinite(utility(state, action)), 'utility is not finite. state: ' +
+                    JSON.stringify(state));
+          if (shouldTerminate(state)) {
+            return u;
+          } else {
+            var nextState = transition(state, action);
+            var nextObservation = observe(nextState);
+            var nextBelief = updateBelief(belief, nextObservation, action);
+            var nextAction = sample(act(nextBelief));
+
+            var futureU = expectedUtilityBelief(nextBelief, nextAction);
+            return u + futureU;
+          }
+        }));
+    });
+
+
+  // RECURSE ON STATE (FIXES THE LATENT STATE)
+  var act_recState = dp.cache(
+    function(belief) {
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(beliefToActions(belief));
+        var eu = expectedUtilityBelief_recState(belief, action);
+        factor(params.alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtilityBelief_recState = dp.cache(
+    function(belief, action) {
+      return expectation(
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          var state = sampleBelief(belief);
+          return expectedUtilityState_recState(belief, state, action);
+        }));
+    });
+
+  var expectedUtilityState_recState = dp.cache(
+    function(belief, state, action) {
+      return expectation( // need this for caching
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          var u = utility(state, action);
+          assert.ok(_.isFinite(utility(state, action)), 'utility is not finite. state: ' +
+                    JSON.stringify(state));
+          if (shouldTerminate(state)) {
+            return u;
+          } else {
+            var nextState = transition(state, action);
+            var nextObservation = observe(nextState);
+            var nextBelief = updateBelief(belief, nextObservation, action);
+            var nextAction = sample(act(nextBelief));
+            var futureU = expectedUtilityState_recState(nextBelief, nextState, nextAction);
+            return u + futureU;
+          }
+        }));
+    });
+
+  var act = params.recurseOnStateOrBelief === 'belief' ? act : act_recState;
+  var expectedUtilityBelief = params.recurseOnStateOrBelief === 'belief' ?
+      expectedUtilityBelief : expectedUtilityBelief_recState;
+
+  return {
+    act: act,
+    expectedUtilityBelief: expectedUtilityBelief,
+    params: params,
+    updateBelief: updateBelief,
+    POMDPFunctions: POMDPFunctions,
+  };
+};
+
+
+// --------------------------------------------------------------------
+// Sub-optimal POMDP agent
+
+var makePOMDPAgentDelay = function(params, world) {
+
+  assert.ok(hasUtilityPriorBelief(params) && hasTransitionObserve(world),
+            'makePOMDPAgent params and world');
+
+  var defaults = {
+    alpha: 1000,
+    recurseOnStateOrBelief: 'belief',
+    discount: 0,
+    sophisticatedOrNaive: 'naive',
+    noDelays: true,
+    updateMyopic: false,
+    rewardMyopic: false
+  };
+
+  var params = extend(defaults, params);
+
+  if (params.rewardMyopic || params.updateMyopic) {
+    assert.ok(params.noDelays === false && params.sophisticatedOrNaive === 'naive',
+              'rewardMyopic and updateMyopic require Naive agent with delays');
+  }
+
+  assert.ok(params.rewardMyopic === false || params.updateMyopic === false,
+            "one of rewardMyopic and updateMyopic must be false");
+
+  // Variables for methods
+  var transition = world.transition;
+  var utility = params.utility;
+
+  var POMDPFunctions = getPOMDPFunctions(params, world);
+  var observe = POMDPFunctions.observe;
+  var beliefToActions = POMDPFunctions.beliefToActions;
+  var sampleBelief = POMDPFunctions.sampleBelief;
+
+  var _updateBelief = POMDPFunctions.updateBelief;
+
+  var updateBelief = function(belief, observation, action, delay) {
+    if (params.updateMyopic && (delay > params.updateMyopic.bound)) {
+
+      // update manifestState (assuming no possibility that isNullAction(action))
+      var nextBelief = Infer({
+        method: 'enumerate'
+      }, function() {
+        var state = sampleBelief(belief);
+        return transition(state, action);
+      });
+      return POMDPFunctions.useManifestLatent ? toDistOverLatent(nextBelief) : nextBelief;
+
+    } else {
+      return _updateBelief(belief, observation, action);
+    };
+  };
+
+
+  // Update the *delay* parameter in *expectedUtility* for sampling
+  // actions and future utilities
+  var transformDelay = function(delay) {
+    var table = {
+      naive: delay + 1,
+      sophisticated: 0
+    };
+    return params.noDelays ? 0 : table[params.sophisticatedOrNaive];
+  };
+
+  var incrementDelay = function(delay) {
+    return params.noDelays ? 0 : delay + 1;
+  };
+
+  // Define the discount function to be used
+  var discountFunction = params.discountFunction ? params.discountFunction :
+      function(delay) {
+        return 1.0 / (1 + params.discount * delay);
+      };
+
+  // Termination condition for *expectedUtility*
+  var shouldTerminate = function(state, delay) {
+    var terminateAfterAction = POMDPFunctions.useManifestLatent ?
+        state.manifestState.terminateAfterAction :
+        state.terminateAfterAction;
+
+    if (terminateAfterAction) {
+      return true;
+    }
+    if (params.rewardMyopic) {
+      return delay >= params.rewardMyopic.bound;
+    }
+    return false;
+  };
+
+
+  // RECURSE ON BELIEF (BELLMAN STYLE)
+  var act = dp.cache(
+    function(belief, delay) {
+      assert.ok(_.isFinite(delay), 'act: delay non-finite. delay: ' + delay);
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(beliefToActions(belief));
+        var eu = expectedUtilityBelief(belief, action, delay);
+        factor(params.alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtilityBelief = dp.cache(
+    function(belief, action, delay) {
+      return expectation(
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          var state = sampleBelief(belief);
+          assert.ok(_.isFinite(utility(state, action)), 'utility is not finite. state: ' +
+                    JSON.stringify(state));
+          var u = discountFunction(delay) * utility(state, action);
+
+          if (shouldTerminate(state, delay)) {
+            return u;
+          } else {
+            var nextState = transition(state, action);
+
+            var nextObservation = observe(nextState);
+            var transformedDelay = transformDelay(delay);
+
+            var nextBelief = updateBelief(belief, nextObservation, action, transformedDelay);
+            var nextAction = sample(act(nextBelief, transformedDelay));
+
+            var futureU = expectedUtilityBelief(nextBelief, nextAction, incrementDelay(delay));
+            return u + futureU;
+          }
+        }));
+    });
+
+  // RECURSE ON STATE (FIXES THE LATENT STATE)
+  var act_recState = dp.cache(
+    function(belief, delay) {
+      assert.ok(_.isFinite(delay), 'act: delay non-finite. delay: ' + delay);
+      return Infer({
+        method: 'enumerate'
+      }, function() {
+        var action = uniformDraw(beliefToActions(belief));
+        var eu = expectedUtilityBelief_recState(belief, action, delay);
+        factor(params.alpha * eu);
+        return action;
+      });
+    });
+
+  var expectedUtilityBelief_recState = dp.cache(
+    function(belief, action, delay) {
+      return expectation(
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          var state = sampleBelief(belief);
+          return expectedUtilityState_recState(belief, state, action, delay);
+        }));
+    });
+
+  var expectedUtilityState_recState = dp.cache(
+    function(belief, state, action, delay) {
+      return expectation( // need this for caching
+        Infer({
+          method: 'enumerate'
+        }, function() {
+          assert.ok(_.isFinite(utility(state, action)), 'utility is not finite. state: ' +
+                    JSON.stringify(state));
+          var u = discountFunction(delay) * utility(state, action);
+          if (shouldTerminate(state, delay)) {
+            return u;
+          } else {
+            var nextState = transition(state, action);
+            var nextObservation = observe(nextState);
+            var transformedDelay = transformDelay(delay);
+            var nextBelief = updateBelief(belief, nextObservation, action,
+                                          transformedDelay);
+            var nextAction = sample(act_recState(nextBelief, transformedDelay));
+            var futureU = expectedUtilityState_recState(nextBelief, nextState,
+                                                        nextAction,
+                                                        incrementDelay(delay));
+            return u + futureU;
+          }
+        }));
+    });
+
+  var act = params.recurseOnStateOrBelief === 'belief' ? act : act_recState;
+  var expectedUtility = params.recurseOnStateOrBelief === 'belief' ?
+      expectedUtilityBelief : expectedUtilityBelief_recState;
+
+  return { act, updateBelief, expectedUtility, params, POMDPFunctions };
+};
+
+
+// General POMDP wrappers
+
+var isOptimalPOMDPAgent = function(agentParams) {
+  var optimalProperties = function() {
+    return !(_.has(agentParams, 'noDelays') ||
+             _.has(agentParams, 'discount') ||
+             _.has(agentParams, 'myopic-observations'));
+  }
+  return _.isUndefined(agentParams.optimal) ? optimalProperties() : agentParams.optimal;
+};
+
+var isManualPOMDPAgent = function(agentParams) {
+  return (_.has(agentParams, 'act') &&
+          _.has(agentParams, 'updateBelief') &&
+          _.has(agentParams, 'params') &&
+          _.has(agentParams.params, 'priorBelief'));
+}
+
+var makePOMDPAgent = function(params, world) {
+  if (isManualPOMDPAgent(params)) {
+    return extend(params, {
+      POMDPFunctions: getPOMDPFunctions(params.params, world)
+    });
+  } else {
+    return (isOptimalPOMDPAgent(params) ?
+            makePOMDPAgentOptimal(params, world) :
+            makePOMDPAgentDelay(params, world));
+  }
+};
+
+// ---- src/simulation/simulateMDP.wppl
+var simulateMDPAgentOptimal = function(startState, world, agent, outputType) {
+  // if outputType is undefined, default to states
+  var act = agent.act;
+  var transition = world.transition;
+  var outputType = outputType ? outputType : 'states';
+
+  var selectOutput = function(state, action) {
+    var table = {
+      states: state,
+      actions: action,
+      stateAction: [state, action]
+    };
+    return table[outputType];
+  };
+
+  var sampleSequence = function(state) {
+    var action = sample(act(state));
+    var nextState = transition(state, action);
+    var out = selectOutput(state, action);
+    return state.terminateAfterAction ? [out] :
+      [out].concat(sampleSequence(nextState));
+  };
+  return sampleSequence(startState);
+};
+
+
+var simulateMDPAgentHyperbolic = function(startState, world, agent, outputType) {
+  var act = agent.act;
+  var expectedUtility = agent.expectedUtility;
+  var transition = world.transition;
+  var outputType = outputType ? outputType : 'states';
+
+  var selectOutput = function(state, action) {
+    var table = {
+      states: state,
+      actions: action,
+      stateAction: [state, action]
+    };
+    return table[outputType];
+  };
+
+  var sampleSequence = function(state) {
+    var delay = 0;
+    var action = sample(act(state, delay));
+    var nextState = transition(state, action);
+    var out = selectOutput(state, action);
+    return state.terminateAfterAction ? [out] : [out].concat(sampleSequence(nextState));
+  };
+  return sampleSequence(startState);
+};
+
+
+var simulateMDP = function(startState, world, agent, outputType) {
+  var params = agent.params;
+  if (isOptimalMDPAgent(params)) {
+    return simulateMDPAgentOptimal(startState, world, agent, outputType)
+  } else {
+    return simulateMDPAgentHyperbolic(startState, world, agent, outputType)
+  }
+};
+
+// ---- src/simulation/simulatePOMDP.wppl
+var getSimulateFunction = function(beliefOrBeliefDelay) {
+
+  //TODO add test that agent's prior contains the true startState
+
+  assert.ok(_.includes(['belief', 'beliefDelay'], beliefOrBeliefDelay),
+            'getSimulateFunction invalid input: ' + beliefOrBeliefDelay);
+
+
+  var useDelays = beliefOrBeliefDelay == 'beliefDelay';
+
+
+  return function(startState, world, agent, outputType) {
+    var useManifestLatent = agent.POMDPFunctions.useManifestLatent;
+
+    var totalTime = useManifestLatent ? startState.manifestState.timeLeft : startState.timeLeft;
+
+    //assert.ok(isPOMDPState(startState), 'simulateBeliefDelayAgent args');
+    var validOutputTypes = ['states', 'actions', 'stateAction',
+                            'stateBelief', 'stateObservationAction'];
+    assert.ok(_.includes(validOutputTypes, outputType),
+              "outputType '" + outputType + "' not in " + JSON.stringify(validOutputTypes));
+
+    var terminateAfterAction = (useManifestLatent ?
+                                startState.manifestState.terminateAfterAction :
+                                startState.terminateAfterAction);
+    assert.ok(totalTime > 1 || startState.manifestState.terminateAfterAction,
+              'if totalTime==1, must also terminateAfterAction');
+
+    // agent methods
+    var agentAct = agent.act;
+    var agentUpdateBelief = agent.updateBelief;
+    var priorBelief = agent.params.priorBelief;
+
+
+    // world methods
+    var transition = world.transition;
+    var observe = agent.POMDPFunctions.observe;
+    var shouldTerminate = agent.POMDPFunctions.shouldTerminate;
+
+    var selectOutput = function(state, observation, action, belief) {
+      var table = {
+        states: state,
+        actions: action,
+        stateAction: [state, action],
+        stateBelief: [state, belief],
+        stateObservationAction: {
+          state: state,
+          observation: observation,
+          action: action
+        }
+      };
+      return table[outputType];
+    };
+
+
+    var sampleSequence = function(state, priorBelief, action) {
+
+      var observation = observe(state);
+      var delay = 0;
+
+      var belief = useDelays ? agentUpdateBelief(priorBelief, observation,
+                                                 action, delay) :
+          agentUpdateBelief(priorBelief, observation, action);
+
+      var action = useDelays ? sample(agentAct(belief, delay)) :
+          sample(agentAct(belief));
+
+      var output = [selectOutput(state, observation, action, belief)];
+
+      if (shouldTerminate(state)) {
+        return output;
+      } else {
+        var nextState = transition(state, action);
+        return output.concat(sampleSequence(nextState, belief, action));
+      }
+    };
+    var startAction = 'noAction';
+    return sampleSequence(startState, priorBelief, startAction);
+  };
+};
+
+var simulatePOMDPAgent = getSimulateFunction('belief');
+var simulatePOMDPAgentDelay = getSimulateFunction('beliefDelay');
+
+
+var simulatePOMDP = function(startState, world, agent, outputType) {
+  var params = agent.params;
+  if (isOptimalPOMDPAgent(params)) {
+    return simulatePOMDPAgent(startState, world, agent, outputType)
+  } else {
+    return simulatePOMDPAgentDelay(startState, world, agent, outputType);
+  }
+};
+
+// ---- src/extra/extend.wppl
+var extend = function(base, ext){
+  return _.extend({}, base, ext);
+};
+
+// ---- src/extra/getMarginalObject.wppl
+var getMarginalObject = function(dist,key){
+  return Infer({ model() {
+    var s = sample(dist);
+    var keys = _.keys(s);
+    var omitKeys = filter(function(el){return el !== key;}, keys);
+    return _.omit(s,omitKeys);
+  }});
+};
+
+// ---- src/extra/getRestaurantHyperbolicInfer.wppl
+var _makeRestaurantUtilityFunction = function(world, utilityTable) {
+  assert.ok(_.has(utilityTable, 'Veg') && _.has(utilityTable, 'timeCost'),
+    '_makeRestaurantUtilityFunction: Veg or timeCost is missing');
+
+  var getFeatureName = function(state) {
+    var getFeature = world.feature;
+    return isPOMDPWithManifestLatent(world) ? getFeature(state.manifestState).name :
+      getFeature(state).name;
+  };
+
+  var defaultTimeCost = -.01;
+
+  return function(state, action) {
+    var name = getFeatureName(state);
+
+    // compute whether there are "double utilities" (for hyperbolic discounting case)
+    var pairs = utilityTable['Veg'].length == 2;
+
+    if (name) {
+      return pairs ? utilityTable[name][state.timeAtRestaurant] : utilityTable[name];
+    }
+    return utilityTable.timeCost || defaultTimeCost;
+  };
+};
+
+
+var getRestaurantHyperbolicInfer = function() {
+
+  var factorSequence = function(agentAction, observedStateAction) {
+    map(function(stateAction) {
+      var state = stateAction[0];
+      var action = stateAction[1];
+      factor(agentAction(state, 0).score(action));
+    }, observedStateAction);
+  };
+
+
+  var getPosterior = function(world, prior, observedStateAction, repeatObservations) {
+    var Infer = Enumerate;
+    var priorUtilityTable = prior.utility;
+    var priorDiscounting = prior.discounting;
+    var priorAlpha = prior.alpha;
+
+    return Infer(function() {
+      var utilityTable = priorUtilityTable();
+      var discounting = priorDiscounting();
+      var alpha = priorAlpha();
+
+      var agent = makeMDPAgent({
+        utility: _makeRestaurantUtilityFunction(world, utilityTable),
+        alpha: alpha,
+        discount: discounting.discount,
+        sophisticatedOrNaive: discounting.sophisticatedOrNaive
+      }, world);
+      var agentAction = agent.act;
+
+      factorSequence(agentAction, observedStateAction);
+
+      if (!_.isUndefined(repeatObservations)) {
+        repeat(repeatObservations, function() {
+          factorSequence(agentAction, observedStateAction);
+        });
+      }
+
+      var vegMinusDonut = sum(utilityTable['Veg']) - sum(utilityTable['Donut N']);
+      var donutNGreaterDonutS = sum(utilityTable['Donut S']) < sum(utilityTable['Donut N']);
+
+      var dis = function(d) {
+        return 1 / (1 + discounting.discount * d);
+      };
+      var disUDonut = function(d) {
+        return dis(d) * utilityTable['Donut N'][0] + dis(d + 1) * utilityTable['Donut N'][1];
+      };
+      var disUVeg = function(d) {
+        return dis(d) * utilityTable['Veg'][0] + dis(d + 1) * utilityTable['Veg'][1];
+      };
+      var donutTempting = (disUDonut(4) < disUVeg(6)) && (disUDonut(0) > disUVeg(2));
+
+      return {
+        utility: utilityTable,
+        discount: discounting.discount,
+        alpha: alpha,
+        sophisticatedOrNaive: discounting.sophisticatedOrNaive,
+        vegMinusDonut: vegMinusDonut,
+        donutNGreaterDonutS: donutNGreaterDonutS,
+        timeCost: utilityTable.timeCost,
+        donutTempting: donutTempting
+      };
+    });
+  };
+
+  return { getPosterior };
+};
+
+// ---- src/extra/makeBanditStartState.wppl
+var makeBanditStartState = function(numberOfTrials, armToPrizeDist) {
+  return {
+    manifestState: {
+      loc: 'start',
+      timeLeft: numberOfTrials,
+      terminateAfterAction: false
+    },
+    latentState: armToPrizeDist
+  };
+};
+
+// ---- src/extra/makeBanditAgent.wppl
+var numericBanditUtility = function(state, action) {
+  var prize = state.manifestState.loc;
+  return prize === 'start' ? 0 : prize;
+};
+
+
+var makeStringBanditUtility = function(prizeToUtility) {
+  return function(state, action) {
+    var prize = state.manifestState.loc;
+    return prize === 'start' ? 0 : prizeToUtility[prize];
+  };
+};
+
+
+var makeBanditUtility = function(bandit, prizeToUtility) {
+  if (bandit.numericalPrizes) {
+    return numericBanditUtility;
+  } else {
+    var prizesHaveUtilities = function(arm) {
+      var armToPrizeDist = bandit.armToPrizeDist;
+      var dist = armToPrizeDist[arm];
+      map(function(x) {
+        assert.ok(_.isFinite(prizeToUtility[x]) && inSupport(x, dist),
+                  'makeBandit: some prizes do not have utilities');
+      }, dist.support());
+    };
+
+    mapN(prizesHaveUtilities, bandit.numberOfArms);
+
+    return makeStringBanditUtility(prizeToUtility);
+  }
+};
+
+
+var getMakeAgentFunction = function(beliefOrBeliefDelay) {
+  assert.ok(_.includes(['belief', 'beliefDelay'], beliefOrBeliefDelay),
+            'getMakeAgentFunction invalid input:   ' + beliefOrBeliefDelay);
+
+  if (beliefOrBeliefDelay == 'beliefDelay') {
+    return makePOMDPAgentDelay;
+  } else {
+    return makePOMDPAgentOptimal;
+  }
+};
+
+
+var makeBanditAgent = function(agentParams, bandit, beliefOrBeliefDelay,
+                               prizeToUtility) {
+
+  var priorBelief = agentParams.priorBelief;
+  var numericalPrizes = bandit.numericalPrizes;
+
+  if (isDistOverLatent(priorBelief)) {
+    assert.ok(_.isEqual(priorBelief.manifestState,
+                        bandit.startState.manifestState),
+              'makeBanditAgent: priorBelief has wrong start manifestState');
+  } else {
+    assert.ok(priorBelief.sample,
+              'makeBanditAgent: priorBelief is neither an Dist nor an object' +
+              ' containing a manifest state and a latentStateDist');
+    assert.ok(_.isEqual(sample(priorBelief).manifestState,
+                        bandit.startState.manifestState),
+              'makeBanditAgent: priorBelief has wrong start manifestState');
+  }
+
+  var utility = makeBanditUtility(bandit, prizeToUtility);
+
+  var makeAgent = getMakeAgentFunction(beliefOrBeliefDelay);
+
+  return makeAgent(extend(agentParams, { utility }),
+                   bandit.world);
+};
+
+// ---- src/extra/inferBandit.wppl
+// Inference by sampling full trajectories or by doing 'off policy' inference
+var inferBandit = function(bandit, baseAgentParams, prior, observedStateAction,
+                           trajectoryOrOffPolicy, numRejectionSamples, beliefOrBeliefDelay) {
+  var world = bandit.world;
+  var startState = bandit.startState;
+  var numericPrizes = bandit.numericPrizes;
+
+  //var simulate = getSimulateFunction(beliefOrBeliefDelay);
+
+  var priorPrizeToUtility = prior.priorPrizeToUtility || false;
+  var priorAgentPrior = prior.priorAgentPrior;
+  var priorRewardMyopic = prior.priorRewardMyopic || false;
+
+  assert.ok(isPOMDPWithManifestLatent(world) && stateHasManifestLatent(startState) &&
+            priorAgentPrior.sample,
+            'inferBandit args: \n\n startState ' + startState +
+            ' \n\n priorAgentPrior' + priorAgentPrior);
+  assert.ok(trajectoryOrOffPolicy === 'trajectory' ||
+            trajectoryOrOffPolicy === 'offPolicy',
+            'inferBandit args: trajectoryOrOffPolicy bad');
+  assert.ok(stateHasManifestLatent(observedStateAction[0][0]),
+            'inferBandit args: observedStateAction first entry of first entry not a POMDP state');
+
+  if (priorPrizeToUtility) {
+    assert.ok(priorPrizeToUtility.sample,
+              'inferBandit args: priorPrizeToUtility defined but not an Dist');
+  }
+
+  if (priorRewardMyopic) {
+    assert.ok(priorRewardMyopic.sample,
+              'inferBandit args: priorMyopia defined but not an Dist');
+  }
+
+
+  return Infer({
+    method: 'enumerate'
+  }, function() {
+    // priors and makeAgent are specific to bandits
+    var prizeToUtility = priorPrizeToUtility ? sample(priorPrizeToUtility) :
+        undefined;
+    var priorBelief = sample(priorAgentPrior);
+    var rewardMyopicUpdate = priorRewardMyopic ? {
+      rewardMyopic: sample(priorRewardMyopic)
+    } : {};
+    var newAgentParams = extend(baseAgentParams, extend({ priorBelief },
+                                                        rewardMyopicUpdate));
+
+    var agent = makeBanditAgent(newAgentParams, bandit, beliefOrBeliefDelay,
+                                prizeToUtility);
+    var agentAct = agent.act;
+    var agentUpdateBelief = agent.updateBelief;
+    var observe = agent.POMDPFunctions.observe;
+
+    // Factor on whole sampled trajectory (SLOW IF NOT DETERMINISTIC AND NUM SAMPLES HIGH)
+    var factorOnTrajectory = function() {
+      var trajectoryDist = Infer({
+        method: 'rejection',
+        samples: numRejectionSamples
+      }, function() {
+        return simulatePOMDP(startState, world, agent, 'states');
+      });
+      factor(trajectoryDist.score(map(first, observedStateAction)));
+    };
+
+    // Move agent through observed sequence 
+    var factorSequenceOffPolicy = function(currentBelief, previousAction, timeIndex) {
+      if (timeIndex < observedStateAction.length) {
+
+        // Go to next world state and sample observation from that state
+        var state = observedStateAction[timeIndex][0];
+        var observation = observe(state);
+
+        // Update agent's internal state and get action Dist
+        var delay = 0;
+        var nextBelief = beliefOrBeliefDelay == 'belief' ?
+            agentUpdateBelief(currentBelief, observation, previousAction) :
+            agentUpdateBelief(currentBelief, observation, previousAction, delay);
+
+
+        var nextActionDist = beliefOrBeliefDelay == 'belief' ?
+            agentAct(nextBelief) : agentAct(nextBelief, delay);
+
+        var observedAction = observedStateAction[timeIndex][1];
+        factor(nextActionDist.score(observedAction));
+
+        // condition on next world state, passing through updated internal state
+        factorSequenceOffPolicy(nextBelief, observedAction, timeIndex + 1);
+      }
+    };
+
+    var doInfer = (trajectoryOrOffPolicy == 'trajectory') ? factorOnTrajectory() :
+        factorSequenceOffPolicy(priorBelief, 'noAction', 0);
+
+    var bound = newAgentParams.rewardMyopic ? newAgentParams.rewardMyopic.bound : 0;
+    return { prizeToUtility, priorBelief, rewardMyopicBound: bound };
+  });
+};
+
+// ---- src/extra/makeRestaurantSearchPOMDP.wppl
+// a 'bandit gridworld' is a gridworld POMDP where all restaurants are open,
+// but the agent doesn't know the quality of the food. The manifest states are
+// the same as the states of gridworld MDPs, and the latent state is an object
+// associating restaurant names to the quality of food of that chain (which is
+// assumed to be the agent's utility). When an agent is next to a restaurant, it
+// observes the food quality of that chain (perhaps by looking through the
+// window and seeing how much the patrons like their food).
+// since the structure of bandit gridworld is so similar to that of a gridworld
+// pomdp, we can just use that, and only update the transition function and
+// manifestStateToActions (since we don't need to worry about transitioning
+// into restaurants that are closed)
+var makeBanditGridWorld = function(options) {
+
+  var gridworldPOMDP = makeGridWorldPOMDP(options);
+  var gridworld = gridworldPOMDP.MDPWorld;
+
+  var mdpTransition = gridworld.transition;
+  var transition = function(state, action) {
+    assert.ok(stateHasManifestLatent(state), 'transition state arg');
+    // transition the manifest state as it would be transitioned in the gridworld
+    // mdp, leave the latent state alone
+    var newManifestState = mdpTransition(state.manifestState, action);
+    return {
+      manifestState: newManifestState,
+      latentState: state.latentState
+    };
+  };
+
+  var manifestStateToActions = gridworld.stateToActions;
+
+  return extend(gridworldPOMDP, {
+    transition: transition,
+    manifestStateToActions: manifestStateToActions
+  });
+
+};
+
+var makeBanditGridWorldUtility = function(feature, timeCost) {
+  return function(state, action) {
+    var stateFeatureName = feature(state.manifestState).name;
+    if (stateFeatureName) {
+      return state.latentState[stateFeatureName];
+    } else {
+      return timeCost;
+    }
+  };
+};
+
+
+var makeRestaurantSearchMDPOptions = function(options_) {
+  var A = { name: 'A' };
+  var B = { name: 'B' };
+  var C = { name: 'C' };
+  var D = { name: 'D' };
+  var E = { name: 'E' };
+
+  var options = options_ || {};
+
+  var grid = [
+    ['#', ' ', ' ', '#'],
+    [C, ' ', ' ', '#'],
+    ['#', ' ', '#', '#'],
+    ['#', ' ', B, '#'],
+    [A, ' ', '#', '#'],
+    ['#', ' ', '#', D],
+    ['#', ' ', ' ', ' '],
+    ['#', '#', '#', E]
+  ];
+
+  return extend(options, { grid, noReverse: true });
+};
+
+// start state for restaurant search pomdp
+var restaurantSearchStartState = {
+  manifestState: {
+    loc: [1, 2],
+    timeLeft: 17,
+    terminateAfterAction: false
+  },
+  latentState: {
+    A: 3,
+    B: 3,
+    C: 4,
+    D: 5,
+    E: 0
+  }
+};
+
+
+var makeRestaurantSearchPOMDP = function() {
+  var options = makeRestaurantSearchMDPOptions()
+  var world = makeBanditGridWorld(options);
+  var startState = restaurantSearchStartState;
+
+  var feature = world.feature;
+  var makeUtilityFunction = function(timeCost) {
+    return makeBanditGridWorldUtility(feature, timeCost);
+  };
+
+  return {
+    mdp: world.MDPWorld,
+    world: world,
+    startState: startState,
+    makeUtilityFunction: makeUtilityFunction
+  };
+};
+
+

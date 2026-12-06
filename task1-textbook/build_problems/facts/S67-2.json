@@ -1,0 +1,115 @@
+{
+  "seed": "S67",
+  "instance": "S67-2",
+  "title": "A second offer after a rejection",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "pie": {
+      "kind": "fixed",
+      "original": 10
+    },
+    "alphaMin": {
+      "kind": "fixed",
+      "original": 0.5
+    },
+    "alphaMax": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "alphaCount": {
+      "kind": "integer",
+      "original": null,
+      "min": 24,
+      "max": 24,
+      "value": 24
+    },
+    "offer1": {
+      "kind": "integer",
+      "original": 2,
+      "min": 1,
+      "max": 9,
+      "value": 7
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Two players play the ultimatum game over {pie} dollars. The proposer offers the responder a whole number of dollars x, from 0 to {pie}. If the responder accepts, the responder gets x dollars and the proposer keeps {pie} - x dollars; if the responder rejects, both get nothing."
+    },
+    {
+      "id": "F2",
+      "text": "The responder has a spitefulness alpha. Offered x dollars, the responder accepts with probability (x / {pie}) raised to the power alpha (so an offer of 0 is always rejected and an offer of {pie} always accepted). Given alpha, the responder's decisions in different rounds are independent of each other."
+    },
+    {
+      "id": "F3",
+      "text": "The proposer does not know alpha. Before the game, the proposer thinks alpha is one of {alphaCount} equally spaced numbers from {alphaMin} to {alphaMax}: the smallest is {alphaMin}, the largest is {alphaMax}, and each of the others is larger than the one before it by ({alphaMax} - {alphaMin}) / ({alphaCount} - 1). Each of the {alphaCount} numbers is equally likely."
+    },
+    {
+      "id": "F4",
+      "text": "In the first round the proposer offered {offer1} dollars and the responder rejected the offer. The proposer updates the belief about alpha by Bayes' rule on this rejection."
+    },
+    {
+      "id": "F5",
+      "text": "A second round is played with the same responder (same alpha). The proposer chooses the second offer like this: first draw a value of alpha from the updated belief of F4; then, treating that value as the responder's true alpha, choose the offer as a soft maximizer. Each offer x from 0 to {pie} starts equally likely and is weighted by the expected value of e raised to the proposer's reward, where the reward is {pie} - x if the responder accepts and 0 if the responder rejects; so the probability of offer x is proportional to p e^({pie} - x) + (1 - p), where p = (x / {pie}) raised to the power alpha is the chance of acceptance."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the expected number of dollars the proposer offers in the second round?"
+  },
+  "return_spec": "an integer from 0 to {pie}: the proposer's offer in the second round",
+  "query": "function(v) { return v; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "alpha takes {alphaCount} equally spaced values from {alphaMin} to {alphaMax} with equal probability instead of a uniform distribution between 0.5 and 5",
+      "why": "the seed's note asks for a discrete grid for alpha; equal probabilities follow the source's uniform prior and the grid keeps the source's end points 0.5 and 5; the first instance used the step 0.1 of the project's grid for continuous parameters (46 values), and here the number of values is set by the size (see the shrink entry), so nothing else is scaled"
+    },
+    {
+      "kind": "renumber",
+      "what": "the rejected first offer is {offer1} dollars instead of 2",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the offer is drawn from 1 to 9, the offers whose rejection is possible and informative (an offer of 0 is always rejected, one of 10 never)"
+    },
+    {
+      "kind": "other",
+      "what": "the second-round proposer follows the solution's program: a value of alpha is drawn from the updated belief and the offer is chosen by factor(reward) as if that alpha were known; the program's sampling methods (MCMC, forward) become exact enumeration",
+      "why": "the fact list keeps the source's model as written; the key answer is computed exactly"
+    },
+    {
+      "kind": "other",
+      "what": "the exercise's second situation (a rejected first offer of 8 dollars) and the solution's remark about changing factor(reward2) are left out; the question asks for the expected second offer",
+      "why": "a different observed offer is a different situation, and only the first is kept (Yibo, 2026-11-23); 'how much should the proposer offer' is answered by the distribution of the offer, whose expectation is the key answer (expected values may be key answers, CONSTRUCTION_PLAN.md section 5)"
+    },
+    {
+      "kind": "shrink",
+      "what": "number of alpha values: 46 (from 0.5 to 5 in steps of 0.1) in the first instance, {alphaCount} here, equally spaced from {alphaMin} to {alphaMax} (step 4.5 / 23, about 0.196)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 288 = one table of 24 alpha values and 24 tables of 11 offers; 25 values would give 300). The number of alpha values is the knob the first instance used (its discretize entry); the values keep the source's range 0.5 to 5 and are equally spaced, so the step is not a round number (a round step such as 0.225 would give only 21 values, 252). The step param of the first instance is dropped; the numbers the two instances share are kept (the rejected offer {offer1}, the {pie} dollars, the end points); the source has a continuous alpha, so it has no number of values"
+    }
+  ],
+  "knobs": {
+    "normalizations": 25,
+    "table_cells": 11.52
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (288 in 25 normalizations: the proposer's updated belief over the 24 alpha values, and for each alpha value the second-round choice over 11 offers), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/solutions/04.1-agents-as-programs.md",
+      "lines": [
+        53,
+        196
+      ],
+      "why": "the ultimatum game exercise: the rules (10 dollars in 1-dollar steps), the spiteful responder, alpha in [0.5, 5], the rejected offer of 2 and the second round"
+    }
+  ],
+  "number_rules": {
+    "min_relative_change": null
+  }
+}

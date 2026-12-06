@@ -1,0 +1,87 @@
+{
+ "mode": "repair",
+ "model": "deepseek-think",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S30",
+ "level": 3,
+ "category": "nested: Monty Hall with a careless host and four doors",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn a game show stage, four closed doors stand in a row. A single prize is hidden behind one of them, with each of the 4 doors being equally likely to hold it, and the other three hiding nothing.\n\nA contestant named Alice selects one of the 4 doors at random, each door equally likely to be her choice, and she has no idea where the prize is.\n\nThe host, Monty, then opens one of the 4 doors, chosen completely at random with each door equally likely, paying no attention to where the prize sits or to which door Alice picked.\n\nAs it happens, the door Monty opens is neither the one Alice chose nor the one concealing the prize.\n\nAlice now faces a decision. She can stay with her original door, or she can switch. If she switches, she selects at random, with each equally likely, one of the remaining closed doors—meaning a door that is neither her original pick nor the one Monty opened.\n\nWhat is the probability that Alice wins the prize if she stays with her door?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {stayWins: ..., switchWins: ...}: stayWins is true if Alice staying with her door wins the prize, and switchWins is true if Alice switching (as described) wins it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nOn a game show stage, four closed doors stand in a row. A single prize is hidden behind one of them, with each of the 4 doors being equally likely to hold it, and the other three hiding nothing.\n\nA contestant named Alice selects one of the 4 doors at random, each door equally likely to be her choice, and she has no idea where the prize is.\n\nThe host, Monty, then opens one of the 4 doors, chosen completely at random with each door equally likely, paying no attention to where the prize sits or to which door Alice picked.\n\nAs it happens, the door Monty opens is neither the one Alice chose nor the one concealing the prize.\n\nAlice now faces a decision. She can stay with her original door, or she can switch. If she switches, she selects at random, with each equally likely, one of the remaining closed doors—meaning a door that is neither her original pick nor the one Monty opened.\n\nWhat is the probability that Alice wins the prize if she stays with her door?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {stayWins: ..., switchWins: ...}: stayWins is true if Alice staying with her door wins the prize, and switchWins is true if Alice switching (as described) wins it\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var doors = [0, 1, 2, 3];\n\n  var prize = uniformDraw(doors);\n  var alice = uniformDraw(doors);\n  var monty = uniformDraw(doors);\n\n  condition(monty !== alice && monty !== prize);\n\n  var switched = uniformDraw(doors);\n  condition(switched !== alice && switched !== monty);\n\n  return {\n    stayWins: alice === prize,\n    switchWins: switched === prize\n  };\n};\n```",
+   "usage": {
+    "prompt_tokens": 693,
+    "completion_tokens": 1779,
+    "total_tokens": 2472,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1661
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 693
+   },
+   "latency_s": 8.74,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:18:11-05:00",
+   "code": "var model = function() {\n  var doors = [0, 1, 2, 3];\n\n  var prize = uniformDraw(doors);\n  var alice = uniformDraw(doors);\n  var monty = uniformDraw(doors);\n\n  condition(monty !== alice && monty !== prize);\n\n  var switched = uniformDraw(doors);\n  condition(switched !== alice && switched !== monty);\n\n  return {\n    stayWins: alice === prize,\n    switchWins: switched === prize\n  };\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.81,
+    "candidate_top": [
+     [
+      "{\"stayWins\":true,\"switchWins\":false}",
+      0.333333
+     ],
+     [
+      "{\"stayWins\":false,\"switchWins\":true}",
+      0.333333
+     ],
+     [
+      "{\"stayWins\":false,\"switchWins\":false}",
+      0.333333
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.3333333333333333,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.81,
+  "candidate_top": [
+   [
+    "{\"stayWins\":true,\"switchWins\":false}",
+    0.333333
+   ],
+   [
+    "{\"stayWins\":false,\"switchWins\":true}",
+    0.333333
+   ],
+   [
+    "{\"stayWins\":false,\"switchWins\":false}",
+    0.333333
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.3333333333333333,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

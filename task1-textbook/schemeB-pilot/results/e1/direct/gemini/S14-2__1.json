@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S14-2",
+ "level": 4,
+ "category": "process: Jumping to larger integers",
+ "sample": 1,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMara is playing a board game called Summit Climb. The board has spaces numbered from 1 to 18, and her token begins on space 1. On each turn, she moves her token to a higher-numbered space, choosing uniformly at random among all the spaces with numbers greater than her current position, up to space 18. Her choices on different turns are completely independent of one another. The moment her token lands on space 18, the game ends. What is the expected number of turns Mara takes to reach space 18?\n\nQuestion: What is the expected number of turns Mara takes to reach space 18?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected number of turns Mara takes to reach space 18, let $E_k$ denote the expected number of turns remaining when her token is on space $k$ (for $1 \\le k \\le 18$).\n\nIf her token is already on space 18, the game is over, so:\n$$E_{18} = 0$$\n\nFor any space $k < 18$, there are $18 - k$ spaces with numbers greater than $k$. Since she chooses one of these spaces uniformly at random, we have the recurrence relation:\n$$E_k = 1 + \\frac{1}{18 - k} \\sum_{j=k+1}^{18} E_j$$\n\nLet $m = 18 - k$ represent the distance from space 18, and define $f(m) = E_{18 - m}$. Then $f(0) = 0$, $f(1) = 1$, and for $m \\ge 1$:\n$$f(m) = 1 + \\frac{1}{m} \\sum_{i=0}^{m-1} f(i)$$\n\nWe can prove by induction that $f(m) = H_m = \\sum_{i=1}^m \\frac{1}{i}$ (the $m$-th harmonic number):\n- Base case: $f(1) = 1 = H_1$.\n- Inductive step: Assuming $f(i) = H_i$ for $1 \\le i \\le m-1$, we have:\n  $$m f(m) = m + \\sum_{i=1}^{m-1} H_i$$\n  Using the known identity $\\sum_{i=1}^{m-1} H_i = m H_{m-1} - (m - 1)$, this becomes:\n  $$m f(m) = m + m H_{m-1} - m + 1 = m H_{m-1} + 1$$\n  Dividing by $m$ gives:\n  $$f(m) = H_{m-1} + \\frac{1}{m} = H_m$$\n\nMara starts on space 1, so the distance to space 18 is $m = 18 - 1 = 17$. Thus, the expected number of turns is $H_{17}$:\n$$H_{17} = 1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\dots + \\frac{1}{17} \\approx 3.43955$$\n\nFINAL ANSWER: 3.43955",
+ "usage": {
+  "completion_tokens": 597,
+  "prompt_tokens": 239,
+  "total_tokens": 2565
+ },
+ "latency_s": 8.59,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:03-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 3.43955,
+  "abs_error": 3e-06
+ }
+}

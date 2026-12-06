@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini-think",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S35-2",
+ "level": 1,
+ "category": "compute: How many voters support candidate A?",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nIn the city of Riverport, a large population of voters is split between two mayoral candidates: Maria Chen and David Fox. An unknown fraction p of the voters back Maria, while everyone else backs David.\n\nBefore any polling begins, political analysts believe p must be exactly one of eleven possible values: 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1. They consider each of these eleven values equally likely.\n\nTo learn about p, a survey team interviews 20 randomly selected voters. For any fixed value of p, each interviewed voter supports Maria with probability p, independently of all the others interviewed. The survey results come back: exactly 9 of the 20 respondents say they back Maria, and the remaining 11 say they back David.\n\nAfter seeing these results, the team plans to question 20 different voters. Again, for any fixed value of p, each of these new voters supports Maria with probability p, independently of one another and independently of everyone in the first survey.\n\nGiven the survey's result, what is the expected value of the proportion p?\n\nQuestion: Given the survey's result, what is the expected value of the proportion p?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected value of the proportion $p$ given the survey result of $X = 9$ voters supporting Maria out of $n = 20$, we apply Bayes' theorem.\n\n### 1. Prior and Likelihood\nThe prior distribution over $p \\in \\{0, 0.1, 0.2, \\dots, 1.0\\}$ is uniform:\n$$P\\left(p = \\frac{k}{10}\\right) = \\frac{1}{11} \\quad \\text{for } k \\in \\{0, 1, \\dots, 10\\}.$$\n\nFor a fixed $p$, the number of respondents supporting Maria follows a $\\text{Binomial}(20, p)$ distribution, so the likelihood of observing $X = 9$ is:\n$$P(X = 9 \\mid p) = \\binom{20}{9} p^9 (1-p)^{11}.$$\n\n### 2. Posterior Distribution\nBy Bayes' theorem, the posterior probability for $p = k/10$ is proportional to $p^9 (1-p)^{11}$:\n$$P\\left(p = \\frac{k}{10} \\;\\middle|\\; X = 9\\right) = \\frac{w_k}{\\sum_{j=0}^{10} w_j},$$\nwhere we can scale out the common factor $\\binom{20}{9} 10^{-20}$ and define $w_k = k^9 (10-k)^{11}$.\n\nFor $k = 0$ and $k = 10$, $w_0 = w_{10} = 0$. For $k = 1, \\dots, 9$, the exact integer weights $w_k = k^9 (10-k)^{11}$ are:\n- $w_1 = 1^9 \\cdot 9^{11} = 31{,}381{,}059{,}609$\n- $w_2 = 2^9 \\cdot 8^{11} = 2^{42} = 4{,}398{,}046{,}511{,}104$\n- $w_3 = 3^9 \\cdot 7^{11} = 38{,}919{,}722{,}282{,}469$\n- $w_4 = 4^9 \\cdot 6^{11} = 2^{29} \\cdot 3^{11} = 95{,}105{,}071{,}448{,}064$\n- $w_5 = 5^9 \\cdot 5^{11} = 5^{20} = 95{,}367{,}431{,}640{,}625$\n- $w_6 = 6^9 \\cdot 4^{11} = 2^{31} \\cdot 3^9 = 42{,}268{,}920{,}643{,}584$\n- $w_7 = 7^9 \\cdot 3^{11} = 7{,}148{,}520{,}419{,}229$\n- $w_8 = 8^9 \\cdot 2^{11} = 2^{38} = 274{,}877{,}906{,}944$\n- $w_9 = 9^9 \\cdot 1^{11} = 387{,}420{,}489$\n\n### 3. Posterior Expectation\nSumming the weights gives:\n$$S = \\sum_{k=1}^9 w_k = 283{,}514{,}359{,}332{,}117.$$\n\nComputing the weighted sum $\\sum_{k=1}^9 k w_k$:\n$$N = \\sum_{k=1}^9 k w_k = 1{,}288{,}699{,}761{,}760{,}665.$$\n\nTherefore, the posterior expected value of $p$ is:\n$$\\mathbb{E}[p \\mid X = 9] = \\frac{1}{10} \\cdot \\frac{N}{S} = \\frac{1{,}288{,}699{,}761{,}760{,}665}{2{,}835{,}143{,}593{,}321{,}170} \\approx 0.4545447944.$$\n\n(As a sanity check, this is extremely close to the continuous $\\text{Beta}(1, 1)$ prior result $\\frac{9+1}{20+2} = \\frac{5}{11} \\approx 0.45454545$.)\n\nFINAL ANSWER: 0.45454479",
+ "usage": {
+  "completion_tokens": 1146,
+  "prompt_tokens": 389,
+  "total_tokens": 16702
+ },
+ "latency_s": 56.57,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T02:11:53-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.45454479,
+  "abs_error": 0.0
+ }
+}

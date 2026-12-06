@@ -1,0 +1,20 @@
+{
+  "round": 1,
+  "family": "deepseek",
+  "passed": false,
+  "verdict": "problems",
+  "problems": [
+    {
+      "fact_id": "F1",
+      "source_quote": "var terminateAfterAction = (newTimeLeft === 1);",
+      "issue": "The source's bandit with numberOfTrials=3 terminates when one time step is left, so the agent acts at timeLeft=3 and timeLeft=2: two pulls, not three. F1 says there are 3 decision points with one pull at each, which is an extra pull not present in the source's horizon-3 bandit."
+    },
+    {
+      "fact_id": "F4",
+      "source_quote": "if (shouldTerminate(state)) { return u; }",
+      "issue": "The source's optimal agent counts the utility of the terminal state (returns u when shouldTerminate is true), so the prize of the last pull is counted. F4 says the prize of the pull made at the last decision point does not count, which is an unlisted change in the reward timing/counting."
+    }
+  ],
+  "fact_list": "F1. An agent plays a machine with two arms, arm 0 and arm 1, at 3 decision points; at each decision point it pulls one arm.\nF2. Arm 0 always gives chocolate. Arm 1 always gives the same prize every time it is pulled; in fact it gives nothing, but the agent does not know this: the agent believes that arm 1 gives nothing with probability 0.95 and champagne otherwise.\nF3. For the agent, champagne has utility 20, nothing has utility 0, and chocolate has utility u. We do not know u: beforehand we take it to be one of the integers 0, 1, ..., 19 or 25, each equally likely.\nF4. The utility of a prize is received at the decision point right after the pull that won it. So with 3 decision points, the prizes of the pulls made at the first 3 - 1 decision points count, and the prize of the pull made at the last decision point does not, because the game ends right after it.\nF5. When the agent pulls arm 1, it sees the prize and so learns what arm 1 gives.\nF6. The agent plans ahead: the expected utility of a pull is the expected total utility of the prizes still to be received, averaging over its belief about arm 1 (updated with what it has seen) and over its own later choices.\nF7. At each decision point the agent chooses an arm with probability proportional to exp(2 times the arm's expected utility), and it knows it will choose this way later too.\nF8. We observe that the agent's first pull is arm 0.\nQ. Question: Given this observation, what is the expected value of the agent's utility u for chocolate?\nReturn format of a program that solves it: an integer: the agent's utility u for chocolate\n\nDeliberate changes from the source (each with its reason):\n- [renumber] the agent's belief that arm 1 gives nothing is 0.95 instead of 0.7, and the soft-max exponent alpha is 2 instead of 1000; the utilities and the prior on u are kept. Reason: numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); with alpha 1000 the agent's choice is almost deterministic; the utilities and the prior support fix the problem's structure\n- [other] only the optimal model with 3 decision points is kept; the source's possibly reward-myopic model and the other horizons (2 to 9) are left out. Reason: Yibo, 2026-11-23: each model and horizon is a different situation and only one is kept; with 2 decision points only one prize counts and exploring has no value, so the first horizon where exploration matters, {T}, is used with the optimal model that the source shows first\n- [other] the webppl-agents bandit and POMDP agent are written out in F1 to F7 (prize utility received at the next decision point, the agent learning arm 1's prize when it pulls it, planning over its own future soft-max choices). Reason: the seed's note: the reference program must not use the library, so its rules become facts\n- [other] the question is the posterior expectation of the chocolate utility. Reason: the source's first plotted feature is this expectation",
+  "prompts": "dd5c6af1212a"
+}

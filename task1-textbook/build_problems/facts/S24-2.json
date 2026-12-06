@@ -1,0 +1,81 @@
+{
+  "seed": "S24",
+  "instance": "S24-2",
+  "title": "O's next move in tic-tac-toe",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T3",
+  "params": {
+    "win": {
+      "kind": "integer",
+      "original": 10,
+      "min": 1,
+      "max": 5,
+      "value": 1
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Two players, O and X, play tic-tac-toe on a board of three rows (top, middle, bottom) and three columns (left, middle, right)."
+    },
+    {
+      "id": "F2",
+      "text": "So far O has marks in the top-left and top-middle squares and X has marks in the center square (middle row, middle column) and the middle-right square; all other squares are empty. It is O's turn."
+    },
+    {
+      "id": "F3",
+      "text": "The players take turns putting their own mark in an empty square. A player who has three marks in a row, a column or a diagonal wins and the game ends; if all squares are filled and nobody has won, the game is a draw."
+    },
+    {
+      "id": "F4",
+      "text": "At the end of the game, a player's utility is {win} for a win, 0 for a draw and -{win} for a loss."
+    },
+    {
+      "id": "F5",
+      "text": "On each turn, the player to move considers every empty square and chooses one with probability proportional to exp(the move's expected utility). A move's expected utility is the player's expected utility at the end of the game, given that from then on both players keep choosing their moves in this same way."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that O's next move is the top-right square?"
+  },
+  "return_spec": "an object {x: ..., y: ...}: O's next move, where x is the row (0 top, 1 middle, 2 bottom) and y is the column (0 left, 1 middle, 2 right)",
+  "query": "function(v) { return v.x === 0 && v.y === 2 ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the utility of a win is {win} instead of 10 (and of a loss -{win} instead of -10); a draw stays 0",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the size of the utilities plays the role of the soft-max exponent"
+    },
+    {
+      "kind": "other",
+      "what": "the position is the board of the source's single-move example (O top-left and top-middle, X center and middle-right), with O to move as in the source's planning example; it is the planning example's board (the first instance's) plus one mark of each player",
+      "why": "the seed's note allowed a position closer to the end to keep enumeration feasible; this second instance moves closer to the end by the size rule (see the shrink entry) and takes the source's own board with five empty squares; the source asks X's move there for an agent that does not plan, but after one more mark of each player it is O's turn again, so the first instance's question (O's next move, with planning) is kept"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the top-right square (O completes the top row), the most likely move under the source's numbers (win 10: about 0.50000001, against 0.49999999 for the middle-left square, which blocks X); the whole distribution over O's moves is returned",
+      "why": "the source shows O's move distribution, so one move must be chosen for the key question; the most likely one is chosen by that fixed rule"
+    },
+    {
+      "kind": "shrink",
+      "what": "the number of empty squares (the moves left in the game): 7 in the first instance, 5 here; the new board equals the source's board with five empty squares (its single-move example), not its planning example's board, which the first instance uses",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 88); no board with six empty squares falls below 300 (the source's six-square board gives 374, and the 14 boards that add one mark to the first instance's give 332 to 459); numbers the two instances share are kept"
+    }
+  ],
+  "knobs": {
+    "normalizations": 34,
+    "table_cells": 2.588235
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (88 in 34 normalizations: the decision situations reachable from this board, each with its number of empty squares, counted by the Python solution), written as normalizations times the average table size",
+  "number_rules": {
+    "min_relative_change": null
+  }
+}

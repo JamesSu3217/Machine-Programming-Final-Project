@@ -1,0 +1,88 @@
+{
+ "seed": "S49",
+ "source": "materials/problang/chapters/05-vagueness.md, lines 12-161 (Application 1: Gradable adjectives and vagueness resolution, up to the end of the book model's code block)",
+ "source_file": "materials/problang/chapters/05-vagueness.md",
+ "original": "#### Application 1: Gradable adjectives and vagueness resolution\n\n\nLassiter & Goodman propose we parameterize the meaning function for sentences containing gradable adjectives so that their interpretations are underspecified (reft:lassitergoodman2013, reft:LassiterGoodman2015:Adjectival-vagu). This interpretation-fixing parameter, the gradable threshold value $$\\theta$$ (i.e., a degree), is something that conversational participants can use their prior knowledge to actively reason about and set. As with the ambiguity-resolving variable in the [previous chapter](04-ambiguity.html), $$\\theta$$ gets lifted to the level of the pragmatic listener, who jointly infers the gradable threshold (e.g., the point at which elements of the relevant domain count as expensive) and the true state (e.g., the indicated element's price).\n\nThe model depends crucially on our prior knowledge of the world state. Let's start with a toy prior for the prices of books.\n\n~~~~\nvar book = {\n  \"prices\": [2, 6, 10, 14, 18, 22, 26, 30],\n  \"probabilities\": [1, 2, 3, 4, 4, 3, 2, 1]\n};\n\nvar statePrior = function() {\n  return categorical(book.probabilities, book.prices);\n};\n\n~~~~\n\n> **Exercise:** Visualize the `statePrior`.\n\nNext, we create a prior for the degree threshold $$\\theta$$. Since we're talking about *expensive* books, $$\\theta$$ will be the price cutoff to count as expensive. But we want to be able to use *expensive* to describe anything with a price, so we'll set the `thetaPrior` to be uniform over the possible prices in our world.\n\n~~~~\nvar book = {\n  \"prices\": [2, 6, 10, 14, 18, 22, 26, 30],\n  \"probabilities\": [1, 2, 3, 4, 4, 3, 2, 1]\n};\n\nvar statePrior = function() {\n  return categorical(book.probabilities, book.prices);\n};\n\nvar thetaPrior = function() {\n    return uniformDraw(book.prices);\n}\n\n~~~~\n\n> **Exercise:** Visualize the `thetaPrior`.\n\nWe introduce two possible utterances: saying that a book is *expensive*, or saying nothing at all (a \"null utterance\"). The semantics of the *expensive* utterance checks the relevant item's price against the price cutoff. The \"null utterance\" represents the speaker's choice to stay silent: silence is easier to produce than saying \"expensive\" and it is never (literally) false. (Whence, that rational speakers prefer silence over speech which is not informative; see below.) The model of the literal listener implemented here can be written as (where $$s$$ is general notation for the world state (here: price of a book), and $$\\theta$$ is the threshold to be inferred later on):\n\n$$P_{L_0}(s \\mid u, \\theta) = P(s \\mid [\\![u]\\!]^\\theta)$$\n\n~~~~\nvar book = {\n  \"prices\": [2, 6, 10, 14, 18, 22, 26, 30],\n  \"probabilities\": [1, 2, 3, 4, 4, 3, 2, 1]\n};\n\nvar statePrior = function() {\n  return categorical(book.probabilities, book.prices);\n};\n\nvar thetaPrior = function() {\n    return uniformDraw(book.prices);\n};\n\nvar utterances = [\"expensive\", \"\"];\nvar cost = {\n  \"expensive\": 1,\n  \"\": 0\n};\nvar utterancePrior = function() {\n  return uniformDraw(utterances);\n};\n\nvar meaning = function(utterance, price, theta) {\n  utterance == \"expensive\" ? price >= theta : true;\n};\n\nvar literalListener = cache(function(utterance, theta) {\n  return Infer({method: \"enumerate\"}, function() {\n    var price = statePrior();\n    condition(meaning(utterance, price, theta))\n    return price;\n  })\n})\n\n~~~~\n\n> **Exercise:** Check $$L_0$$'s predictions for various price cutoffs.\n\nWe get a full RSA model once we add the pragmatic speaker $$S_1$$ and pragmatic listener $$L_1$$ models. The pragmatic speaker is assumed to have a fixed threshold $$\\theta$$, the pragmatic listener hears the gradable adjective and jointly infers the relevant item price and cutoff to count as expensive.\n\n$$P_{S_1}(u \\mid s, \\theta) \\propto \\exp ( \\alpha \\ (\\log P_{L_0}(s \\mid u, \\theta) - C(u)))$$\n\n$$ P_{L_1}( s, \\theta \\mid u) \\propto P(s) \\ P(\\theta) \\ P_{S_1}( u \\mid s, \\theta) $$\n\n~~~~\nvar book = {\n  \"prices\": [2, 6, 10, 14, 18, 22, 26, 30],\n  \"probabilities\": [1, 2, 3, 4, 4, 3, 2, 1]\n};\n\nvar statePrior = function() {\n  return categorical(book.probabilities, book.prices);\n};\n\nvar thetaPrior = function() {\n    return uniformDraw(book.prices);\n};\n\nvar alpha = 2; // optimality parameter\n\nvar utterances = [\"expensive\", \"\"];\nvar cost = {\n  \"expensive\": 1,\n  \"\": 0\n};\nvar utterancePrior = function() {\n  return uniformDraw(utterances);\n};\n\nvar meaning = function(utterance, price, theta) {\n  utterance == \"expensive\" ? price >= theta : true;\n};\n\nvar literalListener = cache(function(utterance, theta) {\n  return Infer({method: \"enumerate\"}, function() {\n    var price = statePrior();\n    condition(meaning(utterance, price, theta))\n    return price;\n  });\n});\n\nvar speaker = cache(function(price, theta) {\n  return Infer({method: \"enumerate\"}, function() {\n    var utterance = utterancePrior();\n    factor( alpha * (literalListener(utterance, theta).score(price)\n                    - cost[utterance]));\n    return utterance;\n  });\n});\n\nvar pragmaticListener = function(utterance) {\n  return Infer({method: \"enumerate\"}, function() {\n    var price = statePrior();\n    var theta = thetaPrior();\n    factor(speaker(price, theta).score(utterance));\n    return { price: price, theta: theta };\n  });\n};\n\nvar expensiveBook = pragmaticListener(\"expensive\");\nviz.auto(marginalize(expensiveBook, \"price\"));\nviz.auto(marginalize(expensiveBook, \"theta\"));\n\n~~~~",
+ "question": "In the complete model above (the last code block), what is the expected price of the book according to the pragmatic listener's interpretation of \"expensive\" (expensiveBook)?",
+ "replacements": [
+  {
+   "old": "\"probabilities\": [1, 2, 3, 4, 4, 3, 2, 1]",
+   "count": 4,
+   "param": "pricePrior",
+   "new": "\"probabilities\": [0.35, 0.05, 0.05, 0.05, 0.1, 0.05, 0.2, 0.15]"
+  },
+  {
+   "old": "\"expensive\": 1,",
+   "new": "\"expensive\": 3,",
+   "count": 2,
+   "param": "costExpensive"
+  },
+  {
+   "old": "var alpha = 2; // optimality parameter",
+   "new": "var alpha = 3; // optimality parameter",
+   "param": "alpha"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "blocks": [
+    -1
+   ],
+   "model": "sample(expensiveBook)",
+   "query": "function(v) { return v.price; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "prices": [
+     2,
+     6,
+     10,
+     14,
+     18,
+     22,
+     26,
+     30
+    ],
+    "pricePrior": [
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.2,
+     0.15,
+     0.1,
+     0.05
+    ],
+    "costExpensive": 1,
+    "alpha": 2
+   },
+   "numbers": {
+    "prices": [
+     2,
+     6,
+     10,
+     14,
+     18,
+     22,
+     26,
+     30
+    ],
+    "pricePrior": [
+     0.35,
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.05,
+     0.2,
+     0.15
+    ],
+    "costExpensive": 3,
+    "alpha": 3
+   }
+  }
+ ],
+ "notes": "The seed was drawn at the section's later block (line 169, measured price priors for a watch and a sweater); the first instance uses the section's book model (lines 102-161), so the text runs from the section's start to the end of that block. The book's prior weights 1, 2, 3, 4, 4, 3, 2, 1 (four copies) become the first instance's probabilities; categorical normalizes both. Same model as the first instance."
+}

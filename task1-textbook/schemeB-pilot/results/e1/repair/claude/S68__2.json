@@ -1,0 +1,106 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A string: \"noun second\" if a new phrase with a noun head is complement-first ([adjective, noun]) and \"noun first\" if it is head-first ([noun, adjective]), as Mira infers it.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A string: \"noun second\" if a new phrase with a noun head is complement-first ([adjective, noun]) and \"noun first\" if it is head-first ([noun, adjective]), as Mira infers it.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Setup: the phrase's head is chosen uniformly among six categories. The observed phrases are two-word, so the head-first probability x matters for the head's category.\n\nObservations (head category, head-first?):\n1. [determiner, noun]: det head, first.\n2. [verb, adverb]: verb head, first.\n3. [verb, adverb]: verb head, first.\n4. [tense, verb]: tense head, first.\n5. [noun, determiner]: det head, complement-first.\n6. [tense, verb]: tense head, first.\n7. [noun, determiner]: det head, complement-first.\n8. [verb, tense]: tense head, complement-first.\n\nNote that [verb, adverb] has verb head (verb takes an adverb complement), while [verb, tense] is complement-first for a tense head. The head category prior (1/6 each) contributes a constant factor to each observation, so it can be ignored.\n\nPer category counts:\n- det: 1 first, 2 complement-first.\n- noun: none observed.\n- tense: 2 first, 1 complement-first.\n- verb: 2 first.\n\nThe new phrase has a noun head, so I sample x for noun and flip(x) for head-first. The conditioning on the other categories' data is done via the shared L, using `factor` on the likelihood of each category's observations given its sampled x.\n\n```javascript\nvar model = function() {\n  var Ls = [0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1];\n  var L = uniformDraw(Ls);\n  var fact = function(n) { return n <= 0 ? 1 : n * fact(n - 1); };\n  var choose = function(n, k) { return fact(n) / (fact(k) * fact(n - k)); };\n  var P = function(k) { return k == 0 ? 1 : reduce(function(i, acc) { return acc * (L + i); }, 1, _.range(k)); };\n  var Q = function(k) { return k == 10 ? 1 : reduce(function(j, acc) { return acc * (j - L); }, 1, _.range(1, 10 - k + 1)); };\n  var ps = map(function(k) { return choose(10, k) * P(k) * Q(k) / fact(10); }, _.range(11));\n  var sampleX = function() {\n    return categorical({vs: Ls, ps: ps});\n  };\n  var xDet = sampleX();\n  var xNoun = sampleX();\n  var xTense = sampleX();\n  var xVerb = sampleX();\n  // det: 1 first, 2 complement-first\n  factor(Math.log(xDet) + 2 * Math.log(1 - xDet));\n  // tense: 2 first, 1 complement-first\n  factor(2 * Math.log(xTense) + Math.log(1 - xTense));\n  // verb: 2 first\n  factor(2 * Math.log(xVerb));\n  return flip(xNoun) ? \"noun first\" : \"noun second\";\n};\n```\n\nOne concern: log(0) gives -Infinity, which `factor` handles as zero probability, which is the correct behavior. Also `categorical` normalizes the probabilities, so L=0 or L=1 edge cases are fine, since the weights sum to 1 and give the point masses stated.",
+   "usage": {
+    "input_tokens": 1483,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1072,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 7.18,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:16:24-05:00",
+   "code": "var model = function() {\n  var Ls = [0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1];\n  var L = uniformDraw(Ls);\n  var fact = function(n) { return n <= 0 ? 1 : n * fact(n - 1); };\n  var choose = function(n, k) { return fact(n) / (fact(k) * fact(n - k)); };\n  var P = function(k) { return k == 0 ? 1 : reduce(function(i, acc) { return acc * (L + i); }, 1, _.range(k)); };\n  var Q = function(k) { return k == 10 ? 1 : reduce(function(j, acc) { return acc * (j - L); }, 1, _.range(1, 10 - k + 1)); };\n  var ps = map(function(k) { return choose(10, k) * P(k) * Q(k) / fact(10); }, _.range(11));\n  var sampleX = function() {\n    return categorical({vs: Ls, ps: ps});\n  };\n  var xDet = sampleX();\n  var xNoun = sampleX();\n  var xTense = sampleX();\n  var xVerb = sampleX();\n  // det: 1 first, 2 complement-first\n  factor(Math.log(xDet) + 2 * Math.log(1 - xDet));\n  // tense: 2 first, 1 complement-first\n  factor(2 * Math.log(xTense) + Math.log(1 - xTense));\n  // verb: 2 first\n  factor(2 * Math.log(xVerb));\n  return flip(xNoun) ? \"noun first\" : \"noun second\";\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 1.0,
+    "candidate_top": [
+     [
+      "\"noun first\"",
+      0.587181
+     ],
+     [
+      "\"noun second\"",
+      0.412819
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.4128193939469977,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 1.0,
+  "candidate_top": [
+   [
+    "\"noun first\"",
+    0.587181
+   ],
+   [
+    "\"noun second\"",
+    0.412819
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.4128193939469977,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 1.73,
+   "candidate_top": [
+    [
+     "\"noun first\"",
+     0.587181
+    ],
+    [
+     "\"noun second\"",
+     0.412819
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.412819
+  }
+ }
+}

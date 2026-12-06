@@ -1,0 +1,107 @@
+{
+  "seed": "S74",
+  "instance": "S74-2",
+  "title": "Getting through medical school",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "studyYears": {
+      "kind": "integer",
+      "original": 4,
+      "min": 15,
+      "max": 15,
+      "value": 15
+    },
+    "rates": {
+      "kind": "simplex",
+      "original": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "value": [
+        0.2,
+        0.05,
+        0.75
+      ]
+    },
+    "maxYears": {
+      "kind": "integer",
+      "original": null,
+      "min": 18,
+      "max": 18,
+      "value": 18
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A long medical training programme has {studyYears} years of study, numbered 1 to {studyYears}. A beginning student starts in year 1 of study."
+    },
+    {
+      "id": "F2",
+      "text": "Each year that the student is in school, she flunks out with probability {rates[0]}, has to repeat the year with probability {rates[1]}, and moves on to the next year of study with probability {rates[2]}. In year {studyYears} of study, moving on means graduating. What happens in a year is independent of what happened in earlier years."
+    },
+    {
+      "id": "F3",
+      "text": "A student who flunks out or graduates leaves the school for good. A student who repeats a year spends the next year in the same year of study."
+    },
+    {
+      "id": "F4",
+      "text": "The student is followed for at most {maxYears} years in school: if after {maxYears} years she has neither flunked out nor graduated, we stop following her, and she counts as still in school."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the student graduates?"
+  },
+  "return_spec": "an object {outcome: ..., years: ..., second: ...}: outcome is \"graduated\", \"flunked\" or \"in school\" (still in school after {maxYears} years), years is the number of years she spends in school (every year counts, repeated years included, also the year in which she flunks out or graduates; at most {maxYears}), and second is the number of those years she spends in year 2 of study",
+  "query": "function(v) { return v.outcome === \"graduated\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "truncate",
+      "what": "the student is followed for at most {maxYears} years (F4); the source's absorbing chain runs until she flunks out or graduates",
+      "why": "repeating a year can go on without a bound, and exact enumeration needs a bounded number of years; such a limit counts only up to the convergence rule used for S36's recursion depth: the largest limit at which following her one year less changes the probability of graduating by more than 2% (relative); with {studyYears} years of study that is {maxYears} years (one year less changes it by about 4%, one year more would change it by less than 1%); the first instance follows her for 6 years with 4 years of study (the largest limit the same rule allows there; a first version had 8); the chance that she is still in school after {maxYears} years is small but not zero"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probabilities of flunking out, repeating and moving on are {rates[0]}, {rates[1]} and {rates[2]} instead of q = .1, r = .2 and p = .7",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3)"
+    },
+    {
+      "kind": "other",
+      "what": "part (c), the probability of graduating, is the key question; part (b)'s two times (years in the second year, years in medical school) are returned with it; part (a), forming the transition matrix, is left out",
+      "why": "(b) and (c) are quantities of the same situation, so both are kept, and the key question is the source's only probability question (Yibo, 2026-11-23); the matrix is a step towards the answers, not a quantity"
+    },
+    {
+      "kind": "other",
+      "what": "'a certain four-year medical school in northern New England' becomes a long medical training programme with {studyYears} years of study; the states F, 1 to {studyYears} and G become the outcome and the year of study",
+      "why": "the place does not matter; the number of years of study is this instance's size knob (see the scale entry), and a programme of {studyYears} years is a long training programme rather than a four-year school; the story states the same states in words"
+    },
+    {
+      "kind": "other",
+      "what": "F2 and F3 state that the years are independent and what flunking out, repeating and graduating mean for the next year",
+      "why": "the source's process is a Markov chain; this says it in plain words so that there is only one reading"
+    },
+    {
+      "kind": "scale",
+      "what": "the number of years of study (studyYears): 4 in the first instance and in the source, {studyYears} here; the year limit (maxYears): 6 in the first instance (set by the convergence rule on 2026-12-01; a first version had 8), {maxYears} here; the source has no year limit, so the new size does not equal the source's",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30), target tier T4: the year limit alone cannot cross the T3/T4 line, because by the convergence rule (see the truncate entry) it can be at most 6 years with 4 years of study (6 x 6 = 36), and more years would be counted as work without changing the answer; so the second knob, the number of years of study (states = years of study + 2), grows to the smallest value at which the largest year limit the rule allows reaches 300: {studyYears} years of study with a limit of {maxYears} years (hand computation {maxYears} x 17 = 306; 14 years of study allow 17 years, 17 x 16 = 272); the per-year probabilities of flunking out, repeating and moving on are the first instance's"
+    }
+  ],
+  "knobs": {
+    "steps": 18,
+    "states": 17
+  },
+  "knobs_note": "states = F, years of study 1 to {studyYears} and G (17); steps = the {maxYears} years followed",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  }
+}

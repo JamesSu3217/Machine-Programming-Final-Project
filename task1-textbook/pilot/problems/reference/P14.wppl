@@ -1,0 +1,16 @@
+var vendingMachine = function(action) {
+  return action == 'a' ? categorical({vs: ['bagel', 'cookie'], ps: [0.9, 0.1]})
+                       : categorical({vs: ['bagel', 'cookie'], ps: [0.1, 0.9]});
+};
+var chooseAction = function(goal) {
+  return Infer({method: 'enumerate'}, function() {
+    var action = uniformDraw(['a', 'b']);
+    condition(vendingMachine(action) == goal);
+    return action;
+  });
+};
+var model = function() {
+  var goal = uniformDraw(['bagel', 'cookie']);
+  observe(chooseAction(goal), 'b');
+  return goal;
+};

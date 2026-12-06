@@ -1,0 +1,28 @@
+{
+ "mode": "direct",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S35-2",
+ "level": 1,
+ "category": "compute: How many voters support candidate A?",
+ "sample": 0,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nIn the city of Riverport, a large population of voters is split between two mayoral candidates: Maria Chen and David Fox. An unknown fraction p of the voters back Maria, while everyone else backs David.\n\nBefore any polling begins, political analysts believe p must be exactly one of eleven possible values: 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, or 1. They consider each of these eleven values equally likely.\n\nTo learn about p, a survey team interviews 20 randomly selected voters. For any fixed value of p, each interviewed voter supports Maria with probability p, independently of all the others interviewed. The survey results come back: exactly 9 of the 20 respondents say they back Maria, and the remaining 11 say they back David.\n\nAfter seeing these results, the team plans to question 20 different voters. Again, for any fixed value of p, each of these new voters supports Maria with probability p, independently of one another and independently of everyone in the first survey.\n\nGiven the survey's result, what is the expected value of the proportion p?\n\nQuestion: Given the survey's result, what is the expected value of the proportion p?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "To find the expected value of $p$ given the survey results, we use Bayes' theorem.\n\nLet $X$ be the number of voters in the first survey of $20$ who support Maria. We are given $X = 9$.\nThe prior distribution for $p$ is uniform over the $11$ values $\\{0, 0.1, 0.2, \\dots, 1\\}$, so $P(p = p_i) = \\frac{1}{11}$ for $p_i = \\frac{i}{10}$ ($i = 0, 1, \\dots, 10$).\n\nFor any fixed $p_i$, the likelihood of observing $X = 9$ is given by the binomial distribution:\n$$P(X = 9 \\mid p = p_i) = \\binom{20}{9} p_i^9 (1 - p_i)^{11}$$\n\nBy Bayes' theorem, the posterior probability of $p = p_i$ given $X = 9$ is:\n$$P(p = p_i \\mid X = 9) = \\frac{p_i^9 (1 - p_i)^{11}}{\\sum_{j=0}^{10} p_j^9 (1 - p_j)^{11}}$$\n(Note that the constant factors $\\frac{1}{11}$ and $\\binom{20}{9}$ cancel out.)\n\nFor $p_0 = 0$ and $p_{10} = 1$, the likelihood is $0$. For $i = 1, 2, \\dots, 9$, we can compute $v_i = 10^6 \\cdot p_i^9 (1 - p_i)^{11} = \\frac{i^9 (10 - i)^{11}}{10^{14}}$:\n\n- $v_1 \\approx 0.000314$\n- $v_2 \\approx 0.043981$\n- $v_3 \\approx 0.389197$\n- $v_4 \\approx 0.951051$\n- $v_5 \\approx 0.953674$\n- $v_6 \\approx 0.422689$\n- $v_7 \\approx 0.071485$\n- $v_8 \\approx 0.002749$\n- $v_9 \\approx 0.000004$\n\nSumming these values gives:\n$$\\sum_{i=1}^{9} v_i \\approx 2.835144$$\n\nThe expected value of $p$ given $X = 9$ is:\n$$E[p \\mid X = 9] = \\frac{\\sum_{i=1}^{9} p_i v_i}{\\sum_{i=1}^{9} v_i} = \\frac{\\frac{1}{10} \\sum_{i=1}^{9} i \\cdot v_i}{\\sum_{i=1}^{9} v_i}$$\n\nCalculating the weighted sum:\n$$\\sum_{i=1}^{9} i \\cdot v_i \\approx 12.886998$$\n\nDividing by $10 \\times 2.835144 = 28.35144$:\n$$E[p \\mid X = 9] \\approx \\frac{12.886998}{28.35144} \\approx 0.454545$$\n\nFINAL ANSWER: 0.454545",
+ "usage": {
+  "completion_tokens": 831,
+  "prompt_tokens": 389,
+  "total_tokens": 4828
+ },
+ "latency_s": 15.0,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:10:15-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.454545,
+  "abs_error": 0.0
+ }
+}

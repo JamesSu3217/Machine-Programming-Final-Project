@@ -1,0 +1,32 @@
+// S19 pronoun resolution with subject and parallel strategies (forestdb singh-uyeda-pronouns), 69 noise levels.
+// Numbers come from PARAMS.
+var utterances = ["him", "Fred", "John"];
+var utterancePrior = function() { return categorical({ps: PARAMS.uttPrior, vs: utterances}); };
+var states = ["John", "Fred"];
+var statePrior = function() { return categorical({ps: [PARAMS.pJohn, 1 - PARAMS.pJohn], vs: states}); };
+var subjAll = PARAMS.subj.concat(PARAMS.subjNew);      // the first fifteen levels, then the added ones
+var strategyPrior = function(level) { return flip(subjAll[level]) ? "Subject" : "Parallel"; };
+var meaning = function(utterance, state, strategy) {
+  return utterance === "him" ? (strategy === "Subject" ? state === "John" : state === "Fred") : utterance === state;
+};
+var literalListener = dp.cache(function(utterance, strategy) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = statePrior();
+    condition(meaning(utterance, state, strategy));
+    return state;
+  });
+});
+var speaker = dp.cache(function(strategy, state) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    observe(literalListener(utterance, strategy), state);
+    return utterance;
+  });
+});
+var model = function() {
+  var state = statePrior();
+  var level = randomInteger(PARAMS.levels);
+  var strategy = strategyPrior(level);
+  observe(speaker(strategy, state), "him");
+  return state;
+};

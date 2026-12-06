@@ -1,0 +1,87 @@
+{
+ "mode": "repair",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S27",
+ "level": 3,
+ "category": "nested: Working or workin'?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarcus is preparing to give a talk at the Riverside Community Center. When he speaks, he can project one of four distinct impressions on his audience: \"stern\" (which comes across as competent but not friendly), \"cool\" (competent and friendly), \"asshole\" (neither competent nor friendly), or \"doofus\" (friendly but not competent). Before Marcus utters a single word, the listeners in the room already have expectations about him: they assume he will be stern with probability 0.45, cool with probability 0.1, asshole with probability 0.3, and doofus with probability 0.15.\n\nWhenever Marcus says a word ending in -ing, he has two ways to pronounce it. He can use the \"-ng\" variant (saying \"working\") or the \"-n\" variant (saying \"workin'\"). The \"-ng\" pronunciation fits any impression that is either competent or not friendly. The \"-n\" pronunciation fits any impression that is either not competent or friendly.\n\nA literal listener named Clara evaluates whichever pronunciation she hears by considering only the impressions that fit it. She assigns probabilities to those fitting impressions in direct proportion to their original probabilities from the listeners' initial expectations.\n\nMarcus himself decides which impression to project based on his personal value system, which assigns a score of 1 to stern, 2 to cool, 0 to asshole, and 1 to doofus. He selects the impression to present with a probability proportional to its initial expectation probability multiplied by exp(7 s), where s is the score of that impression. Once he has chosen an impression, he picks between the two pronunciations. If a pronunciation does not fit his chosen impression, he never uses it. For the pronunciations that do fit, each is equally likely beforehand, but he ultimately chooses among them with probability proportional to p raised to the power 7, where p is the probability that Clara would pick his intended impression upon hearing that specific pronunciation.\n\nWhat is the probability that Marcus uses the \"-ng\" variant?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the impression Marcus presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarcus is preparing to give a talk at the Riverside Community Center. When he speaks, he can project one of four distinct impressions on his audience: \"stern\" (which comes across as competent but not friendly), \"cool\" (competent and friendly), \"asshole\" (neither competent nor friendly), or \"doofus\" (friendly but not competent). Before Marcus utters a single word, the listeners in the room already have expectations about him: they assume he will be stern with probability 0.45, cool with probability 0.1, asshole with probability 0.3, and doofus with probability 0.15.\n\nWhenever Marcus says a word ending in -ing, he has two ways to pronounce it. He can use the \"-ng\" variant (saying \"working\") or the \"-n\" variant (saying \"workin'\"). The \"-ng\" pronunciation fits any impression that is either competent or not friendly. The \"-n\" pronunciation fits any impression that is either not competent or friendly.\n\nA literal listener named Clara evaluates whichever pronunciation she hears by considering only the impressions that fit it. She assigns probabilities to those fitting impressions in direct proportion to their original probabilities from the listeners' initial expectations.\n\nMarcus himself decides which impression to project based on his personal value system, which assigns a score of 1 to stern, 2 to cool, 0 to asshole, and 1 to doofus. He selects the impression to present with a probability proportional to its initial expectation probability multiplied by exp(7 s), where s is the score of that impression. Once he has chosen an impression, he picks between the two pronunciations. If a pronunciation does not fit his chosen impression, he never uses it. For the pronunciations that do fit, each is equally likely beforehand, but he ultimately chooses among them with probability proportional to p raised to the power 7, where p is the probability that Clara would pick his intended impression upon hearing that specific pronunciation.\n\nWhat is the probability that Marcus uses the \"-ng\" variant?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the impression Marcus presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar personas = ['stern', 'cool', 'asshole', 'doofus'];\nvar priorProbs = [0.45, 0.1, 0.3, 0.15];\n\nvar traits = {\n  stern: {competent: true, friendly: false},\n  cool: {competent: true, friendly: true},\n  asshole: {competent: false, friendly: false},\n  doofus: {competent: false, friendly: true}\n};\n\nvar scores = {\n  stern: 1,\n  cool: 2,\n  asshole: 0,\n  doofus: 1\n};\n\nvar fits = function(variant, persona) {\n  var t = traits[persona];\n  if (variant === 'ng') {\n    return t.competent || !t.friendly;\n  } else {\n    return !t.competent || t.friendly;\n  }\n};\n\nvar literalListener = mem(function(variant) {\n  return Infer({method: 'enumerate'}, function() {\n    var persona = categorical({vs: personas, ps: priorProbs});\n    condition(fits(variant, persona));\n    return persona;\n  });\n});\n\nvar model = function() {\n  var persona = categorical({vs: personas, ps: priorProbs});\n  factor(7 * scores[persona]);\n\n  var variant = uniformDraw(['ng', 'n']);\n  condition(fits(variant, persona));\n  factor(7 * literalListener(variant).score(persona));\n\n  return {persona: persona, variant: variant};\n};\n```",
+   "usage": {
+    "completion_tokens": 363,
+    "prompt_tokens": 906,
+    "total_tokens": 2219
+   },
+   "latency_s": 5.93,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:47:36-05:00",
+   "code": "var personas = ['stern', 'cool', 'asshole', 'doofus'];\nvar priorProbs = [0.45, 0.1, 0.3, 0.15];\n\nvar traits = {\n  stern: {competent: true, friendly: false},\n  cool: {competent: true, friendly: true},\n  asshole: {competent: false, friendly: false},\n  doofus: {competent: false, friendly: true}\n};\n\nvar scores = {\n  stern: 1,\n  cool: 2,\n  asshole: 0,\n  doofus: 1\n};\n\nvar fits = function(variant, persona) {\n  var t = traits[persona];\n  if (variant === 'ng') {\n    return t.competent || !t.friendly;\n  } else {\n    return !t.competent || t.friendly;\n  }\n};\n\nvar literalListener = mem(function(variant) {\n  return Infer({method: 'enumerate'}, function() {\n    var persona = categorical({vs: personas, ps: priorProbs});\n    condition(fits(variant, persona));\n    return persona;\n  });\n});\n\nvar model = function() {\n  var persona = categorical({vs: personas, ps: priorProbs});\n  factor(7 * scores[persona]);\n\n  var variant = uniformDraw(['ng', 'n']);\n  condition(fits(variant, persona));\n  factor(7 * literalListener(variant).score(persona));\n\n  return {persona: persona, variant: variant};\n};",
+   "grade": {
+    "status": "wrong_distribution",
+    "tv": 0.869235,
+    "detail": null,
+    "seconds": 0.22,
+    "candidate_top": [
+     [
+      "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+      0.8712
+     ],
+     [
+      "{\"persona\":\"cool\",\"variant\":\"n\"}",
+      0.119639
+     ],
+     [
+      "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+      0.005682
+     ],
+     [
+      "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+      0.002796
+     ]
+    ]
+   },
+   "key": {
+    "status": "wrong_answer",
+    "value": 0.8769123151917634,
+    "abs_error": 0.827741
+   }
+  }
+ ],
+ "grade": {
+  "status": "wrong_distribution",
+  "tv": 0.869235,
+  "detail": null,
+  "seconds": 0.22,
+  "candidate_top": [
+   [
+    "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+    0.8712
+   ],
+   [
+    "{\"persona\":\"cool\",\"variant\":\"n\"}",
+    0.119639
+   ],
+   [
+    "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+    0.005682
+   ],
+   [
+    "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+    0.002796
+   ]
+  ]
+ },
+ "key": {
+  "status": "wrong_answer",
+  "value": 0.8769123151917634,
+  "abs_error": 0.827741
+ },
+ "n_attempts": 1
+}

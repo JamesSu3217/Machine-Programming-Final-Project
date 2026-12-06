@@ -1,0 +1,119 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S59",
+ "level": 4,
+ "category": "nested: Small brown box or brown small box?",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara makes a row of boxes. She chooses 2, 3, 4 or 5 boxes, with each number equally likely. Each box is brown with probability 0.2 and small with probability 0.95; these properties are independent of each other and of the properties of the other boxes. The boxes stay in the order Mara made them, from first to last. The number of boxes and their properties are conditioned together on the row having exactly one box that is both small and brown. Mara calls that box the referent.\n\nThe adjective “small” has a minimum error rate, which Mara calls s, and “brown” has a minimum error rate, which she calls b. Each rate is equally likely to be any of 0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73 and 0.77. The rates are independent of each other and of the row.\n\nWhen Mara applies an adjective to a set of m boxes, it keeps each box independently of the others. A box with the adjective’s property is kept with probability 1 - e, while a box without that property is kept with probability e. Here e is the adjective’s minimum error rate plus (m - 1) times 0.04, and m is the number of boxes in the set to which the adjective is applied.\n\nFor the default order, “small brown box,” Mara applies “brown” to the whole row, then applies “small” to the boxes that “brown” kept. For the reverse order, “brown small box,” she applies “small” to the whole row, then applies “brown” to the boxes that “small” kept. In either order, the referent is correctly classified if both restrictions keep it.\n\nFor a given row and given values of s and b, Mara calls the probability of correctly classifying the referent D for the default order and R for the reverse order. In a parameter search, she considers rows and rates drawn as described and keeps only cases where s is greater than b and D is smaller than R, so that the reverse order does strictly better.\n\nAmong the kept cases, weighted by their probabilities from the row and rate distributions, what is the probability that the row has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A list of objects {brown: ..., small: ...}, with each value true or false, representing Mara’s boxes from first to last in the cases kept by her parameter search.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara makes a row of boxes. She chooses 2, 3, 4 or 5 boxes, with each number equally likely. Each box is brown with probability 0.2 and small with probability 0.95; these properties are independent of each other and of the properties of the other boxes. The boxes stay in the order Mara made them, from first to last. The number of boxes and their properties are conditioned together on the row having exactly one box that is both small and brown. Mara calls that box the referent.\n\nThe adjective “small” has a minimum error rate, which Mara calls s, and “brown” has a minimum error rate, which she calls b. Each rate is equally likely to be any of 0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73 and 0.77. The rates are independent of each other and of the row.\n\nWhen Mara applies an adjective to a set of m boxes, it keeps each box independently of the others. A box with the adjective’s property is kept with probability 1 - e, while a box without that property is kept with probability e. Here e is the adjective’s minimum error rate plus (m - 1) times 0.04, and m is the number of boxes in the set to which the adjective is applied.\n\nFor the default order, “small brown box,” Mara applies “brown” to the whole row, then applies “small” to the boxes that “brown” kept. For the reverse order, “brown small box,” she applies “small” to the whole row, then applies “brown” to the boxes that “small” kept. In either order, the referent is correctly classified if both restrictions keep it.\n\nFor a given row and given values of s and b, Mara calls the probability of correctly classifying the referent D for the default order and R for the reverse order. In a parameter search, she considers rows and rates drawn as described and keeps only cases where s is greater than b and D is smaller than R, so that the reverse order does strictly better.\n\nAmong the kept cases, weighted by their probabilities from the row and rate distributions, what is the probability that the row has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: A list of objects {brown: ..., small: ...}, with each value true or false, representing Mara’s boxes from first to last in the cases kept by her parameter search.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to:\n\n1. Generate a row of boxes (2-5 boxes, each brown with p=0.2, small with p=0.95)\n2. Condition on exactly one box being both small and brown (the referent)\n3. Draw error rates s and b from the given set\n4. Compute D (default order probability) and R (reverse order probability) for correctly classifying the referent\n5. Condition on s > b and D < R\n6. Return the list of boxes\n\nFor computing D and R, I use inner `Infer` to enumerate over the random keeping process:\n- **Default order**: Apply \"brown\" to all n boxes, then \"small\" to the kept boxes\n- **Reverse order**: Apply \"small\" to all n boxes, then \"brown\" to the kept boxes\n\nThe key insight is that the error rate depends on the set size: e = min_error + (m-1)*0.04 where m is the number of boxes the adjective is applied to.\n\n```javascript\nvar errorRates = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73, 0.77];\n\nvar computeD = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_brown = b + (n - 1) * 0.04;\n  var dist = Infer({method: 'enumerate'}, function() {\n    var keptByBrown = map(boxes, function(box) {\n      return flip(box.brown ? (1 - e_brown) : e_brown);\n    });\n    var zipped = map2(function(box, kept) { return {box: box, kept: kept}; }, boxes, keptByBrown);\n    var result = reduce(function(item, acc) {\n      return {\n        count: acc.count + (item.kept ? 1 : 0),\n        referentKept: item.box.brown && item.box.small ? item.kept : acc.referentKept\n      };\n    }, {count: 0, referentKept: false}, zipped);\n    return result.referentKept ? (flip(1 - (s + (result.count - 1) * 0.04)) ? 1 : 0) : 0;\n  });\n  return expectation(dist);\n};\n\nvar computeR = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_small_whole = s + (n - 1) * 0.04;\n  var dist = Infer({method: 'enumerate'}, function() {\n    var keptBySmall = map(boxes, function(box) {\n      return flip(box.small ? (1 - e_small_whole) : e_small_whole);\n    });\n    var zipped = map2(function(box, kept) { return {box: box, kept: kept}; }, boxes, keptBySmall);\n    var result = reduce(function(item, acc) {\n      return {\n        count: acc.count + (item.kept ? 1 : 0),\n        referentKept: item.box.brown && item.box.small ? item.kept : acc.referentKept\n      };\n    }, {count: 0, referentKept: false}, zipped);\n    return result.referentKept ? (flip(1 - (b + (result.count - 1) * 0.04)) ? 1 : 0) : 0;\n  });\n  return expectation(dist);\n};\n\nvar model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {\n      brown: flip(0.2),\n      small: flip(0.95)\n    };\n  });\n  var numSmallBrown = reduce(function(box, acc) {\n    return acc + (box.brown && box.small ? 1 : 0);\n  }, 0, boxes);\n  condition(numSmallBrown === 1);\n  var s = uniformDraw(errorRates);\n  var b = uniformDraw(errorRates);\n  var D = computeD(boxes, s, b);\n  var R = computeR(boxes, s, b);\n  condition(s > b);\n  condition(D < R);\n  return boxes;\n};\n```",
+   "usage": {
+    "completion_tokens": 20644,
+    "completion_tokens_details": {
+     "reasoning_tokens": 19656
+    },
+    "prompt_tokens": 996,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 21640
+   },
+   "latency_s": 184.68,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:05:39-05:00",
+   "code": "var errorRates = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73, 0.77];\n\nvar computeD = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_brown = b + (n - 1) * 0.04;\n  var dist = Infer({method: 'enumerate'}, function() {\n    var keptByBrown = map(boxes, function(box) {\n      return flip(box.brown ? (1 - e_brown) : e_brown);\n    });\n    var zipped = map2(function(box, kept) { return {box: box, kept: kept}; }, boxes, keptByBrown);\n    var result = reduce(function(item, acc) {\n      return {\n        count: acc.count + (item.kept ? 1 : 0),\n        referentKept: item.box.brown && item.box.small ? item.kept : acc.referentKept\n      };\n    }, {count: 0, referentKept: false}, zipped);\n    return result.referentKept ? (flip(1 - (s + (result.count - 1) * 0.04)) ? 1 : 0) : 0;\n  });\n  return expectation(dist);\n};\n\nvar computeR = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_small_whole = s + (n - 1) * 0.04;\n  var dist = Infer({method: 'enumerate'}, function() {\n    var keptBySmall = map(boxes, function(box) {\n      return flip(box.small ? (1 - e_small_whole) : e_small_whole);\n    });\n    var zipped = map2(function(box, kept) { return {box: box, kept: kept}; }, boxes, keptBySmall);\n    var result = reduce(function(item, acc) {\n      return {\n        count: acc.count + (item.kept ? 1 : 0),\n        referentKept: item.box.brown && item.box.small ? item.kept : acc.referentKept\n      };\n    }, {count: 0, referentKept: false}, zipped);\n    return result.referentKept ? (flip(1 - (b + (result.count - 1) * 0.04)) ? 1 : 0) : 0;\n  });\n  return expectation(dist);\n};\n\nvar model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {\n      brown: flip(0.2),\n      small: flip(0.95)\n    };\n  });\n  var numSmallBrown = reduce(function(box, acc) {\n    return acc + (box.brown && box.small ? 1 : 0);\n  }, 0, boxes);\n  condition(numSmallBrown === 1);\n  var s = uniformDraw(errorRates);\n  var b = uniformDraw(errorRates);\n  var D = computeD(boxes, s, b);\n  var R = computeR(boxes, s, b);\n  condition(s > b);\n  condition(D < R);\n  return boxes;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "TypeError: fn is not a function (line 7)",
+    "seconds": 0.27
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nTypeError: fn is not a function (line 7)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "Looking at the error, the issue is that WebPPL's `map` function takes arguments in the order `(fn, array)`, not `(array, fn)`. My original code had them reversed. I've also replaced `reduce` with a recursive helper to be safe.\n\n```javascript\nvar errorRates = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73, 0.77];\n\nvar sumList = function(xs) {\n  if (xs.length === 0) return 0;\n  return xs[0] + sumList(xs.slice(1));\n};\n\nvar countTrue = function(xs) {\n  return sumList(map(function(x) { return x ? 1 : 0; }, xs));\n};\n\nvar findReferentIndex = function(boxes) {\n  var helper = function(i) {\n    if (i >= boxes.length) return -1;\n    if (boxes[i].brown && boxes[i].small) return i;\n    return helper(i + 1);\n  };\n  return helper(0);\n};\n\nvar computeD = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_brown = b + (n - 1) * 0.04;\n  var refIdx = findReferentIndex(boxes);\n  return expectation(Infer({method: 'enumerate'}, function() {\n    var keptByBrown = map(function(box) {\n      return flip(box.brown ? (1 - e_brown) : e_brown);\n    }, boxes);\n    var m = countTrue(keptByBrown);\n    var refKept = keptByBrown[refIdx];\n    if (!refKept) return 0;\n    var e_small = s + (m - 1) * 0.04;\n    return flip(1 - e_small) ? 1 : 0;\n  }));\n};\n\nvar computeR = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_small_whole = s + (n - 1) * 0.04;\n  var refIdx = findReferentIndex(boxes);\n  return expectation(Infer({method: 'enumerate'}, function() {\n    var keptBySmall = map(function(box) {\n      return flip(box.small ? (1 - e_small_whole) : e_small_whole);\n    }, boxes);\n    var m = countTrue(keptBySmall);\n    var refKept = keptBySmall[refIdx];\n    if (!refKept) return 0;\n    var e_brown = b + (m - 1) * 0.04;\n    return flip(1 - e_brown) ? 1 : 0;\n  }));\n};\n\nvar model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {\n      brown: flip(0.2),\n      small: flip(0.95)\n    };\n  });\n  var numSmallBrown = countTrue(map(function(box) {\n    return box.brown && box.small;\n  }, boxes));\n  condition(numSmallBrown === 1);\n  var s = uniformDraw(errorRates);\n  var b = uniformDraw(errorRates);\n  var D = computeD(boxes, s, b);\n  var R = computeR(boxes, s, b);\n  condition(s > b);\n  condition(D < R);\n  return boxes;\n};\n```",
+   "usage": {
+    "completion_tokens": 19680,
+    "completion_tokens_details": {
+     "reasoning_tokens": 18879
+    },
+    "prompt_tokens": 2052,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 21732
+   },
+   "latency_s": 164.95,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:08:44-05:00",
+   "code": "var errorRates = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.53, 0.57, 0.61, 0.65, 0.69, 0.73, 0.77];\n\nvar sumList = function(xs) {\n  if (xs.length === 0) return 0;\n  return xs[0] + sumList(xs.slice(1));\n};\n\nvar countTrue = function(xs) {\n  return sumList(map(function(x) { return x ? 1 : 0; }, xs));\n};\n\nvar findReferentIndex = function(boxes) {\n  var helper = function(i) {\n    if (i >= boxes.length) return -1;\n    if (boxes[i].brown && boxes[i].small) return i;\n    return helper(i + 1);\n  };\n  return helper(0);\n};\n\nvar computeD = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_brown = b + (n - 1) * 0.04;\n  var refIdx = findReferentIndex(boxes);\n  return expectation(Infer({method: 'enumerate'}, function() {\n    var keptByBrown = map(function(box) {\n      return flip(box.brown ? (1 - e_brown) : e_brown);\n    }, boxes);\n    var m = countTrue(keptByBrown);\n    var refKept = keptByBrown[refIdx];\n    if (!refKept) return 0;\n    var e_small = s + (m - 1) * 0.04;\n    return flip(1 - e_small) ? 1 : 0;\n  }));\n};\n\nvar computeR = function(boxes, s, b) {\n  var n = boxes.length;\n  var e_small_whole = s + (n - 1) * 0.04;\n  var refIdx = findReferentIndex(boxes);\n  return expectation(Infer({method: 'enumerate'}, function() {\n    var keptBySmall = map(function(box) {\n      return flip(box.small ? (1 - e_small_whole) : e_small_whole);\n    }, boxes);\n    var m = countTrue(keptBySmall);\n    var refKept = keptBySmall[refIdx];\n    if (!refKept) return 0;\n    var e_brown = b + (m - 1) * 0.04;\n    return flip(1 - e_brown) ? 1 : 0;\n  }));\n};\n\nvar model = function() {\n  var n = uniformDraw([2, 3, 4, 5]);\n  var boxes = repeat(n, function() {\n    return {\n      brown: flip(0.2),\n      small: flip(0.95)\n    };\n  });\n  var numSmallBrown = countTrue(map(function(box) {\n    return box.brown && box.small;\n  }, boxes));\n  condition(numSmallBrown === 1);\n  var s = uniformDraw(errorRates);\n  var b = uniformDraw(errorRates);\n  var D = computeD(boxes, s, b);\n  var R = computeR(boxes, s, b);\n  condition(s > b);\n  condition(D < R);\n  return boxes;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 42.86,
+    "candidate_top": [
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+      0.076321
+     ],
+     [
+      "[{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.076321
+     ],
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+      0.071187
+     ],
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.071187
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.008656620470288824,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 42.86,
+  "candidate_top": [
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+    0.076321
+   ],
+   [
+    "[{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.076321
+   ],
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+    0.071187
+   ],
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.071187
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.008656620470288824,
+  "abs_error": 0.0
+ },
+ "n_attempts": 2
+}

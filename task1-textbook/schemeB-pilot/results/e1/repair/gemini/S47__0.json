@@ -1,0 +1,79 @@
+{
+ "mode": "repair",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S47",
+ "level": 1,
+ "category": "compute: Sprinkler or rain?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nElena has a lawn sprinkler that is meant to water her grass every morning, but on any given morning it randomly turns on with probability 0.3. On any given morning, it rains with probability 0.4, and whether it rains is independent of whether the sprinkler turns on. Elena's lawn is wet if and only if it rained that morning, the sprinkler turned on that morning, or both; nothing else makes the lawn wet. One morning, Elena checks her lawn and sees that it is wet. What is the probability that it rained that morning?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {rain: ..., sprinkler: ...}: rain is true if it rained that morning, and sprinkler is true if Elena's sprinkler turned on that morning\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nElena has a lawn sprinkler that is meant to water her grass every morning, but on any given morning it randomly turns on with probability 0.3. On any given morning, it rains with probability 0.4, and whether it rains is independent of whether the sprinkler turns on. Elena's lawn is wet if and only if it rained that morning, the sprinkler turned on that morning, or both; nothing else makes the lawn wet. One morning, Elena checks her lawn and sees that it is wet. What is the probability that it rained that morning?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {rain: ..., sprinkler: ...}: rain is true if it rained that morning, and sprinkler is true if Elena's sprinkler turned on that morning\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var sprinkler = flip(0.3);\n  var rain = flip(0.4);\n  var wet = rain || sprinkler;\n  condition(wet);\n  return {rain: rain, sprinkler: sprinkler};\n};\n```",
+   "usage": {
+    "completion_tokens": 63,
+    "prompt_tokens": 591,
+    "total_tokens": 813
+   },
+   "latency_s": 1.89,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:51:17-05:00",
+   "code": "var model = function() {\n  var sprinkler = flip(0.3);\n  var rain = flip(0.4);\n  var wet = rain || sprinkler;\n  condition(wet);\n  return {rain: rain, sprinkler: sprinkler};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.2,
+    "candidate_top": [
+     [
+      "{\"rain\":true,\"sprinkler\":false}",
+      0.482759
+     ],
+     [
+      "{\"rain\":false,\"sprinkler\":true}",
+      0.310345
+     ],
+     [
+      "{\"rain\":true,\"sprinkler\":true}",
+      0.206897
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.6896551724137931,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.2,
+  "candidate_top": [
+   [
+    "{\"rain\":true,\"sprinkler\":false}",
+    0.482759
+   ],
+   [
+    "{\"rain\":false,\"sprinkler\":true}",
+    0.310345
+   ],
+   [
+    "{\"rain\":true,\"sprinkler\":true}",
+    0.206897
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.6896551724137931,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

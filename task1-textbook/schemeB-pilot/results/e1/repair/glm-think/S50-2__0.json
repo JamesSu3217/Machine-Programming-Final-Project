@@ -1,0 +1,93 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S50-2",
+ "level": 3,
+ "category": "process: A digit sent through several stages",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a small workshop in Lindford, an engineer named Mara tests an old calculating machine that works only with the digits 0 and 1. Inside, a single digit is passed along a chain of 6 stages, one after another, so that whatever digit comes out of one stage goes straight into the next. Each stage is slightly faulty: with probability 0.05 it flips the digit it receives (a 0 comes out as a 1, and a 1 comes out as a 0), and otherwise it lets the digit through unchanged. The stages behave independently of one another. Mara feeds the digit 0 into the first stage, and the digit that comes out of the sixth and last stage is the machine's output. What is the probability that the machine's output is 0, that is, the correct digit?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {output: ..., changes: ...}: output is the digit (0 or 1) that comes out of the sixth and last stage of Mara's machine, and changes is the number of stages (0 to 6) at which the digit was flipped\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nIn a small workshop in Lindford, an engineer named Mara tests an old calculating machine that works only with the digits 0 and 1. Inside, a single digit is passed along a chain of 6 stages, one after another, so that whatever digit comes out of one stage goes straight into the next. Each stage is slightly faulty: with probability 0.05 it flips the digit it receives (a 0 comes out as a 1, and a 1 comes out as a 0), and otherwise it lets the digit through unchanged. The stages behave independently of one another. Mara feeds the digit 0 into the first stage, and the digit that comes out of the sixth and last stage is the machine's output. What is the probability that the machine's output is 0, that is, the correct digit?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {output: ..., changes: ...}: output is the digit (0 or 1) that comes out of the sixth and last stage of Mara's machine, and changes is the number of stages (0 to 6) at which the digit was flipped\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Each stage flips the digit with probability 0.05 (1 = flip, 0 = no flip)\n  var flips = repeat(6, function() { return flip(0.05) ? 1 : 0; });\n  \n  // Count the number of stages where the digit was flipped\n  var changes = sum(flips);\n  \n  // Start with digit 0; each flip toggles between 0 and 1\n  // Output is 0 if even number of flips, 1 if odd\n  var output = changes % 2;\n  \n  return {output: output, changes: changes};\n};\n```",
+   "usage": {
+    "completion_tokens": 1355,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1213
+    },
+    "prompt_tokens": 633,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 1988
+   },
+   "latency_s": 13.49,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:00:43-05:00",
+   "code": "var model = function() {\n  // Each stage flips the digit with probability 0.05 (1 = flip, 0 = no flip)\n  var flips = repeat(6, function() { return flip(0.05) ? 1 : 0; });\n  \n  // Count the number of stages where the digit was flipped\n  var changes = sum(flips);\n  \n  // Start with digit 0; each flip toggles between 0 and 1\n  // Output is 0 if even number of flips, 1 if odd\n  var output = changes % 2;\n  \n  return {output: output, changes: changes};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.21,
+    "candidate_top": [
+     [
+      "{\"changes\":0,\"output\":0}",
+      0.735092
+     ],
+     [
+      "{\"changes\":1,\"output\":1}",
+      0.232134
+     ],
+     [
+      "{\"changes\":2,\"output\":0}",
+      0.030544
+     ],
+     [
+      "{\"changes\":3,\"output\":1}",
+      0.002143
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.7657204999999999,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.21,
+  "candidate_top": [
+   [
+    "{\"changes\":0,\"output\":0}",
+    0.735092
+   ],
+   [
+    "{\"changes\":1,\"output\":1}",
+    0.232134
+   ],
+   [
+    "{\"changes\":2,\"output\":0}",
+    0.030544
+   ],
+   [
+    "{\"changes\":3,\"output\":1}",
+    0.002143
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.7657204999999999,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

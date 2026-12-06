@@ -1,0 +1,63 @@
+var PARAMS = {"c2": 2, "c3": 3, "c4": 4, "c5": 5, "c6": 6, "c7": 7, "T": 11, "stay": 2, "timeCost": -0.04, "base": 1, "favourite": 2, "alpha": 1};
+// S25 inferring a favourite restaurant from a route (agentmodels 4-reasoning-about-agents), without webppl-agents.
+// Numbers come from PARAMS. x from west (0) to east, y from south (0) to north.
+var rows = ["####V#", "###...", "##D.#.", "###.#.", "###...", "###.#N", "....##", "S##.##"];
+var cell = function(loc) { return rows[7 - loc[1]][loc[0]]; };
+var names = {V: "Veg", D: "Donut N", N: "Noodle", S: "Donut S"};
+var featureAt = function(loc) { var c = cell(loc); return _.has(names, c) ? names[c] : null; };
+var allowed = function(loc) { return loc[0] >= 0 && loc[0] < 6 && loc[1] >= 0 && loc[1] < 8 && cell(loc) !== "#"; };
+var delta = {l: [-1, 0], r: [1, 0], u: [0, 1], d: [0, -1]};
+var same = function(a, b) { return a[0] === b[0] && a[1] === b[1]; };
+// state: {loc, prev, left, tar (steps at restaurant so far, -1 if none), end}
+var transition = function(s, a) {
+  if (featureAt(s.loc)) {
+    var tar = s.tar + 1;
+    return {loc: s.loc, prev: s.loc, left: s.left, tar: tar, end: tar >= PARAMS.stay - 1};
+  }
+  var left = s.left - 1;
+  var t = [s.loc[0] + delta[a][0], s.loc[1] + delta[a][1]];
+  var loc = allowed(t) ? t : s.loc;
+  var end = left > 1 ? s.end : true;
+  return featureAt(loc) ? {loc: loc, prev: s.loc, left: left, tar: 0, end: end || PARAMS.stay - 1 <= 0}
+                        : {loc: loc, prev: s.loc, left: left, tar: -1, end: end};
+};
+var actionsAt = function(s) {
+  var as = filter(function(a) {
+    var n = transition(s, a).loc;
+    return !same(n, s.loc) && !(s.prev && same(n, s.prev));
+  }, ['l', 'r', 'u', 'd']);
+  return as.length > 0 ? as : ['l'];
+};
+var tableFor = function(fav) {
+  var b = PARAMS.base, f = PARAMS.favourite;
+  return {"Donut N": fav === "donut" ? f : b, "Donut S": fav === "donut" ? f : b,
+          "Veg": fav === "veg" ? f : b, "Noodle": fav === "noodle" ? f : b};
+};
+var utility = function(fav, s) { var f = featureAt(s.loc); return f ? tableFor(fav)[f] : PARAMS.timeCost; };
+var act = dp.cache(function(fav, s) {
+  return Infer({method: 'enumerate'}, function() {
+    var a = uniformDraw(actionsAt(s));
+    factor(PARAMS.alpha * expectedUtility(fav, s, a));
+    return a;
+  });
+});
+var expectedUtility = dp.cache(function(fav, s, a) {
+  var u = utility(fav, s);
+  if (s.end) { return u; }
+  var next = transition(s, a);
+  return u + expectation(Infer({method: 'enumerate'}, function() {
+    return expectedUtility(fav, next, sample(act(fav, next)));
+  }));
+});
+var observed = [
+  [{loc: [3, 1], prev: null, left: 11, tar: -1, end: false}, 'l'],
+  [{loc: [2, 1], prev: [3, 1], left: 10, tar: -1, end: false}, 'l'],
+  [{loc: [1, 1], prev: [2, 1], left: 9, tar: -1, end: false}, 'l'],
+  [{loc: [0, 1], prev: [1, 1], left: 8, tar: -1, end: false}, 'd'],
+  [{loc: [0, 0], prev: [0, 1], left: 7, tar: 0, end: false}, 'l'],
+  [{loc: [0, 0], prev: [0, 0], left: 7, tar: 1, end: true}, 'l']];
+var model = function() {
+  var fav = uniformDraw(["donut", "veg", "noodle"]);
+  map(function(sa) { observe(act(fav, sa[0]), sa[1]); }, observed);
+  return fav;
+};

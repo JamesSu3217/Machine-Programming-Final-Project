@@ -1,0 +1,44 @@
+// S23 cough model, conditioning version (probmods2 solutions/conditioning, exercise 2b), scaled up with more
+// conditions and symptoms. Numbers come from PARAMS.
+var model = function() {
+  var lungCancer = flip(PARAMS.p_lungCancer);
+  var cold = flip(PARAMS.p_cold);
+  var asthma = flip(PARAMS.p_asthma);
+  var allergy = flip(PARAMS.p_allergy);
+  var flu = flip(PARAMS.p_flu);
+  var bronchitis = flip(PARAMS.p_bronchitis);
+  var pneumonia = flip(PARAMS.p_pneumonia);
+  var sinusitis = flip(PARAMS.p_sinusitis);
+  var reflux = flip(PARAMS.p_reflux);
+  var cough = (lungCancer && flip(PARAMS.lungCancer_cough)) ||
+      (cold && flip(PARAMS.cold_cough)) ||
+      (asthma && flip(PARAMS.asthma_cough)) ||
+      (flu && flip(PARAMS.flu_cough)) ||
+      (bronchitis && flip(PARAMS.bronchitis_cough)) ||
+      (pneumonia && flip(PARAMS.pneumonia_cough)) ||
+      (sinusitis && flip(PARAMS.sinusitis_cough)) ||
+      (reflux && flip(PARAMS.reflux_cough));
+  condition(cough === true);
+  var wheezing = (lungCancer && flip(PARAMS.lungCancer_wheezing)) ||
+      (asthma && flip(PARAMS.asthma_wheezing)) ||
+      (allergy && flip(PARAMS.allergy_wheezing)) ||
+      (bronchitis && flip(PARAMS.bronchitis_wheezing)) ||
+      (reflux && flip(PARAMS.reflux_wheezing));
+  condition(wheezing === true);
+  var sneezing = (cold && flip(PARAMS.cold_sneezing)) ||
+      (allergy && flip(PARAMS.allergy_sneezing)) ||
+      (sinusitis && flip(PARAMS.sinusitis_sneezing));
+  condition(sneezing === false);
+  var fatigue = (lungCancer && flip(PARAMS.lungCancer_fatigue)) ||
+      (flu && flip(PARAMS.flu_fatigue)) ||
+      (bronchitis && flip(PARAMS.bronchitis_fatigue)) ||
+      (pneumonia && flip(PARAMS.pneumonia_fatigue));
+  condition(fatigue === false);
+  var soreThroat = (cold && flip(PARAMS.cold_soreThroat)) ||
+      (flu && flip(PARAMS.flu_soreThroat)) ||
+      (sinusitis && flip(PARAMS.sinusitis_soreThroat)) ||
+      (reflux && flip(PARAMS.reflux_soreThroat));
+  condition(soreThroat === false);
+  return {lungCancer: lungCancer, cold: cold, asthma: asthma, allergy: allergy, flu: flu, bronchitis: bronchitis,
+          pneumonia: pneumonia, sinusitis: sinusitis, reflux: reflux};
+};

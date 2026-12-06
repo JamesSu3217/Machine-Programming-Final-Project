@@ -1,0 +1,74 @@
+// S32 conventions in repeated reference, dropping redundant modifiers (forestdb conventions, Part 2), shrunk to
+// six utterances and two rounds. Numbers come from PARAMS.
+var objects = [0, 1];                 // object 0 has type 0 and color 0; object 1 has type 1 and color 1
+var words = ["type_a", "type_b", "color_a", "color_b"];
+var utterances = words.concat(["type_a color_a", "type_b color_b"]);
+var lexiconPrior = Infer({method: 'enumerate'}, function() {
+  var meanings = map(function(w) {
+    var aBias = w.split('_')[1] === 'a';
+    return categorical({vs: PARAMS.vals, ps: aBias ? PARAMS.ps : PARAMS.ps.slice().reverse()});
+  }, words);
+  return _.zipObject(words, meanings);
+});
+var nWords = function(u) { return u.split(' ').length; };
+var fit = function(u, obj, lexicon) {     // product over the words of v (object 1) or 1 - v (object 0)
+  return reduce(function(w, acc) { return acc * (obj === 1 ? lexicon[w] : 1 - lexicon[w]); }, 1, u.split(' '));
+};
+var L0 = dp.cache(function(u, lexicon) {
+  return Infer({method: 'enumerate'}, function() {
+    var obj = uniformDraw(objects);
+    factor(Math.log(fit(u, obj, lexicon)));
+    return obj;
+  });
+});
+var S1 = dp.cache(function(obj, lexicon) {
+  return Infer({method: 'enumerate'}, function() {
+    var u = uniformDraw(utterances);
+    factor(PARAMS.alpha * L0(u, lexicon).score(obj) - PARAMS.beta * nWords(u));
+    return u;
+  });
+});
+var L1 = dp.cache(function(u, lexicon) {
+  return Infer({method: 'enumerate'}, function() {
+    var obj = uniformDraw(objects);
+    observe(S1(obj, lexicon), u);
+    return obj;
+  });
+});
+var lexiconPosterior = dp.cache(function(originAgent, data) {
+  return Infer({method: 'enumerate'}, function() {
+    var lexicon = sample(lexiconPrior);
+    map(function(datum) {
+      if (originAgent === 'L') { observe(S1(datum.response, lexicon), datum.utt); }
+      else { observe(L1(datum.utt, lexicon), datum.response); }
+    }, data);
+    return lexicon;
+  });
+});
+var L = dp.cache(function(u, data) {
+  return Infer({method: 'enumerate'}, function() {
+    var lexicon = sample(lexiconPosterior('L', data));
+    return sample(L1(u, lexicon));
+  });
+});
+var S = dp.cache(function(obj, data) {
+  return Infer({method: 'enumerate'}, function() {
+    var u = uniformDraw(utterances);
+    var listener = Infer({method: 'enumerate'}, function() {
+      var lexicon = sample(lexiconPosterior('S', data));
+      return sample(L1(u, lexicon));
+    });
+    factor(PARAMS.alpha * listener.score(obj) - PARAMS.beta * nWords(u));
+    return u;
+  });
+});
+var model = function() {
+  var step = function(data) {
+    if (data.length >= PARAMS.rounds) { return data; }
+    var target = 0;
+    var u = sample(S(target, data));
+    var response = sample(L(u, data));
+    return step(data.concat([{utt: u, response: response}]));
+  };
+  return step([]);
+};

@@ -1,0 +1,90 @@
+{
+ "mode": "repair",
+ "model": "glm",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S17-2",
+ "level": 3,
+ "category": "nested: Chocolate or champagne?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya is playing a prize machine that has two levers, a left lever and a right lever. She gets to pull a lever just 1 time, choosing which one to pull. The left lever always gives chocolate. The right lever always gives the same prize every time it is pulled; in fact it gives nothing, but Maya does not know this. She believes that the right lever gives nothing with probability 0.95, and champagne otherwise. For Maya, champagne has utility 20, nothing has utility 0, and chocolate has utility u. We do not know u: beforehand we take it to be one of the integers 0, 1, ..., 19 or 25, each equally likely. Only the utility of the prize from that pull counts, and nothing else does. When Maya pulls the right lever, she sees the prize and so learns what the right lever gives. Maya plans ahead: the expected utility of a pull is the expected total utility of the prizes still to be received, averaging over her belief about the right lever (updated with what she has seen) and over her own later choices. At each decision point, Maya chooses a lever with probability proportional to exp(2 times the lever's expected utility), and she knows she will choose this way later too. We observe that Maya's pull is the left lever. Given this observation, what is the expected value of Maya's utility u for chocolate?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: Maya's utility u for chocolate\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya is playing a prize machine that has two levers, a left lever and a right lever. She gets to pull a lever just 1 time, choosing which one to pull. The left lever always gives chocolate. The right lever always gives the same prize every time it is pulled; in fact it gives nothing, but Maya does not know this. She believes that the right lever gives nothing with probability 0.95, and champagne otherwise. For Maya, champagne has utility 20, nothing has utility 0, and chocolate has utility u. We do not know u: beforehand we take it to be one of the integers 0, 1, ..., 19 or 25, each equally likely. Only the utility of the prize from that pull counts, and nothing else does. When Maya pulls the right lever, she sees the prize and so learns what the right lever gives. Maya plans ahead: the expected utility of a pull is the expected total utility of the prizes still to be received, averaging over her belief about the right lever (updated with what she has seen) and over her own later choices. At each decision point, Maya chooses a lever with probability proportional to exp(2 times the lever's expected utility), and she knows she will choose this way later too. We observe that Maya's pull is the left lever. Given this observation, what is the expected value of Maya's utility u for chocolate?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: Maya's utility u for chocolate\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  // Prior over u: integers 0..19 and 25, equally likely\n  var uOptions = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,25];\n  var u = uniformDraw(uOptions);\n  \n  var utilChoc = u;\n  var utilNothing = 0;\n  var utilChamp = 20;\n  var temp = 2;\n  \n  // Right lever's actual prize\n  var rightPrize = flip(0.95) ? 'nothing' : 'champagne';\n  \n  // Maya's belief about the right lever before seeing it\n  var rightEU = 0.95 * utilNothing + 0.05 * utilChamp;\n  \n  // After seeing the right lever, Maya learns it\n  var rightEUKnown = function(prize) {\n    return prize === 'nothing' ? utilNothing : utilChamp;\n  };\n  \n  // Maya's policy: softmax over expected utilities\n  var policy = function(leftEU, rightEU) {\n    var leftWeight = Math.exp(temp * leftEU);\n    var rightWeight = Math.exp(temp * rightEU);\n    var total = leftWeight + rightWeight;\n    var leftProb = leftWeight / total;\n    return flip(leftProb) ? 'left' : 'right';\n  };\n  \n  // Simulate Maya's choice (planning ahead: after seeing right lever, \n  // both levers are deterministic, so she'll pick the better one)\n  var mayaChoice = function(rightPrize, u) {\n    var leftEU = utilChoc;\n    var rEU = rightEU; // belief before seeing\n    \n    var choice = policy(leftEU, rEU);\n    \n    // If she pulls right, she sees the prize and can choose again\n    // (but she only gets 1 pull per the problem, and only the utility\n    // from that pull counts. However, \"expected utility\" includes\n    // future choices - but since only 1 pull counts, future EU = 0)\n    // Actually re-reading: \"She gets to pull a lever just 1 time\"\n    // So after the right pull she learns but has no more pulls.\n    // The expected utility of right = 0.95*0 + 0.05*20 = 1\n    // But if she could pull again after learning... let me reconsider.\n    // \"the expected utility of a pull is the expected total utility \n    //  of the prizes still to be received, averaging over her belief \n    //  about the right lever (updated with what she has seen) and \n    //  over her own later choices\"\n    // This suggests multiple pulls. But \"She gets to pull a lever just 1 time\"\n    // So only 1 pull total, but she plans ahead as if she could choose again?\n    // With only 1 pull, later choices don't exist, so EU(right) = rightEU = 1\n    \n    return choice;\n  };\n  \n  var choice = mayaChoice(rightPrize, u);\n  \n  // Observe that Maya chose left\n  condition(choice === 'left');\n  \n  return u;\n};\n```",
+   "usage": {
+    "completion_tokens": 701,
+    "prompt_tokens": 703,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "total_tokens": 1404
+   },
+   "latency_s": 8.24,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:26:02-05:00",
+   "code": "var model = function() {\n  // Prior over u: integers 0..19 and 25, equally likely\n  var uOptions = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,25];\n  var u = uniformDraw(uOptions);\n  \n  var utilChoc = u;\n  var utilNothing = 0;\n  var utilChamp = 20;\n  var temp = 2;\n  \n  // Right lever's actual prize\n  var rightPrize = flip(0.95) ? 'nothing' : 'champagne';\n  \n  // Maya's belief about the right lever before seeing it\n  var rightEU = 0.95 * utilNothing + 0.05 * utilChamp;\n  \n  // After seeing the right lever, Maya learns it\n  var rightEUKnown = function(prize) {\n    return prize === 'nothing' ? utilNothing : utilChamp;\n  };\n  \n  // Maya's policy: softmax over expected utilities\n  var policy = function(leftEU, rightEU) {\n    var leftWeight = Math.exp(temp * leftEU);\n    var rightWeight = Math.exp(temp * rightEU);\n    var total = leftWeight + rightWeight;\n    var leftProb = leftWeight / total;\n    return flip(leftProb) ? 'left' : 'right';\n  };\n  \n  // Simulate Maya's choice (planning ahead: after seeing right lever, \n  // both levers are deterministic, so she'll pick the better one)\n  var mayaChoice = function(rightPrize, u) {\n    var leftEU = utilChoc;\n    var rEU = rightEU; // belief before seeing\n    \n    var choice = policy(leftEU, rEU);\n    \n    // If she pulls right, she sees the prize and can choose again\n    // (but she only gets 1 pull per the problem, and only the utility\n    // from that pull counts. However, \"expected utility\" includes\n    // future choices - but since only 1 pull counts, future EU = 0)\n    // Actually re-reading: \"She gets to pull a lever just 1 time\"\n    // So after the right pull she learns but has no more pulls.\n    // The expected utility of right = 0.95*0 + 0.05*20 = 1\n    // But if she could pull again after learning... let me reconsider.\n    // \"the expected utility of a pull is the expected total utility \n    //  of the prizes still to be received, averaging over her belief \n    //  about the right lever (updated with what she has seen) and \n    //  over her own later choices\"\n    // This suggests multiple pulls. But \"She gets to pull a lever just 1 time\"\n    // So only 1 pull total, but she plans ahead as if she could choose again?\n    // With only 1 pull, later choices don't exist, so EU(right) = rightEU = 1\n    \n    return choice;\n  };\n  \n  var choice = mayaChoice(rightPrize, u);\n  \n  // Observe that Maya chose left\n  condition(choice === 'left');\n  \n  return u;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.64,
+    "candidate_top": [
+     [
+      "25",
+      0.051337
+     ],
+     [
+      "19",
+      0.051337
+     ],
+     [
+      "18",
+      0.051337
+     ],
+     [
+      "17",
+      0.051337
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 10.996152738278159,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.64,
+  "candidate_top": [
+   [
+    "25",
+    0.051337
+   ],
+   [
+    "19",
+    0.051337
+   ],
+   [
+    "18",
+    0.051337
+   ],
+   [
+    "17",
+    0.051337
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 10.996152738278159,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

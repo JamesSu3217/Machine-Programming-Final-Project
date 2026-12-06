@@ -1,0 +1,115 @@
+{
+  "seed": "S09",
+  "title": "A clue in a word game",
+  "category": "compute",
+  "track": "hard_original",
+  "target_tier": "",
+  "params": {
+    "fit": {
+      "kind": "probabilities",
+      "original": [
+        0.546401,
+        0.571668,
+        0.558025,
+        0.535707,
+        0.542126,
+        0.556405,
+        0.538701,
+        0.556366,
+        0.56642
+      ],
+      "value": [
+        0.6,
+        0.8,
+        0.55,
+        0.85,
+        0.55,
+        0.85,
+        0.7,
+        0.9,
+        0.9
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 3
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "In a word game, three words lie on the board: chicken, eagle and pig. A speaker wants the listener to pick out a pair of these words; the pair is chicken and eagle, eagle and pig, or chicken and pig, each equally likely beforehand."
+    },
+    {
+      "id": "F2",
+      "text": "The speaker gives a one-word clue: farm, animal or bird."
+    },
+    {
+      "id": "F3",
+      "text": "Whether a clue applies to a word is a chance event with these probabilities (clue and word): farm and chicken {fit[0]}; farm and eagle {fit[1]}; farm and pig {fit[2]}; animal and chicken {fit[3]}; animal and eagle {fit[4]}; animal and pig {fit[5]}; bird and chicken {fit[6]}; bird and eagle {fit[7]}; bird and pig {fit[8]}."
+    },
+    {
+      "id": "F4",
+      "text": "A literal listener who hears a clue considers the three pairs, each equally likely beforehand, and for each word of a pair checks whether the clue applies to it (independent chance events with the probabilities of F3); the literal listener keeps a pair only if the clue applies to both of its words, and picks among the pairs accordingly."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker who wants a given pair chooses among the three clues, each equally likely beforehand, with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener picks that pair on hearing the clue."
+    },
+    {
+      "id": "F6",
+      "text": "A pragmatic listener hears the clue \"farm\". The pragmatic listener knows F1 to F5 and works out which pair the speaker wants."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that the speaker wants the pair chicken and pig?"
+  },
+  "return_spec": "a list of two strings: the pair the pragmatic listener infers, in alphabetical order (such as [\"chicken\", \"pig\"])",
+  "query": "function(v) { return v[0] === \"chicken\" && v[1] === \"pig\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the GloVe word vectors and the meaning function sigmoid(1 / distance) are replaced by the resulting table of probabilities that a clue applies to a word (F3)",
+      "why": "the seed's note: the word vectors are replaced by a table given in the problem"
+    },
+    {
+      "kind": "renumber",
+      "what": "the nine probabilities of F3 and the speaker's exponent alpha (1 in the source) are replaced",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); like the source's values, they stay above 0.5"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the pair chicken and pig; the whole distribution over pairs is returned",
+      "why": "the source shows the pragmatic listener's distribution for \"farm\", and its text names chicken and pig as the expected pair"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 9,
+    "evidence": 1
+  },
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:00",
+    "draws": 6,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.3282118682397812,
+    "answer_with_new_numbers": 0.139889684926889,
+    "rejected_reasons": {
+      "answer changes by only 15%": 2,
+      "answer changes by only 16%": 1,
+      "answer changes by only 7%": 1,
+      "answer changes by only 4%": 1
+    }
+  },
+  "knobs_note": "hidden combinations = 3 pairs the listener considers x 3 clues the speaker considers"
+}

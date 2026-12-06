@@ -1,0 +1,160 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S62-2",
+ "level": 3,
+ "category": "process: Tossing a coin until heads, tails, heads",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya repeatedly tosses a coin that lands heads (H) with probability 0.75 and tails (T) otherwise. Each toss is independent of the others. She watches for the pattern HTH: heads, tails, and then heads on three consecutive tosses. The pattern first occurs after n tosses if those are the outcomes of the last three tosses and no earlier set of three consecutive tosses has those outcomes. For example, in the sequence HHTTHTH, it first occurs after 7 tosses.\n\nMaya stops as soon as HTH appears. If it has not appeared after 23 tosses, she stops then instead. What is the expected number of tosses Maya makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {tosses: ..., found: ...}, where tosses is the number of tosses Maya makes (at most 23), and found is true if HTH occurred and false otherwise.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMaya repeatedly tosses a coin that lands heads (H) with probability 0.75 and tails (T) otherwise. Each toss is independent of the others. She watches for the pattern HTH: heads, tails, and then heads on three consecutive tosses. The pattern first occurs after n tosses if those are the outcomes of the last three tosses and no earlier set of three consecutive tosses has those outcomes. For example, in the sequence HHTTHTH, it first occurs after 7 tosses.\n\nMaya stops as soon as HTH appears. If it has not appeared after 23 tosses, she stops then instead. What is the expected number of tosses Maya makes?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {tosses: ..., found: ...}, where tosses is the number of tosses Maya makes (at most 23), and found is true if HTH occurred and false otherwise.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model simulates the tosses recursively, tracking the last two outcomes and the number of tosses so far. Each step flips the coin with probability 0.75 for heads. It stops when the last three tosses are HTH or when the count reaches 23. No conditioning is needed, because this is a forward simulation and enumeration will compute the exact distribution.\n\nUsing the last two tosses as state keeps the enumeration small. The state is `(n, prev2, prev1)`, so the number of paths stays manageable. Enumeration over the recursion would otherwise branch to 2^23 paths, but the stopping rule prunes it. Enumeration is probably still fine here, since the state space is small and WebPPL's enumerate explores a tree. It could be heavy, though, as the tree has up to about 8 million leaves. To avoid that, I use a state-based approach with a memoized recursion over the distribution. An inner `Infer` on the remaining process, memoized by state, gives an exact result without tree blowup.\n\nDefine `run(n, a, b)` as a memoized function returning a distribution over the final `{tosses, found}` given `n` tosses made and last two tosses `a` and `b`. Each call does one flip and either stops or recurses into the memoized sub-distribution. Since `Infer` inside `mem` is deterministic enumeration, each state is computed once, and there are about 23×4 states. The model then samples from `run(0, null, null)`.\n\n```javascript\nvar run = mem(function(n, a, b) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = flip(0.75) ? 'H' : 'T';\n    var m = n + 1;\n    if (a === 'H' && b === 'T' && c === 'H') {\n      return {tosses: m, found: true};\n    } else if (m >= 23) {\n      return {tosses: m, found: false};\n    } else {\n      return sample(run(m, b, c));\n    }\n  });\n});\n\nvar model = function() {\n  return sample(run(0, 'N', 'N'));\n};\n```",
+   "usage": {
+    "input_tokens": 894,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 665,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 5.79,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:18:42-05:00",
+   "code": "var run = mem(function(n, a, b) {\n  return Infer({method: 'enumerate'}, function() {\n    var c = flip(0.75) ? 'H' : 'T';\n    var m = n + 1;\n    if (a === 'H' && b === 'T' && c === 'H') {\n      return {tosses: m, found: true};\n    } else if (m >= 23) {\n      return {tosses: m, found: false};\n    } else {\n      return sample(run(m, b, c));\n    }\n  });\n});\n\nvar model = function() {\n  return sample(run(0, 'N', 'N'));\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: run is not defined (line 2)",
+    "seconds": 0.7
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: run is not defined (line 2)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The earlier version failed because WebPPL's `var run = mem(function ... run(...))` can't see `run` inside its own definition. This version drops `mem` and instead computes the exact distribution over the final outcome with a forward dynamic program over the last two tosses. The state is `(a, b)`, with `'N'` as padding before the first tosses, and probabilities of identical states are merged at each step. That is at most 9 states for 23 steps, so there is no 2^23 blow-up. The `model` then samples an outcome from that exact distribution, so enumeration returns the right answer.\n\n```javascript\nvar letters = ['N', 'H', 'T'];\nvar states = flatten(map(function(a) {\n  return map(function(b) { return {a: a, b: b}; }, letters);\n}, letters));\n\nvar go = function(alive, n, done) {\n  var m = n + 1;\n  var expanded = flatten(map(function(s) {\n    return map(function(c) {\n      var pc = (c === 'H') ? 0.75 : 0.25;\n      return {a: s.b, b: c, p: s.p * pc,\n              hit: (s.a === 'H' && s.b === 'T' && c === 'H')};\n    }, ['H', 'T']);\n  }, alive));\n  var hitP = sum(map(function(e) { return e.hit ? e.p : 0; }, expanded));\n  var cont = filter(function(e) { return !e.hit; }, expanded);\n  var done1 = (hitP > 0) ? done.concat([{tosses: m, found: true, p: hitP}]) : done;\n  if (m >= 23) {\n    var restP = sum(map(function(e) { return e.p; }, cont));\n    return done1.concat([{tosses: 23, found: false, p: restP}]);\n  } else {\n    var merged = map(function(s) {\n      return {a: s.a, b: s.b,\n              p: sum(map(function(e) {\n                   return (e.a === s.a && e.b === s.b) ? e.p : 0;\n                 }, cont))};\n    }, states);\n    var newAlive = filter(function(s) { return s.p > 0; }, merged);\n    return go(newAlive, m, done1);\n  }\n};\n\nvar outcomes = go([{a: 'N', b: 'N', p: 1}], 0, []);\nvar outVals = map(function(o) { return {tosses: o.tosses, found: o.found}; }, outcomes);\nvar outPs = map(function(o) { return o.p; }, outcomes);\n\nvar model = function() {\n  return categorical({vs: outVals, ps: outPs});\n};\n```",
+   "usage": {
+    "input_tokens": 1662,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2656,
+    "output_tokens_details": {
+     "thinking_tokens": 1801
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 20.58,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:19:44-05:00",
+   "code": "var letters = ['N', 'H', 'T'];\nvar states = flatten(map(function(a) {\n  return map(function(b) { return {a: a, b: b}; }, letters);\n}, letters));\n\nvar go = function(alive, n, done) {\n  var m = n + 1;\n  var expanded = flatten(map(function(s) {\n    return map(function(c) {\n      var pc = (c === 'H') ? 0.75 : 0.25;\n      return {a: s.b, b: c, p: s.p * pc,\n              hit: (s.a === 'H' && s.b === 'T' && c === 'H')};\n    }, ['H', 'T']);\n  }, alive));\n  var hitP = sum(map(function(e) { return e.hit ? e.p : 0; }, expanded));\n  var cont = filter(function(e) { return !e.hit; }, expanded);\n  var done1 = (hitP > 0) ? done.concat([{tosses: m, found: true, p: hitP}]) : done;\n  if (m >= 23) {\n    var restP = sum(map(function(e) { return e.p; }, cont));\n    return done1.concat([{tosses: 23, found: false, p: restP}]);\n  } else {\n    var merged = map(function(s) {\n      return {a: s.a, b: s.b,\n              p: sum(map(function(e) {\n                   return (e.a === s.a && e.b === s.b) ? e.p : 0;\n                 }, cont))};\n    }, states);\n    var newAlive = filter(function(s) { return s.p > 0; }, merged);\n    return go(newAlive, m, done1);\n  }\n};\n\nvar outcomes = go([{a: 'N', b: 'N', p: 1}], 0, []);\nvar outVals = map(function(o) { return {tosses: o.tosses, found: o.found}; }, outcomes);\nvar outPs = map(function(o) { return o.p; }, outcomes);\n\nvar model = function() {\n  return categorical({vs: outVals, ps: outPs});\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "ReferenceError: flatten is not defined",
+    "seconds": 0.88
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nReferenceError: flatten is not defined\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "WebPPL has no built-in `flatten`, so I replaced it with `reduce` and `concat`, and wrote the nine states out explicitly. The rest of the dynamic program is unchanged.\n\n```javascript\nvar letters = ['N', 'H', 'T'];\nvar states = [\n  {a: 'N', b: 'N'}, {a: 'N', b: 'H'}, {a: 'N', b: 'T'},\n  {a: 'H', b: 'N'}, {a: 'H', b: 'H'}, {a: 'H', b: 'T'},\n  {a: 'T', b: 'N'}, {a: 'T', b: 'H'}, {a: 'T', b: 'T'}\n];\n\nvar concatAll = function(lists) {\n  return reduce(function(x, acc) { return acc.concat(x); }, [], lists);\n};\n\nvar go = function(alive, n, done) {\n  var m = n + 1;\n  var expanded = concatAll(map(function(s) {\n    return map(function(c) {\n      var pc = (c === 'H') ? 0.75 : 0.25;\n      return {a: s.b, b: c, p: s.p * pc,\n              hit: (s.a === 'H' && s.b === 'T' && c === 'H')};\n    }, ['H', 'T']);\n  }, alive));\n  var hitP = sum(map(function(e) { return e.hit ? e.p : 0; }, expanded));\n  var cont = filter(function(e) { return !e.hit; }, expanded);\n  var done1 = (hitP > 0) ? done.concat([{tosses: m, found: true, p: hitP}]) : done;\n  if (m >= 23) {\n    var restP = sum(map(function(e) { return e.p; }, cont));\n    return done1.concat([{tosses: 23, found: false, p: restP}]);\n  } else {\n    var merged = map(function(s) {\n      return {a: s.a, b: s.b,\n              p: sum(map(function(e) {\n                   return (e.a === s.a && e.b === s.b) ? e.p : 0;\n                 }, cont))};\n    }, states);\n    var newAlive = filter(function(s) { return s.p > 0; }, merged);\n    return go(newAlive, m, done1);\n  }\n};\n\nvar outcomes = go([{a: 'N', b: 'N', p: 1}], 0, []);\nvar outVals = map(function(o) { return {tosses: o.tosses, found: o.found}; }, outcomes);\nvar outPs = map(function(o) { return o.p; }, outcomes);\n\nvar model = function() {\n  return categorical({vs: outVals, ps: outPs});\n};\n```",
+   "usage": {
+    "input_tokens": 2617,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1340,
+    "output_tokens_details": {
+     "thinking_tokens": 463
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 9.05,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:21:36-05:00",
+   "code": "var letters = ['N', 'H', 'T'];\nvar states = [\n  {a: 'N', b: 'N'}, {a: 'N', b: 'H'}, {a: 'N', b: 'T'},\n  {a: 'H', b: 'N'}, {a: 'H', b: 'H'}, {a: 'H', b: 'T'},\n  {a: 'T', b: 'N'}, {a: 'T', b: 'H'}, {a: 'T', b: 'T'}\n];\n\nvar concatAll = function(lists) {\n  return reduce(function(x, acc) { return acc.concat(x); }, [], lists);\n};\n\nvar go = function(alive, n, done) {\n  var m = n + 1;\n  var expanded = concatAll(map(function(s) {\n    return map(function(c) {\n      var pc = (c === 'H') ? 0.75 : 0.25;\n      return {a: s.b, b: c, p: s.p * pc,\n              hit: (s.a === 'H' && s.b === 'T' && c === 'H')};\n    }, ['H', 'T']);\n  }, alive));\n  var hitP = sum(map(function(e) { return e.hit ? e.p : 0; }, expanded));\n  var cont = filter(function(e) { return !e.hit; }, expanded);\n  var done1 = (hitP > 0) ? done.concat([{tosses: m, found: true, p: hitP}]) : done;\n  if (m >= 23) {\n    var restP = sum(map(function(e) { return e.p; }, cont));\n    return done1.concat([{tosses: 23, found: false, p: restP}]);\n  } else {\n    var merged = map(function(s) {\n      return {a: s.a, b: s.b,\n              p: sum(map(function(e) {\n                   return (e.a === s.a && e.b === s.b) ? e.p : 0;\n                 }, cont))};\n    }, states);\n    var newAlive = filter(function(s) { return s.p > 0; }, merged);\n    return go(newAlive, m, done1);\n  }\n};\n\nvar outcomes = go([{a: 'N', b: 'N', p: 1}], 0, []);\nvar outVals = map(function(o) { return {tosses: o.tosses, found: o.found}; }, outcomes);\nvar outPs = map(function(o) { return o.p; }, outcomes);\n\nvar model = function() {\n  return categorical({vs: outVals, ps: outPs});\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.81,
+    "candidate_top": [
+     [
+      "{\"found\":true,\"tosses\":4}",
+      0.140625
+     ],
+     [
+      "{\"found\":true,\"tosses\":3}",
+      0.140625
+     ],
+     [
+      "{\"found\":true,\"tosses\":5}",
+      0.114258
+     ],
+     [
+      "{\"found\":true,\"tosses\":6}",
+      0.094482
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 8.263371350123293,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.81,
+  "candidate_top": [
+   [
+    "{\"found\":true,\"tosses\":4}",
+    0.140625
+   ],
+   [
+    "{\"found\":true,\"tosses\":3}",
+    0.140625
+   ],
+   [
+    "{\"found\":true,\"tosses\":5}",
+    0.114258
+   ],
+   [
+    "{\"found\":true,\"tosses\":6}",
+    0.094482
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 8.263371350123293,
+  "abs_error": 0.0
+ },
+ "n_attempts": 3
+}

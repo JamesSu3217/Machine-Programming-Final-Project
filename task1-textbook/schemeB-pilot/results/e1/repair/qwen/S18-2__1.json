@@ -1,0 +1,91 @@
+{
+ "mode": "repair",
+ "model": "qwen",
+ "model_id": "qwen3.8-max",
+ "problem_set": "bench",
+ "problem": "S18-2",
+ "level": 3,
+ "category": "compute: It wasn't bad",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAfter giving a presentation, Lena asks Mara for feedback. The presentation deserves a score of 0, 1, 2 or 3 hearts. Mara will answer with one of these eight sentences: “It was terrible”, “It was bad”, “It was good”, “It was amazing”, “It wasn't terrible”, “It wasn't bad”, “It wasn't good” or “It wasn't amazing”. Each negated sentence costs 0.25; the other sentences cost nothing.\n\nFor scores of 0, 1, 2 and 3 hearts, in that order, the probabilities that “It was terrible” is judged true are 0.9, 0.45, 0.4, 0.2. In the same score order, those probabilities are 0.85, 0.8, 0.3, 0.25 for “It was bad”; 0.4, 0.45, 0.7, 0.9 for “It was good”; 0.1, 0.1, 0.45, 0.8 for “It was amazing”; 0.25, 0.55, 0.7, 0.95 for “It wasn't terrible”; 0.25, 0.45, 0.8, 0.9 for “It wasn't bad”; 0.6, 0.55, 0.05, 0.25 for “It wasn't good”; and 0.95, 0.65, 0.6, 0.45 for “It wasn't amazing”.\n\nLena considers a literal listener who initially regards all scores as equally likely. On hearing a sentence u, this listener assigns a score s a probability L0(s | u) proportional to the probability that u is judged true of s. Her expected score E0(u) is the average of the scores weighted by L0(s | u).\n\nLena also considers a first-level speaker who knows the true score s and has a weight phi trading honesty against kindness. Before choosing, this speaker regards all sentences as equally likely. She chooses sentence u with probability proportional to exp(2 times U1), where U1 is phi times ln L0(s | u), plus (1 - phi) times E0(u), minus the sentence's cost. Here ln is the natural logarithm.\n\nA first-level speaker's phi is one of the nine multiples of 0.1 from 0 to 0.8: 0, 0.1, and so on up to 0.8. A pragmatic listener hearing u knows neither the score nor phi. Before hearing it, she regards every combination of score and phi as equally likely, with score and phi independent. After hearing it, she assigns each combination a probability proportional to the probability that a first-level speaker with that score and phi would say u. She obtains P1(s | u), the probability of score s, by summing over phi, and P1(phi | u), the probability of a value of phi, by summing over the scores.\n\nMara is a second-level speaker who knows the presentation deserves 0 hearts and whose own weight is phi = 0.1. For a sentence u, she assigns informational utility ln P1(score = 0 | u), social utility equal to the pragmatic listener's expected score under P1(s | u), and presentational utility ln P1(phi = 0.1 | u), reflecting how strongly the pragmatic listener comes to believe that Mara's weight is her own weight 0.1. Mara's total utility U2 is the weighted sum of these utilities, using weights 0.25 for the informational goal, 0.2 for the social goal and 0.55 for the presentational goal, minus the sentence's cost.\n\nMara regards the eight sentences as equally likely beforehand and chooses sentence u with probability proportional to exp(2 times U2). What is the probability that Mara answers with one of the four negated sentences (“It wasn't ...”)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {negated: ..., word: ...} describing Mara's sentence: negated is true for the four “It wasn't ...” sentences and false for the four “It was ...” sentences, and word is the adjective in the sentence: “terrible”, “bad”, “good” or “amazing”.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAfter giving a presentation, Lena asks Mara for feedback. The presentation deserves a score of 0, 1, 2 or 3 hearts. Mara will answer with one of these eight sentences: “It was terrible”, “It was bad”, “It was good”, “It was amazing”, “It wasn't terrible”, “It wasn't bad”, “It wasn't good” or “It wasn't amazing”. Each negated sentence costs 0.25; the other sentences cost nothing.\n\nFor scores of 0, 1, 2 and 3 hearts, in that order, the probabilities that “It was terrible” is judged true are 0.9, 0.45, 0.4, 0.2. In the same score order, those probabilities are 0.85, 0.8, 0.3, 0.25 for “It was bad”; 0.4, 0.45, 0.7, 0.9 for “It was good”; 0.1, 0.1, 0.45, 0.8 for “It was amazing”; 0.25, 0.55, 0.7, 0.95 for “It wasn't terrible”; 0.25, 0.45, 0.8, 0.9 for “It wasn't bad”; 0.6, 0.55, 0.05, 0.25 for “It wasn't good”; and 0.95, 0.65, 0.6, 0.45 for “It wasn't amazing”.\n\nLena considers a literal listener who initially regards all scores as equally likely. On hearing a sentence u, this listener assigns a score s a probability L0(s | u) proportional to the probability that u is judged true of s. Her expected score E0(u) is the average of the scores weighted by L0(s | u).\n\nLena also considers a first-level speaker who knows the true score s and has a weight phi trading honesty against kindness. Before choosing, this speaker regards all sentences as equally likely. She chooses sentence u with probability proportional to exp(2 times U1), where U1 is phi times ln L0(s | u), plus (1 - phi) times E0(u), minus the sentence's cost. Here ln is the natural logarithm.\n\nA first-level speaker's phi is one of the nine multiples of 0.1 from 0 to 0.8: 0, 0.1, and so on up to 0.8. A pragmatic listener hearing u knows neither the score nor phi. Before hearing it, she regards every combination of score and phi as equally likely, with score and phi independent. After hearing it, she assigns each combination a probability proportional to the probability that a first-level speaker with that score and phi would say u. She obtains P1(s | u), the probability of score s, by summing over phi, and P1(phi | u), the probability of a value of phi, by summing over the scores.\n\nMara is a second-level speaker who knows the presentation deserves 0 hearts and whose own weight is phi = 0.1. For a sentence u, she assigns informational utility ln P1(score = 0 | u), social utility equal to the pragmatic listener's expected score under P1(s | u), and presentational utility ln P1(phi = 0.1 | u), reflecting how strongly the pragmatic listener comes to believe that Mara's weight is her own weight 0.1. Mara's total utility U2 is the weighted sum of these utilities, using weights 0.25 for the informational goal, 0.2 for the social goal and 0.55 for the presentational goal, minus the sentence's cost.\n\nMara regards the eight sentences as equally likely beforehand and chooses sentence u with probability proportional to exp(2 times U2). What is the probability that Mara answers with one of the four negated sentences (“It wasn't ...”)?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {negated: ..., word: ...} describing Mara's sentence: negated is true for the four “It wasn't ...” sentences and false for the four “It was ...” sentences, and word is the adjective in the sentence: “terrible”, “bad”, “good” or “amazing”.\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var scores = [0, 1, 2, 3];\n  var adjectives = [\"terrible\", \"bad\", \"good\", \"amazing\"];\n  var phis = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];\n\n  var pTerrible = [0.9, 0.45, 0.4, 0.2];\n  var pBad = [0.85, 0.8, 0.3, 0.25];\n  var pGood = [0.4, 0.45, 0.7, 0.9];\n  var pAmazing = [0.1, 0.1, 0.45, 0.8];\n  var pNotTerrible = [0.25, 0.55, 0.7, 0.95];\n  var pNotBad = [0.25, 0.45, 0.8, 0.9];\n  var pNotGood = [0.6, 0.55, 0.05, 0.25];\n  var pNotAmazing = [0.95, 0.65, 0.6, 0.45];\n\n  var probTrue = function(negated, adj, s) {\n    var i = scores.indexOf(s);\n    if (!negated) {\n      if (adj === \"terrible\") return pTerrible[i];\n      if (adj === \"bad\") return pBad[i];\n      if (adj === \"good\") return pGood[i];\n      if (adj === \"amazing\") return pAmazing[i];\n    } else {\n      if (adj === \"terrible\") return pNotTerrible[i];\n      if (adj === \"bad\") return pNotBad[i];\n      if (adj === \"good\") return pNotGood[i];\n      if (adj === \"amazing\") return pNotAmazing[i];\n    }\n  };\n\n  var costFn = function(negated) {\n    return negated ? 0.25 : 0;\n  };\n\n  // Literal listener L0\n  var L0 = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var s = uniformDraw(scores);\n      factor(Math.log(probTrue(negated, adj, s)));\n      return s;\n    });\n  });\n\n  // Expected score under L0\n  var E0 = mem(function(negated, adj) {\n    return expectation(L0(negated, adj));\n  });\n\n  // First-level speaker S1\n  var S1 = mem(function(s, phi) {\n    return Infer({method: 'enumerate'}, function() {\n      var negated = flip(0.5);\n      var adj = uniformDraw(adjectives);\n      var l0Dist = L0(negated, adj);\n      var l0ProbS = Math.exp(l0Dist.score(s));\n      var u1 = phi * Math.log(l0ProbS) + (1 - phi) * E0(negated, adj) - costFn(negated);\n      factor(2 * u1);\n      return {negated: negated, word: adj};\n    });\n  });\n\n  // Pragmatic listener P1\n  var P1 = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var s = uniformDraw(scores);\n      var phi = uniformDraw(phis);\n      var s1Dist = S1(s, phi);\n      factor(s1Dist.score({negated: negated, word: adj}));\n      return {s: s, phi: phi};\n    });\n  });\n\n  // Marginals of P1\n  var P1_s = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var pair = sample(P1(negated, adj));\n      return pair.s;\n    });\n  });\n\n  var P1_phi = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var pair = sample(P1(negated, adj));\n      return pair.phi;\n    });\n  });\n\n  // Second-level speaker S2 (Mara): true score = 0, own phi = 0.1\n  var s2Dist = Infer({method: 'enumerate'}, function() {\n    var negated = flip(0.5);\n    var adj = uniformDraw(adjectives);\n\n    var p1ScoreDist = P1_s(negated, adj);\n    var infoUtil = Math.log(Math.exp(p1ScoreDist.score(0)));\n\n    var p1PhiDist = P1_phi(negated, adj);\n    var presUtil = Math.log(Math.exp(p1PhiDist.score(0.1)));\n\n    var socUtil = expectation(p1ScoreDist);\n\n    var u2 = 0.25 * infoUtil + 0.2 * socUtil + 0.55 * presUtil - costFn(negated);\n    factor(2 * u2);\n\n    return {negated: negated, word: adj};\n  });\n\n  var utterance = sample(s2Dist);\n  return utterance;\n};\n```",
+   "usage": {
+    "prompt_tokens": 1367,
+    "total_tokens": 2605,
+    "completion_tokens": 1238,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024,
+     "text_tokens": 1367
+    }
+   },
+   "latency_s": 25.63,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:19:32-05:00",
+   "code": "var model = function() {\n  var scores = [0, 1, 2, 3];\n  var adjectives = [\"terrible\", \"bad\", \"good\", \"amazing\"];\n  var phis = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];\n\n  var pTerrible = [0.9, 0.45, 0.4, 0.2];\n  var pBad = [0.85, 0.8, 0.3, 0.25];\n  var pGood = [0.4, 0.45, 0.7, 0.9];\n  var pAmazing = [0.1, 0.1, 0.45, 0.8];\n  var pNotTerrible = [0.25, 0.55, 0.7, 0.95];\n  var pNotBad = [0.25, 0.45, 0.8, 0.9];\n  var pNotGood = [0.6, 0.55, 0.05, 0.25];\n  var pNotAmazing = [0.95, 0.65, 0.6, 0.45];\n\n  var probTrue = function(negated, adj, s) {\n    var i = scores.indexOf(s);\n    if (!negated) {\n      if (adj === \"terrible\") return pTerrible[i];\n      if (adj === \"bad\") return pBad[i];\n      if (adj === \"good\") return pGood[i];\n      if (adj === \"amazing\") return pAmazing[i];\n    } else {\n      if (adj === \"terrible\") return pNotTerrible[i];\n      if (adj === \"bad\") return pNotBad[i];\n      if (adj === \"good\") return pNotGood[i];\n      if (adj === \"amazing\") return pNotAmazing[i];\n    }\n  };\n\n  var costFn = function(negated) {\n    return negated ? 0.25 : 0;\n  };\n\n  // Literal listener L0\n  var L0 = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var s = uniformDraw(scores);\n      factor(Math.log(probTrue(negated, adj, s)));\n      return s;\n    });\n  });\n\n  // Expected score under L0\n  var E0 = mem(function(negated, adj) {\n    return expectation(L0(negated, adj));\n  });\n\n  // First-level speaker S1\n  var S1 = mem(function(s, phi) {\n    return Infer({method: 'enumerate'}, function() {\n      var negated = flip(0.5);\n      var adj = uniformDraw(adjectives);\n      var l0Dist = L0(negated, adj);\n      var l0ProbS = Math.exp(l0Dist.score(s));\n      var u1 = phi * Math.log(l0ProbS) + (1 - phi) * E0(negated, adj) - costFn(negated);\n      factor(2 * u1);\n      return {negated: negated, word: adj};\n    });\n  });\n\n  // Pragmatic listener P1\n  var P1 = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var s = uniformDraw(scores);\n      var phi = uniformDraw(phis);\n      var s1Dist = S1(s, phi);\n      factor(s1Dist.score({negated: negated, word: adj}));\n      return {s: s, phi: phi};\n    });\n  });\n\n  // Marginals of P1\n  var P1_s = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var pair = sample(P1(negated, adj));\n      return pair.s;\n    });\n  });\n\n  var P1_phi = mem(function(negated, adj) {\n    return Infer({method: 'enumerate'}, function() {\n      var pair = sample(P1(negated, adj));\n      return pair.phi;\n    });\n  });\n\n  // Second-level speaker S2 (Mara): true score = 0, own phi = 0.1\n  var s2Dist = Infer({method: 'enumerate'}, function() {\n    var negated = flip(0.5);\n    var adj = uniformDraw(adjectives);\n\n    var p1ScoreDist = P1_s(negated, adj);\n    var infoUtil = Math.log(Math.exp(p1ScoreDist.score(0)));\n\n    var p1PhiDist = P1_phi(negated, adj);\n    var presUtil = Math.log(Math.exp(p1PhiDist.score(0.1)));\n\n    var socUtil = expectation(p1ScoreDist);\n\n    var u2 = 0.25 * infoUtil + 0.2 * socUtil + 0.55 * presUtil - costFn(negated);\n    factor(2 * u2);\n\n    return {negated: negated, word: adj};\n  });\n\n  var utterance = sample(s2Dist);\n  return utterance;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.88,
+    "candidate_top": [
+     [
+      "{\"negated\":false,\"word\":\"amazing\"}",
+      0.261941
+     ],
+     [
+      "{\"negated\":false,\"word\":\"good\"}",
+      0.200683
+     ],
+     [
+      "{\"negated\":true,\"word\":\"bad\"}",
+      0.120014
+     ],
+     [
+      "{\"negated\":true,\"word\":\"terrible\"}",
+      0.115999
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.3594633855464038,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.88,
+  "candidate_top": [
+   [
+    "{\"negated\":false,\"word\":\"amazing\"}",
+    0.261941
+   ],
+   [
+    "{\"negated\":false,\"word\":\"good\"}",
+    0.200683
+   ],
+   [
+    "{\"negated\":true,\"word\":\"bad\"}",
+    0.120014
+   ],
+   [
+    "{\"negated\":true,\"word\":\"terrible\"}",
+    0.115999
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.3594633855464038,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

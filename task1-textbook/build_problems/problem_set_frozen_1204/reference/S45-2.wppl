@@ -1,0 +1,19 @@
+var PARAMS = {"widgets": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], "machineK": [0.1, 0.05, 0.45, 0.25, 0.05, 0.05, 0.05], "machineL": [0.05, 0.05, 0.05, 0.65, 0.1, 0.05, 0.05], "machineM": [0.05, 0.2, 0.05, 0.05, 0.45, 0.05, 0.15], "machineN": [0.05, 0.05, 0.05, 0.05, 0.65, 0.1, 0.05], "machineP": [0.25, 0.1, 0.05, 0.05, 0.3, 0.2, 0.05], "machineQ": [0.05, 0.25, 0.2, 0.05, 0.35, 0.05, 0.05], "machineR": [0.4, 0.15, 0.1, 0.05, 0.05, 0.1, 0.15], "machineS": [0.15, 0.05, 0.05, 0.6, 0.05, 0.05, 0.05], "machineT": [0.05, 0.05, 0.1, 0.1, 0.05, 0.55, 0.1], "machineU": [0.1, 0.05, 0.55, 0.05, 0.05, 0.05, 0.15], "machineV": [0.1, 0.2, 0.05, 0.05, 0.1, 0.35, 0.15], "machineW": [0.05, 0.05, 0.05, 0.6, 0.15, 0.05, 0.05], "machineX": [0.1, 0.05, 0.05, 0.3, 0.25, 0.2, 0.05], "machineY": [0.2, 0.05, 0.25, 0.05, 0.35, 0.05, 0.05], "machineZ": [0.4, 0.05, 0.35, 0.05, 0.05, 0.05, 0.05], "tolerances": [0.3, 0.4, 0.5, 0.6, 0.7], "observed": [0.6, 0.7, 0.8]};
+// S45-2 inferring a tester's tolerance from the widgets it passes (probmods2 chapters/social-cognition, assembly
+// lines), with a discrete tolerance and the machine unknown among fifteen. Numbers come from PARAMS.
+var machineNames = ['K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+var machines = _.zipObject(machineNames, map(function(m) { return PARAMS['machine' + m]; }, machineNames));
+var getGoodWidget = dp.cache(function(machine, tolerance) {
+  return Infer({method: 'enumerate'}, function() {
+    var widget = categorical({vs: PARAMS.widgets, ps: machines[machine]});
+    condition(widget > tolerance);
+    return widget;
+  });
+});
+var model = function() {
+  var machine = uniformDraw(machineNames);
+  var tolerance = uniformDraw(PARAMS.tolerances);
+  var goodWidgetDist = getGoodWidget(machine, tolerance);
+  map(function(w) { observe(goodWidgetDist, w); }, PARAMS.observed);
+  return {machine: machine, tolerance: tolerance};
+};

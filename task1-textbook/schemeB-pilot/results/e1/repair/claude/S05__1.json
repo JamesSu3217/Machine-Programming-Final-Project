@@ -1,0 +1,130 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S05",
+ "level": 4,
+ "category": "nested: Bags of marbles that share a prototype",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a game night, four friends—Maya, Liam, Noah, and Zara—each have a bag of marbles that come in five colors: black, blue, green, orange, and red. Whenever a marble is drawn from any bag, it is always put back afterward, so the mix of colors inside each bag never changes. All four bags were made at a factory that has a single typical color, which is equally likely to be any of the five colors. How strongly the bags follow this typical color is determined by a shared strength value that is the same for all four bags, though this strength is unknown and is equally likely to be 0.7, 0.75, or 0.9. Each bag has its own main color: with probability equal to the strength, a bag's main color is the factory's typical color, and otherwise it is equally likely to be any of the other four colors. Given the strength and the typical color, the main colors of the four bags are independent of each other. When a marble is drawn from a bag, it matches that bag's main color with probability 0.55, while the remaining probability is split equally among the other four colors; given the bag's main color, all draws from that bag are independent of each other. So far, six draws from Maya's bag have produced blue, blue, black, blue, blue, and blue. Six draws from Liam's bag have produced blue, green, blue, blue, blue, and red. Two draws from Noah's bag have produced blue and orange. Nothing has been drawn from Zara's bag yet. What is the probability that the next marble drawn from Maya's bag is blue?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {maya: ..., liam: ..., noah: ..., zara: ..., strength: ...}: the color of one new draw from each bag, each one of \"black\", \"blue\", \"green\", \"orange\", \"red\", and the strength (one of 0.7, 0.75, 0.9)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nAt a game night, four friends—Maya, Liam, Noah, and Zara—each have a bag of marbles that come in five colors: black, blue, green, orange, and red. Whenever a marble is drawn from any bag, it is always put back afterward, so the mix of colors inside each bag never changes. All four bags were made at a factory that has a single typical color, which is equally likely to be any of the five colors. How strongly the bags follow this typical color is determined by a shared strength value that is the same for all four bags, though this strength is unknown and is equally likely to be 0.7, 0.75, or 0.9. Each bag has its own main color: with probability equal to the strength, a bag's main color is the factory's typical color, and otherwise it is equally likely to be any of the other four colors. Given the strength and the typical color, the main colors of the four bags are independent of each other. When a marble is drawn from a bag, it matches that bag's main color with probability 0.55, while the remaining probability is split equally among the other four colors; given the bag's main color, all draws from that bag are independent of each other. So far, six draws from Maya's bag have produced blue, blue, black, blue, blue, and blue. Six draws from Liam's bag have produced blue, green, blue, blue, blue, and red. Two draws from Noah's bag have produced blue and orange. Nothing has been drawn from Zara's bag yet. What is the probability that the next marble drawn from Maya's bag is blue?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {maya: ..., liam: ..., noah: ..., zara: ..., strength: ...}: the color of one new draw from each bag, each one of \"black\", \"blue\", \"green\", \"orange\", \"red\", and the strength (one of 0.7, 0.75, 0.9)\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar colors = [\"black\", \"blue\", \"green\", \"orange\", \"red\"];\n\nvar model = function() {\n  var strength = uniformDraw([0.7, 0.75, 0.9]);\n  var typical = uniformDraw(colors);\n\n  var sampleMain = function() {\n    return flip(strength) ? typical : uniformDraw(filter(function(c) { return c !== typical; }, colors));\n  };\n\n  var mainMaya = sampleMain();\n  var mainLiam = sampleMain();\n  var mainNoah = sampleMain();\n  var mainZara = sampleMain();\n\n  var drawDist = function(main) {\n    return Categorical({\n      vs: colors,\n      ps: map(function(c) { return c === main ? 0.55 : 0.1125; }, colors)\n    });\n  };\n\n  var observeDraws = function(main, data) {\n    var d = drawDist(main);\n    map(function(x) { observe(d, x); }, data);\n  };\n\n  observeDraws(mainMaya, [\"blue\", \"blue\", \"black\", \"blue\", \"blue\", \"blue\"]);\n  observeDraws(mainLiam, [\"blue\", \"green\", \"blue\", \"blue\", \"blue\", \"red\"]);\n  observeDraws(mainNoah, [\"blue\", \"orange\"]);\n\n  var maya = sample(drawDist(mainMaya));\n  var liam = sample(drawDist(mainLiam));\n  var noah = sample(drawDist(mainNoah));\n  var zara = sample(drawDist(mainZara));\n\n  return {maya: maya, liam: liam, noah: noah, zara: zara, strength: strength};\n};\n```",
+   "usage": {
+    "input_tokens": 1183,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 538,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 3.37,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:10:28-05:00",
+   "code": "var colors = [\"black\", \"blue\", \"green\", \"orange\", \"red\"];\n\nvar model = function() {\n  var strength = uniformDraw([0.7, 0.75, 0.9]);\n  var typical = uniformDraw(colors);\n\n  var sampleMain = function() {\n    return flip(strength) ? typical : uniformDraw(filter(function(c) { return c !== typical; }, colors));\n  };\n\n  var mainMaya = sampleMain();\n  var mainLiam = sampleMain();\n  var mainNoah = sampleMain();\n  var mainZara = sampleMain();\n\n  var drawDist = function(main) {\n    return Categorical({\n      vs: colors,\n      ps: map(function(c) { return c === main ? 0.55 : 0.1125; }, colors)\n    });\n  };\n\n  var observeDraws = function(main, data) {\n    var d = drawDist(main);\n    map(function(x) { observe(d, x); }, data);\n  };\n\n  observeDraws(mainMaya, [\"blue\", \"blue\", \"black\", \"blue\", \"blue\", \"blue\"]);\n  observeDraws(mainLiam, [\"blue\", \"green\", \"blue\", \"blue\", \"blue\", \"red\"]);\n  observeDraws(mainNoah, [\"blue\", \"orange\"]);\n\n  var maya = sample(drawDist(mainMaya));\n  var liam = sample(drawDist(mainLiam));\n  var noah = sample(drawDist(mainNoah));\n  var zara = sample(drawDist(mainZara));\n\n  return {maya: maya, liam: liam, noah: noah, zara: zara, strength: strength};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 21.32,
+    "candidate_top": [
+     [
+      "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"blue\"}",
+      0.037238
+     ],
+     [
+      "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.75,\"zara\":\"blue\"}",
+      0.019131
+     ],
+     [
+      "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.7,\"zara\":\"blue\"}",
+      0.014923
+     ],
+     [
+      "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"orange\"}",
+      0.009087
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.5498755437345483,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 21.32,
+  "candidate_top": [
+   [
+    "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"blue\"}",
+    0.037238
+   ],
+   [
+    "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.75,\"zara\":\"blue\"}",
+    0.019131
+   ],
+   [
+    "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.7,\"zara\":\"blue\"}",
+    0.014923
+   ],
+   [
+    "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"orange\"}",
+    0.009087
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.5498755437345483,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1,
+ "regraded_1205": {
+  "note": "reference names corrected 12/05 (build_problems/problem_set/FROZEN.txt); grade and key before that",
+  "grade": {
+   "status": "format_mismatch",
+   "tv": 1.0,
+   "detail": null,
+   "seconds": 21.17,
+   "candidate_top": [
+    [
+     "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"blue\"}",
+     0.037238
+    ],
+    [
+     "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.75,\"zara\":\"blue\"}",
+     0.019131
+    ],
+    [
+     "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.7,\"zara\":\"blue\"}",
+     0.014923
+    ],
+    [
+     "{\"liam\":\"blue\",\"maya\":\"blue\",\"noah\":\"blue\",\"strength\":0.9,\"zara\":\"orange\"}",
+     0.009087
+    ]
+   ]
+  },
+  "key": {
+   "status": "wrong_answer",
+   "value": 0,
+   "abs_error": 0.549876
+  }
+ }
+}

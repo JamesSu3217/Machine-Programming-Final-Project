@@ -1,0 +1,176 @@
+{
+  "seed": "S42",
+  "instance": "S42-2",
+  "title": "Professions down five generations",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "generations": {
+      "kind": "fixed",
+      "original": 2
+    },
+    "fromProf": {
+      "kind": "simplex",
+      "original": [
+        0.8,
+        0.1,
+        0.1
+      ],
+      "value": [
+        0.6,
+        0.2,
+        0.2
+      ]
+    },
+    "fromSkilled": {
+      "kind": "simplex",
+      "original": [
+        0.2,
+        0.6,
+        0.2
+      ],
+      "value": [
+        0.05,
+        0.65,
+        0.3
+      ]
+    },
+    "fromUnskilled": {
+      "kind": "simplex",
+      "original": [
+        0.25,
+        0.25,
+        0.5
+      ],
+      "value": [
+        0.2,
+        0.45,
+        0.35
+      ]
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "fromProf[0]",
+        ">",
+        "fromSkilled[0]"
+      ],
+      [
+        "fromProf[0]",
+        ">",
+        "fromUnskilled[0]"
+      ],
+      [
+        "fromSkilled[0]",
+        "<",
+        "fromUnskilled[0]"
+      ],
+      [
+        "fromProf[1]",
+        "<",
+        "fromSkilled[1]"
+      ],
+      [
+        "fromProf[1]",
+        "<",
+        "fromUnskilled[1]"
+      ],
+      [
+        "fromSkilled[1]",
+        ">",
+        "fromUnskilled[1]"
+      ],
+      [
+        "fromProf[2]",
+        "<",
+        "fromSkilled[2]"
+      ],
+      [
+        "fromProf[2]",
+        "<",
+        "fromUnskilled[2]"
+      ],
+      [
+        "fromSkilled[2]",
+        "<",
+        "fromUnskilled[2]"
+      ]
+    ],
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Every man's profession is one of three: professional, skilled laborer or unskilled laborer."
+    },
+    {
+      "id": "F2",
+      "text": "Of the sons of professional men, a fraction {fromProf[0]} are professional, {fromProf[1]} are skilled laborers and {fromProf[2]} are unskilled laborers."
+    },
+    {
+      "id": "F3",
+      "text": "Of the sons of skilled laborers, a fraction {fromSkilled[0]} are professional, {fromSkilled[1]} are skilled laborers and {fromSkilled[2]} are unskilled laborers."
+    },
+    {
+      "id": "F4",
+      "text": "Of the sons of unskilled laborers, a fraction {fromUnskilled[0]} are professional, {fromUnskilled[1]} are skilled laborers and {fromUnskilled[2]} are unskilled laborers."
+    },
+    {
+      "id": "F5",
+      "text": "Every man has at least one son. Starting from a man who is an unskilled laborer, we follow his family line by choosing one of his sons at random, then one of that son's sons at random, and so on, for {generations} generations. A son's profession depends only on his father's profession, as in F2 to F4."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the descendant reached after {generations} generations is a professional?"
+  },
+  "return_spec": "a list of {generations} strings, the professions of the chosen son, grandson, and so on, in order, each \"professional\", \"skilled\" or \"unskilled\"",
+  "query": "function(v) { return v[{generations} - 1] === \"professional\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "other",
+      "what": "the question is about the descendant {generations} generations down, the grandson, as in the source; the first instance asks about 5 generations",
+      "why": "convergence rule (the one S36 uses, applied to every instance on 2026-12-01): with this instance's numbers the chain settles at once; 5 generations change the answer by 0.30% from 4 (and 13 generations give 0.20904 against 0.20973 at 5), while 2 generations change it by 5.88% from 1 (0.2125 against 0.2) and every later generation by less than 2%; so 2, the largest number of generations at which one generation less still changes the answer by more than 2%, is used, which is also the source's own size. This seed cannot reach tier T4 (the first instance's tier is T3), so the second instance keeps the first instance's kind of question with all numbers drawn again"
+    },
+    {
+      "kind": "renumber",
+      "what": "each row of transition fractions is drawn anew (in this instance no fraction equals the source's)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), keeping the source's directions in the sense of the project's number rules (Yibo, 2026-11-23): every fraction stays on the source's side of 0.5, and the fraction of sons in a given profession keeps the source's order across the fathers' professions (number_rules.order); which profession is the most common within one father's row is not one of these directions and may change (here, for unskilled fathers)"
+    },
+    {
+      "kind": "other",
+      "what": "\"set up the matrix of transition probabilities\" is left out; the professions of all the chosen descendants are returned",
+      "why": "the matrix is a step towards the answer, not a probability; returning the whole line of descendants checks the whole chain"
+    },
+    {
+      "kind": "other",
+      "what": "the group's exercise 12 (a man has a son only with probability 0.8, with a fourth state for a family line that dies out) is left out",
+      "why": "it is a different situation; for such multi-part problems only the first situation is kept (Yibo, 2026-11-23); the seed is exercise 11"
+    }
+  ],
+  "knobs": {
+    "steps": 2,
+    "states": 3
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-30 23:14:06",
+    "draws": 2,
+    "min_relative_change": null,
+    "order_rules": 9,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": 0.20973249999999988,
+    "answer_of_first_instance": 0.4834728124999995,
+    "rejected_reasons": {
+      "answer changes by less than 20% from the first instance's": 1
+    }
+  },
+  "knobs_note": "steps = 2 generations, states = 3 professions"
+}

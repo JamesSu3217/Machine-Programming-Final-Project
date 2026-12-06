@@ -1,0 +1,15 @@
+// S08 extended smiles model (probmods2 solutions/conditioning, exercise 4c). Numbers come from PARAMS.
+var model = function() {
+  var nice = mem(function(person) { return flip(PARAMS.pNice); });
+  var wantsSomething = function(person) { return flip(nice(person) ? PARAMS.wantNice : PARAMS.wantNotNice); };
+  // two separate chances to smile, combined by "or" (the second is only needed when the first fails)
+  var smiles = function(person, wants) {
+    return flip(wants ? PARAMS.smileWant : PARAMS.smileNoWant) ||
+           flip(nice(person) ? PARAMS.smileNice : PARAMS.smileNotNice);
+  };
+  var wantsToday = wantsSomething('bob');
+  // earlier days: a new wish each day, and no smile
+  repeat(PARAMS.days, function() { condition(!smiles('bob', wantsSomething('bob'))); return true; });
+  condition(smiles('bob', wantsToday));
+  return {wantsToday: wantsToday, nice: nice('bob')};
+};

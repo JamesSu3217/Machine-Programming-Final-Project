@@ -1,0 +1,123 @@
+{
+ "mode": "repair",
+ "model": "deepseek-think",
+ "model_id": "deepseek-flash",
+ "problem_set": "bench",
+ "problem": "S27-2",
+ "level": 3,
+ "category": "nested: Working or workin'?",
+ "sample": 0,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is preparing to give a talk at the Lakeside Conference. She can adopt one of four public images: a \"stern\" expert (seen as competent but not friendly), a \"cool\" professional (both competent and friendly), an \"asshole\" (neither competent nor friendly), or a \"doofus\" (friendly but not competent). Before she opens her mouth, the audience already leans toward one of these impressions: they peg her as stern with probability 0.25, cool with probability 0.35, asshole with probability 0.3, and doofus with probability 0.1.\n\nWhen Mara speaks, she pronounces words ending in -ing either with the full -ng sound (\"working\") or with a casual -n (\"workin'\"). The -ng pronunciation suits an image that is competent or not friendly, while the -n pronunciation suits an image that is not competent or friendly.\n\nA straightforward listener who catches a pronunciation narrows their guess to only the images it suits, weighting each in proportion to the audience's initial leanings.\n\nMara, aiming to project a particular image, selects between the two pronunciations. Each starts off equally likely, but she then weights a pronunciation in proportion to p raised to the power 7, where p is the chance that a straightforward listener lands on her intended image upon hearing that pronunciation. She never picks a pronunciation that clashes with the image she wants.\n\nMara also has personal priorities: she values the stern image at 1, cool at 2, asshole at 0, and doofus at 1. She settles on the image to project with a likelihood proportional to the audience's initial impression of that image multiplied by exp(8 s), where s is her value for it, and then she picks a pronunciation as described.\n\nWhat is the probability that Mara uses the -ng pronunciation?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the image Mara presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara is preparing to give a talk at the Lakeside Conference. She can adopt one of four public images: a \"stern\" expert (seen as competent but not friendly), a \"cool\" professional (both competent and friendly), an \"asshole\" (neither competent nor friendly), or a \"doofus\" (friendly but not competent). Before she opens her mouth, the audience already leans toward one of these impressions: they peg her as stern with probability 0.25, cool with probability 0.35, asshole with probability 0.3, and doofus with probability 0.1.\n\nWhen Mara speaks, she pronounces words ending in -ing either with the full -ng sound (\"working\") or with a casual -n (\"workin'\"). The -ng pronunciation suits an image that is competent or not friendly, while the -n pronunciation suits an image that is not competent or friendly.\n\nA straightforward listener who catches a pronunciation narrows their guess to only the images it suits, weighting each in proportion to the audience's initial leanings.\n\nMara, aiming to project a particular image, selects between the two pronunciations. Each starts off equally likely, but she then weights a pronunciation in proportion to p raised to the power 7, where p is the chance that a straightforward listener lands on her intended image upon hearing that pronunciation. She never picks a pronunciation that clashes with the image she wants.\n\nMara also has personal priorities: she values the stern image at 1, cool at 2, asshole at 0, and doofus at 1. She settles on the image to project with a likelihood proportional to the audience's initial impression of that image multiplied by exp(8 s), where s is her value for it, and then she picks a pronunciation as described.\n\nWhat is the probability that Mara uses the -ng pronunciation?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an object {persona: ..., variant: ...}: persona is the image Mara presents (\"stern\", \"cool\", \"asshole\" or \"doofus\") and variant is \"ng\" or \"n\"\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var personas = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var value = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n\n  var suits = function(persona, variant) {\n    if (variant === \"ng\") {\n      return competent[persona] || !friendly[persona];\n    } else {\n      return !competent[persona] || friendly[persona];\n    }\n  };\n\n  var massForVariant = function(variant) {\n    return sum(map(personas, function(persona) {\n      return suits(persona, variant) ? prior[persona] : 0;\n    }));\n  };\n\n  var persona = uniformDraw(personas);\n  factor(Math.log(prior[persona]) + 8 * value[persona]);\n\n  var allowedVariants = function(persona) {\n    if (suits(persona, \"ng\") && suits(persona, \"n\")) {\n      return [\"ng\", \"n\"];\n    } else if (suits(persona, \"ng\")) {\n      return [\"ng\"];\n    } else {\n      return [\"n\"];\n    }\n  };\n\n  var allowed = allowedVariants(persona);\n  var weights = map(allowed, function(variant) {\n    var p = prior[persona] / massForVariant(variant);\n    return Math.pow(p, 7);\n  });\n  var totalWeight = sum(weights);\n  var variant = categorical({\n    vs: allowed,\n    ps: map(weights, function(w) { return w / totalWeight; })\n  });\n\n  return {persona: persona, variant: variant};\n};\n```",
+   "usage": {
+    "prompt_tokens": 860,
+    "completion_tokens": 12416,
+    "total_tokens": 13276,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11967
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 860
+   },
+   "latency_s": 60.12,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:17:59-05:00",
+   "code": "var model = function() {\n  var personas = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var value = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n\n  var suits = function(persona, variant) {\n    if (variant === \"ng\") {\n      return competent[persona] || !friendly[persona];\n    } else {\n      return !competent[persona] || friendly[persona];\n    }\n  };\n\n  var massForVariant = function(variant) {\n    return sum(map(personas, function(persona) {\n      return suits(persona, variant) ? prior[persona] : 0;\n    }));\n  };\n\n  var persona = uniformDraw(personas);\n  factor(Math.log(prior[persona]) + 8 * value[persona]);\n\n  var allowedVariants = function(persona) {\n    if (suits(persona, \"ng\") && suits(persona, \"n\")) {\n      return [\"ng\", \"n\"];\n    } else if (suits(persona, \"ng\")) {\n      return [\"ng\"];\n    } else {\n      return [\"n\"];\n    }\n  };\n\n  var allowed = allowedVariants(persona);\n  var weights = map(allowed, function(variant) {\n    var p = prior[persona] / massForVariant(variant);\n    return Math.pow(p, 7);\n  });\n  var totalWeight = sum(weights);\n  var variant = categorical({\n    vs: allowed,\n    ps: map(weights, function(w) { return w / totalWeight; })\n  });\n\n  return {persona: persona, variant: variant};\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "TypeError: fn is not a function (line 37)",
+    "seconds": 0.91
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nTypeError: fn is not a function (line 37)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "```javascript\nvar model = function() {\n  var personas = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var value = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n\n  var suits = function(persona, variant) {\n    if (variant === \"ng\") {\n      return competent[persona] || !friendly[persona];\n    } else {\n      return !competent[persona] || friendly[persona];\n    }\n  };\n\n  var massForVariant = function(variant) {\n    return sum(map(function(persona) {\n      return suits(persona, variant) ? prior[persona] : 0;\n    }, personas));\n  };\n\n  var personaWeights = map(function(persona) {\n    return prior[persona] * Math.exp(8 * value[persona]);\n  }, personas);\n  var personaTotal = sum(personaWeights);\n  var personaProbs = map(function(w) { return w / personaTotal; }, personaWeights);\n  var persona = categorical({vs: personas, ps: personaProbs});\n\n  var allowed = \n    suits(persona, \"ng\") && suits(persona, \"n\") ? [\"ng\", \"n\"] :\n    suits(persona, \"ng\") ? [\"ng\"] :\n    [\"n\"];\n\n  var variantWeights = map(function(variant) {\n    var p = prior[persona] / massForVariant(variant);\n    return Math.pow(p, 7);\n  }, allowed);\n  var variantTotal = sum(variantWeights);\n  var variantProbs = map(function(w) { return w / variantTotal; }, variantWeights);\n  var variant = categorical({vs: allowed, ps: variantProbs});\n\n  return {persona: persona, variant: variant};\n};\n```",
+   "usage": {
+    "prompt_tokens": 1379,
+    "completion_tokens": 9564,
+    "total_tokens": 10943,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 9085
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 611
+   },
+   "latency_s": 40.36,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T01:20:01-05:00",
+   "code": "var model = function() {\n  var personas = [\"stern\", \"cool\", \"asshole\", \"doofus\"];\n  var prior = {stern: 0.25, cool: 0.35, asshole: 0.3, doofus: 0.1};\n  var value = {stern: 1, cool: 2, asshole: 0, doofus: 1};\n\n  var competent = {stern: true, cool: true, asshole: false, doofus: false};\n  var friendly = {stern: false, cool: true, asshole: false, doofus: true};\n\n  var suits = function(persona, variant) {\n    if (variant === \"ng\") {\n      return competent[persona] || !friendly[persona];\n    } else {\n      return !competent[persona] || friendly[persona];\n    }\n  };\n\n  var massForVariant = function(variant) {\n    return sum(map(function(persona) {\n      return suits(persona, variant) ? prior[persona] : 0;\n    }, personas));\n  };\n\n  var personaWeights = map(function(persona) {\n    return prior[persona] * Math.exp(8 * value[persona]);\n  }, personas);\n  var personaTotal = sum(personaWeights);\n  var personaProbs = map(function(w) { return w / personaTotal; }, personaWeights);\n  var persona = categorical({vs: personas, ps: personaProbs});\n\n  var allowed = \n    suits(persona, \"ng\") && suits(persona, \"n\") ? [\"ng\", \"n\"] :\n    suits(persona, \"ng\") ? [\"ng\"] :\n    [\"n\"];\n\n  var variantWeights = map(function(variant) {\n    var p = prior[persona] / massForVariant(variant);\n    return Math.pow(p, 7);\n  }, allowed);\n  var variantTotal = sum(variantWeights);\n  var variantProbs = map(function(w) { return w / variantTotal; }, variantWeights);\n  var variant = categorical({vs: allowed, ps: variantProbs});\n\n  return {persona: persona, variant: variant};\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.84,
+    "candidate_top": [
+     [
+      "{\"persona\":\"cool\",\"variant\":\"n\"}",
+      0.781549
+     ],
+     [
+      "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+      0.218116
+     ],
+     [
+      "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+      0.00024
+     ],
+     [
+      "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+      9.6e-05
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.21835544556953704,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.84,
+  "candidate_top": [
+   [
+    "{\"persona\":\"cool\",\"variant\":\"n\"}",
+    0.781549
+   ],
+   [
+    "{\"persona\":\"cool\",\"variant\":\"ng\"}",
+    0.218116
+   ],
+   [
+    "{\"persona\":\"stern\",\"variant\":\"ng\"}",
+    0.00024
+   ],
+   [
+    "{\"persona\":\"doofus\",\"variant\":\"n\"}",
+    9.6e-05
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.21835544556953704,
+  "abs_error": 0.0
+ },
+ "n_attempts": 2
+}

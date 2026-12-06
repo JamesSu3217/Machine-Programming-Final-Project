@@ -1,0 +1,122 @@
+[
+ {
+  "id": "H01",
+  "level": 5,
+  "title": "Diagnosis with six diseases and absent symptoms",
+  "source": "scaled-up version of probmods2 chapters/conditioning 'Causal Inference in Medical Diagnosis' (pilot P06)",
+  "category": "compute: noisy-OR network",
+  "description": "A patient may have any of six diseases, independently of each other: cold (probability 0.25), flu (0.08), strep throat (0.04), pneumonia (0.02), allergy (0.15) and mononucleosis, 'mono' (0.03). Each of five symptoms is produced by a noisy-OR: every disease the patient has that is a listed cause of the symptom triggers it independently with the given probability, the symptom can also be triggered on its own with the given leak probability (independently of everything else), and the symptom is present if and only if at least one trigger happens. Diseases not listed for a symptom never cause it.\n- Fever: flu 0.8, strep throat 0.6, pneumonia 0.7, mono 0.5; leak 0.02.\n- Cough: cold 0.5, flu 0.5, pneumonia 0.8; leak 0.05.\n- Sore throat: cold 0.4, strep throat 0.9, allergy 0.2, mono 0.7; leak 0.03.\n- Fatigue: flu 0.6, pneumonia 0.5, mono 0.9; leak 0.1.\n- Runny nose: cold 0.7, allergy 0.8; leak 0.05.\nThe patient has a fever, a cough and a sore throat, but no fatigue and no runny nose.",
+  "return_spec": "an object {strep: <boolean>, flu: <boolean>}: whether the patient has strep throat and whether the patient has flu",
+  "question": "What is the probability that the patient has strep throat?",
+  "query": "function(v) { return v.strep ? 1 : 0; }",
+  "reference": "var model = function() {\n  var cold = flip(0.25);\n  var flu = flip(0.08);\n  var strep = flip(0.04);\n  var pneumonia = flip(0.02);\n  var allergy = flip(0.15);\n  var mono = flip(0.03);\n  var fever = (flu && flip(0.8)) || (strep && flip(0.6)) || (pneumonia && flip(0.7)) || (mono && flip(0.5)) || flip(0.02);\n  var cough = (cold && flip(0.5)) || (flu && flip(0.5)) || (pneumonia && flip(0.8)) || flip(0.05);\n  var soreThroat = (cold && flip(0.4)) || (strep && flip(0.9)) || (allergy && flip(0.2)) || (mono && flip(0.7)) || flip(0.03);\n  var fatigue = (flu && flip(0.6)) || (pneumonia && flip(0.5)) || (mono && flip(0.9)) || flip(0.1);\n  var runnyNose = (cold && flip(0.7)) || (allergy && flip(0.8)) || flip(0.05);\n  condition(fever && cough && soreThroat && !fatigue && !runnyNose);\n  return {strep: strep, flu: flu};\n};"
+ },
+ {
+  "id": "H02",
+  "level": 5,
+  "title": "Weather from a friend's activities (hidden Markov model)",
+  "source": "classic hidden Markov model example (weather and activities), new numbers",
+  "category": "compute: hidden Markov model",
+  "description": "The weather in a town each day is sunny, cloudy or rainy. On day 1 it is sunny with probability 0.5, cloudy 0.3 and rainy 0.2. The weather on each later day depends only on the previous day's weather:\n- after a sunny day: sunny 0.6, cloudy 0.3, rainy 0.1;\n- after a cloudy day: sunny 0.3, cloudy 0.4, rainy 0.3;\n- after a rainy day: sunny 0.2, cloudy 0.3, rainy 0.5.\nEach day your friend does exactly one activity, which depends only on that day's weather:\n- sunny: walk 0.6, shop 0.3, read 0.1;\n- cloudy: walk 0.3, shop 0.4, read 0.3;\n- rainy: walk 0.1, shop 0.3, read 0.6.\nOver six days your friend's activities were: day 1 walk, day 2 shop, day 3 read, day 5 read, day 6 walk. You did not hear what they did on day 4.",
+  "return_spec": "a string, 'sunny', 'cloudy' or 'rainy': the weather on day 4",
+  "question": "What is the probability that it rained on day 4?",
+  "query": "function(v) { return v == 'rainy' ? 1 : 0; }",
+  "reference": "var states = ['sunny', 'cloudy', 'rainy'];\nvar firstDay = Categorical({vs: states, ps: [0.5, 0.3, 0.2]});\nvar nextDay = function(w) {\n  return Categorical({vs: states, ps: w == 'sunny' ? [0.6, 0.3, 0.1] : (w == 'cloudy' ? [0.3, 0.4, 0.3] : [0.2, 0.3, 0.5])});\n};\nvar activity = function(w) {\n  return Categorical({vs: ['walk', 'shop', 'read'],\n                      ps: w == 'sunny' ? [0.6, 0.3, 0.1] : (w == 'cloudy' ? [0.3, 0.4, 0.3] : [0.1, 0.3, 0.6])});\n};\nvar seen = ['walk', 'shop', 'read', null, 'read', 'walk'];\nvar model = function() {\n  var days = function(t, prev) {\n    if (t == 6) { return []; }\n    var w = t == 0 ? sample(firstDay) : sample(nextDay(prev));\n    if (seen[t] != null) { observe(activity(w), seen[t]); }\n    return [w].concat(days(t + 1, w));\n  };\n  var weather = days(0, null);\n  return weather[3];\n};"
+ },
+ {
+  "id": "H03",
+  "level": 5,
+  "title": "'Some' from a speaker who saw only part of the apples",
+  "source": "materials/problang chapters/02-pragmatics (scalar implicature with partial knowledge, after Goodman & Stuhlmüller 2013), new numbers",
+  "category": "nested: pragmatics with partial knowledge",
+  "description": "There are four apples. Each apple is independently red with probability 0.6, so the number of red apples (the state) is between 0 and 4. A speaker looks at exactly three of the four apples: which apple she does not see is chosen uniformly at random among the four. She counts how many of the three apples she saw are red; she learns nothing about the fourth apple. She then says one of three sentences: 'none' (literally true if and only if the state is 0), 'some' (true if and only if the state is at least 1) or 'all' (true if and only if the state is 4).\n- A literal listener who hears a sentence uses the prior over states described above and conditions on the sentence being literally true.\n- The speaker first forms her belief about the state: the same prior, conditioned on what she saw (her view generated as described). She then picks a sentence from a uniform prior over the three sentences, conditioned on a state sampled from the literal listener's interpretation of that sentence being equal to a state sampled from her belief. In other words, P(sentence) is proportional to the sum over states s of belief(s) times the literal listener's probability of s given the sentence.\n- A pragmatic listener knows that the speaker saw exactly three of the four apples, but not which three or what she saw. He uses the same prior over states, assumes the speaker's view and her sentence were produced as described, and conditions on the speaker saying the sentence he heard.\nThe pragmatic listener hears 'some'.",
+  "return_spec": "a number from 0 to 4: the pragmatic listener's inferred state (the number of red apples)",
+  "question": "According to the pragmatic listener, what is the probability that all four apples are red?",
+  "query": "function(v) { return v == 4 ? 1 : 0; }",
+  "reference": "var countRed = function(apples) { return filter(function(a) { return a; }, apples).length; };\nvar seenRed = function(apples, unseen) {\n  return sum(mapIndexed(function(i, a) { return (i != unseen && a) ? 1 : 0; }, apples));\n};\nvar drawApples = function() { return repeat(4, function() { return flip(0.6); }); };\nvar meaning = function(words, state) {\n  return words == 'none' ? state == 0 : (words == 'some' ? state > 0 : state == 4);\n};\nvar literalListener = mem(function(words) {\n  return Infer({method: 'enumerate'}, function() {\n    var state = countRed(drawApples());\n    condition(meaning(words, state));\n    return state;\n  });\n});\nvar belief = mem(function(observed) {\n  return Infer({method: 'enumerate'}, function() {\n    var apples = drawApples();\n    var unseen = randomInteger(4);\n    condition(seenRed(apples, unseen) == observed);\n    return countRed(apples);\n  });\n});\nvar speaker = mem(function(observed) {\n  return Infer({method: 'enumerate'}, function() {\n    var words = uniformDraw(['none', 'some', 'all']);\n    var state = sample(belief(observed));\n    condition(sample(literalListener(words)) == state);\n    return words;\n  });\n});\nvar model = function() {\n  var apples = drawApples();\n  var unseen = randomInteger(4);\n  observe(speaker(seenRed(apples, unseen)), 'some');\n  return countRed(apples);\n};"
+ },
+ {
+  "id": "H04",
+  "level": 5,
+  "title": "Learning an interval from a helpful teacher",
+  "source": "probmods2 chapters/social-cognition 'A Communication Game' (pedagogy, pilot P16), with interval concepts as in Shafto & Goodman's rectangle game",
+  "category": "nested: recursive teaching",
+  "description": "Five positions on a line are numbered 1 to 5. A hidden concept is an interval of positions [i, j] with 1 <= i <= j <= 5; there are 15 such intervals (for example [2, 2] contains only position 2, and [1, 3] contains positions 1, 2 and 3). A teacher who knows the concept shows a learner one position, and the learner infers the concept. They reason about each other recursively:\n- A level-0 learner who is shown position x assumes the position was drawn uniformly at random from the positions in the concept: a uniform prior over the 15 intervals, and the probability of being shown x under interval [i, j] is 1/(j - i + 1) if i <= x <= j and 0 otherwise.\n- A level-k teacher (k >= 0) whose concept is h chooses a position from a uniform prior over the five positions, conditioned on a sample from the level-k learner's inference (given that position) being equal to h. So the teacher's probability of showing x is proportional to the level-k learner's posterior probability of h given x.\n- A level-k learner (k >= 1) who is shown position x has a uniform prior over the 15 intervals and conditions on a sample from the level-(k-1) teacher (given that interval) being equal to x.\nA level-2 learner is shown position 2.",
+  "return_spec": "an array [i, j] of two integers: the level-2 learner's inferred interval",
+  "question": "According to the level-2 learner, what is the probability that the concept is the interval [2, 2]?",
+  "query": "function(v) { return (v[0] == 2 && v[1] == 2) ? 1 : 0; }",
+  "reference": "var positions = [1, 2, 3, 4, 5];\nvar lo = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5];\nvar hi = [1, 2, 3, 4, 5, 2, 3, 4, 5, 3, 4, 5, 4, 5, 5];\nvar hypotheses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];   // interval h is [lo[h], hi[h]]\nvar learner = dp.cache(function(x, k) {\n  return Infer({method: 'enumerate'}, function() {\n    var h = uniformDraw(hypotheses);\n    if (k == 0) {\n      condition(lo[h] <= x && x <= hi[h]);\n      factor(-Math.log(hi[h] - lo[h] + 1));\n    } else {\n      condition(sample(teacher(h, k - 1)) == x);\n    }\n    return h;\n  });\n});\nvar teacher = dp.cache(function(h, k) {\n  return Infer({method: 'enumerate'}, function() {\n    var x = uniformDraw(positions);\n    condition(sample(learner(x, k)) == h);\n    return x;\n  });\n});\nvar model = function() {\n  var h = sample(learner(2, 2));\n  return [lo[h], hi[h]];\n};"
+ },
+ {
+  "id": "H05",
+  "level": 5,
+  "title": "A frog that never landed on pad 2",
+  "source": "new problem (random walk with absorbing ends and a path condition)",
+  "category": "process: random walk with path conditions",
+  "description": "A frog sits on a row of lily pads numbered 0 to 6 and starts on pad 3. Every minute it makes one move: it jumps to the next pad up (pad number + 1) with probability 0.4, to the next pad down (pad number - 1) with probability 0.4, or stays where it is with probability 0.2. Pads 0 and 6 are the banks: once the frog reaches pad 0 or pad 6 it makes no more moves. You watch the frog for at most 8 moves: you stop watching as soon as it reaches a bank, or after it has made 8 moves, whichever comes first. You are told that while you watched, the frog never landed on pad 2, and that when you stopped watching it was on pad 6.",
+  "return_spec": "an integer: the number of moves the frog made while you watched (staying put counts as a move)",
+  "question": "What is the probability that the frog made exactly 5 moves?",
+  "query": "function(v) { return v == 5 ? 1 : 0; }",
+  "reference": "var model = function() {\n  var watch = function(pad, moves, landedOn2) {\n    if (pad == 0 || pad == 6 || moves == 8) { return {pad: pad, moves: moves, landedOn2: landedOn2}; }\n    var next = pad + categorical({vs: [1, -1, 0], ps: [0.4, 0.4, 0.2]});\n    return watch(next, moves + 1, landedOn2 || next == 2);\n  };\n  var r = watch(3, 0, false);\n  condition(!r.landedOn2 && r.pad == 6);\n  return r.moves;\n};"
+ },
+ {
+  "id": "H06",
+  "level": 5,
+  "title": "Fair coin or trick coin, and the next toss",
+  "source": "probmods2 chapters/occams-razor (fair vs. trick coin), with a discrete grid of biases",
+  "category": "compute: Bayesian model selection",
+  "description": "A coin is taken from a bag. With probability 0.5 it is the fair coin, which lands heads with probability 0.5. Otherwise it is a trick coin whose probability of heads is one of 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 and 0.9, each equally likely. Tosses are independent given the coin. The coin is tossed 10 times and lands H, H, T, H, H, H, H, T, H, H (in this order). It is then tossed an 11th time.",
+  "return_spec": "an object {fair: <boolean>, nextHeads: <boolean>}: fair is true if the coin is the fair coin and false if it is a trick coin (even a trick coin whose heads probability is 0.5); nextHeads is whether the 11th toss lands heads",
+  "question": "What is the probability that the 11th toss lands heads?",
+  "query": "function(v) { return v.nextHeads ? 1 : 0; }",
+  "reference": "var model = function() {\n  var fair = flip(0.5);\n  var p = fair ? 0.5 : uniformDraw([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]);\n  var tosses = ['H', 'H', 'T', 'H', 'H', 'H', 'H', 'T', 'H', 'H'];\n  map(function(t) { observe(Bernoulli({p: p}), t == 'H'); }, tosses);\n  return {fair: fair, nextHeads: flip(p)};\n};"
+ },
+ {
+  "id": "H07",
+  "level": 5,
+  "title": "Which blocks are blickets (five trials)",
+  "source": "probmods2 blicket detector (pilot P10), more blocks and trials, noisy machine",
+  "category": "compute: causal learning",
+  "description": "There are four blocks, A, B, C and D. Each block is independently a 'blicket' with probability 0.3. A machine is tested in five separate trials; in each trial some of the blocks are placed on it. In each trial, every blicket on the machine independently makes it light up with probability 0.8, and the machine also lights up on its own with probability 0.1 (independently, in each trial); it lights up if at least one of these happens. Blocks that are not blickets have no effect. The trials were:\n1. A and B on the machine: it lit up.\n2. B and C: it did not light up.\n3. A, C and D: it lit up.\n4. D alone: it did not light up.\n5. A and C: it did not light up.",
+  "return_spec": "an object {A: <boolean>, B: <boolean>, C: <boolean>, D: <boolean>}: whether each block is a blicket",
+  "question": "What is the probability that block A is a blicket?",
+  "query": "function(v) { return v.A ? 1 : 0; }",
+  "reference": "var model = function() {\n  var blicket = mem(function(block) { return flip(0.3); });\n  var lightsUp = function(blocks) {\n    var triggered = map(function(b) { return blicket(b) && flip(0.8); }, blocks);\n    return reduce(function(t, acc) { return t || acc; }, false, triggered) || flip(0.1);\n  };\n  condition(lightsUp(['A', 'B']));\n  condition(!lightsUp(['B', 'C']));\n  condition(lightsUp(['A', 'C', 'D']));\n  condition(!lightsUp(['D']));\n  condition(!lightsUp(['A', 'C']));\n  return {A: blicket('A'), B: blicket('B'), C: blicket('C'), D: blicket('D')};\n};"
+ },
+ {
+  "id": "H08",
+  "level": 5,
+  "title": "Five doors and a host who prefers low numbers",
+  "source": "Monty Hall variant (new numbers and host rule)",
+  "category": "process: information process (game show)",
+  "description": "A game show has five closed doors, numbered 1 to 5. A car is behind one of them, chosen uniformly at random; the other four hide goats. You pick door 1. The host knows where the car is. He then opens three doors, one after another. Each time, the doors he may open are those that are still closed, are not your door, and do not hide the car. From these he opens the lowest-numbered one with probability 0.5; otherwise (probability 0.5) he opens one of them chosen uniformly at random, which may also be the lowest-numbered one. The host opened door 4 first, then door 2, then door 5.",
+  "return_spec": "an integer from 1 to 5: the door the car is behind",
+  "question": "What is the probability that the car is behind door 3?",
+  "query": "function(v) { return v == 3 ? 1 : 0; }",
+  "reference": "var model = function() {\n  var car = uniformDraw([1, 2, 3, 4, 5]);\n  var hostOpens = function(closed) {   // closed: the other closed doors, in increasing order\n    var allowed = filter(function(d) { return d != car; }, closed);\n    return flip(0.5) ? allowed[0] : uniformDraw(allowed);\n  };\n  var without = function(doors, d) { return filter(function(x) { return x != d; }, doors); };\n  var first = hostOpens([2, 3, 4, 5]);\n  condition(first == 4);\n  var second = hostOpens(without([2, 3, 4, 5], 4));\n  condition(second == 2);\n  var third = hostOpens(without([2, 3, 5], 2));\n  condition(third == 5);\n  return car;\n};"
+ },
+ {
+  "id": "H09",
+  "level": 5,
+  "title": "Hide and seek, three levels deep",
+  "source": "probmods2 chapters/social-cognition coordination game (Schelling), turned into hide and seek",
+  "category": "nested: recursive hide and seek",
+  "description": "A hider hides a prize in one of four boxes, numbered 1 to 4, and a seeker opens exactly one box. Both start from the same prior over boxes: box 1 with probability 0.4, box 2 0.3, box 3 0.2, box 4 0.1. They reason about each other recursively:\n- A level-0 seeker opens a box drawn from the prior.\n- A level-k hider (k >= 0) chooses a box from the prior, conditioned on a level-k seeker NOT opening that box. So P(box) is proportional to prior(box) times (1 - the probability that the level-k seeker opens that box).\n- A level-k seeker (k >= 1) chooses a box from the prior, conditioned on a level-(k-1) hider hiding the prize in that box. So P(box) is proportional to prior(box) times the probability that the level-(k-1) hider uses that box.\nConsider a level-3 hider.",
+  "return_spec": "an integer from 1 to 4: the box the level-3 hider chooses",
+  "question": "What is the probability that the level-3 hider hides the prize in box 1?",
+  "query": "function(v) { return v == 1 ? 1 : 0; }",
+  "reference": "var prior = Categorical({vs: [1, 2, 3, 4], ps: [0.4, 0.3, 0.2, 0.1]});\nvar seeker = dp.cache(function(k) {\n  return Infer({method: 'enumerate'}, function() {\n    var box = sample(prior);\n    if (k > 0) { condition(sample(hider(k - 1)) == box); }\n    return box;\n  });\n});\nvar hider = dp.cache(function(k) {\n  return Infer({method: 'enumerate'}, function() {\n    var box = sample(prior);\n    condition(sample(seeker(k)) != box);\n    return box;\n  });\n});\nvar model = function() {\n  return sample(hider(3));\n};"
+ },
+ {
+  "id": "H10",
+  "level": 5,
+  "title": "A factory's quality and a new machine",
+  "source": "probmods2 chapters/hierarchical-models (shared population parameter), discrete version",
+  "category": "compute: hierarchical model",
+  "description": "A factory's quality level is low with probability 0.3, medium with probability 0.5, or high with probability 0.2. Every machine the factory builds gets its own defect rate, drawn independently given the quality level: at low quality the rate is 0.1 or 0.3 (each with probability 0.5); at medium quality it is 0.05 or 0.15 (each 0.5); at high quality it is 0.01 or 0.05 (each 0.5). Each item a machine produces is defective independently with that machine's defect rate. Machine 1 produced 5 items, of which exactly 2 were defective. Machine 2 produced 5 items, none of them defective. A third machine from the same factory, not tested yet, now produces its first item.",
+  "return_spec": "an object {quality: <'low', 'medium' or 'high'>, defective: <boolean>}: the factory's quality level and whether the third machine's first item is defective",
+  "question": "What is the probability that the third machine's first item is defective?",
+  "query": "function(v) { return v.defective ? 1 : 0; }",
+  "reference": "var model = function() {\n  var quality = categorical({vs: ['low', 'medium', 'high'], ps: [0.3, 0.5, 0.2]});\n  var rates = {low: [0.1, 0.3], medium: [0.05, 0.15], high: [0.01, 0.05]};\n  var defectRate = mem(function(machine) { return uniformDraw(rates[quality]); });\n  observe(Binomial({n: 5, p: defectRate(1)}), 2);\n  observe(Binomial({n: 5, p: defectRate(2)}), 0);\n  return {quality: quality, defective: flip(defectRate(3))};\n};"
+ }
+]

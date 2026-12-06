@@ -1,0 +1,87 @@
+{
+ "mode": "repair",
+ "model": "gemini",
+ "model_id": "gemini-4-hydrogen",
+ "problem_set": "bench",
+ "problem": "S14",
+ "level": 3,
+ "category": "process: Jumping to larger integers",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nA frog named Felix is hopping along a row of 8 lily pads numbered 1 through 8. Felix begins his journey on lily pad 1. Each time he jumps, he lands on a lily pad with a higher number than the one he is currently on, and every lily pad ahead of him up to number 8 is equally likely to be chosen. The lily pad he picks on any given jump does not depend on the choices he made on previous jumps. As soon as Felix lands on lily pad 8, he stops jumping. What is the expected number of steps the process takes to reach 8?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of steps Felix takes to reach lily pad 8\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nA frog named Felix is hopping along a row of 8 lily pads numbered 1 through 8. Felix begins his journey on lily pad 1. Each time he jumps, he lands on a lily pad with a higher number than the one he is currently on, and every lily pad ahead of him up to number 8 is equally likely to be chosen. The lily pad he picks on any given jump does not depend on the choices he made on previous jumps. As soon as Felix lands on lily pad 8, he stops jumping. What is the expected number of steps the process takes to reach 8?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: an integer: the number of steps Felix takes to reach lily pad 8\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "```javascript\nvar model = function() {\n  var jump = function(pos, steps) {\n    if (pos === 8) {\n      return steps;\n    } else {\n      var nextPos = pos + 1 + randomInteger(8 - pos);\n      return jump(nextPos, steps + 1);\n    }\n  };\n  return jump(1, 0);\n};\n```",
+   "usage": {
+    "completion_tokens": 93,
+    "prompt_tokens": 584,
+    "total_tokens": 1037
+   },
+   "latency_s": 3.0,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T00:44:54-05:00",
+   "code": "var model = function() {\n  var jump = function(pos, steps) {\n    if (pos === 8) {\n      return steps;\n    } else {\n      var nextPos = pos + 1 + randomInteger(8 - pos);\n      return jump(nextPos, steps + 1);\n    }\n  };\n  return jump(1, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.21,
+    "candidate_top": [
+     [
+      "2",
+      0.35
+     ],
+     [
+      "3",
+      0.322222
+     ],
+     [
+      "4",
+      0.145833
+     ],
+     [
+      "1",
+      0.142857
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 2.592857142857143,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.21,
+  "candidate_top": [
+   [
+    "2",
+    0.35
+   ],
+   [
+    "3",
+    0.322222
+   ],
+   [
+    "4",
+    0.145833
+   ],
+   [
+    "1",
+    0.142857
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 2.592857142857143,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

@@ -1,0 +1,30 @@
+// S17 inferring a preference from no exploration in a two-arm bandit (agentmodels 5d-joint-inference), optimal
+// POMDP agent with T decision points, without webppl-agents. Numbers come from PARAMS.
+var chocolateValues = _.range(0, PARAMS.top + 1).concat([PARAMS.extra]);
+var prizeUtility = function(prize, uc) {
+  return prize === "chocolate" ? uc : (prize === "champagne" ? PARAMS.champagne : 0);
+};
+// belief: probability that arm 1 gives champagne; loc: last prize ("start" before the first pull)
+var act = dp.cache(function(uc, belief, loc, timeLeft) {
+  return Infer({method: 'enumerate'}, function() {
+    var arm = uniformDraw([0, 1]);
+    factor(PARAMS.alpha * expectedUtility(uc, belief, loc, timeLeft, arm));
+    return arm;
+  });
+});
+var expectedUtility = dp.cache(function(uc, belief, loc, timeLeft, arm) {
+  return expectation(Infer({method: 'enumerate'}, function() {
+    var arm1Prize = flip(belief) ? "champagne" : "nothing";
+    var u = loc === "start" ? 0 : prizeUtility(loc, uc);
+    if (timeLeft === 1) { return u; }
+    var prize = arm === 0 ? "chocolate" : arm1Prize;
+    var nextBelief = arm === 1 ? (prize === "champagne" ? 1 : 0) : belief;
+    var nextArm = sample(act(uc, nextBelief, prize, timeLeft - 1));
+    return u + expectedUtility(uc, nextBelief, prize, timeLeft - 1, nextArm);
+  }));
+});
+var model = function() {
+  var uc = uniformDraw(chocolateValues);
+  observe(act(uc, 1 - PARAMS.pNothing, "start", PARAMS.pulls + 1), 0);
+  return uc;
+};

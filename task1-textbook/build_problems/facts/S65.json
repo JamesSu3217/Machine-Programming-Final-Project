@@ -1,0 +1,198 @@
+{
+  "seed": "S65",
+  "title": "John is a whale",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "pWhale": {
+      "kind": "probability",
+      "original": 0.01,
+      "value": 0.2
+    },
+    "featWhale": {
+      "kind": "simplex",
+      "original": [
+        0.30592786494628,
+        0.138078454222818,
+        0.179114768847673,
+        0.13098781834847,
+        0.0947267162507846,
+        0.0531420411185539,
+        0.0601520520596695,
+        0.0378702842057509
+      ],
+      "value": [
+        0.25,
+        0.05,
+        0.1,
+        0.05,
+        0.35,
+        0.05,
+        0.1,
+        0.05
+      ]
+    },
+    "featPerson": {
+      "kind": "simplex",
+      "original": [
+        0.11687632453038,
+        0.105787535267869,
+        0.11568145784997,
+        0.130847056136141,
+        0.15288225956497,
+        0.128098151176801,
+        0.114694702836614,
+        0.135132512637255
+      ],
+      "value": [
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.4,
+        0.1,
+        0.2,
+        0.1
+      ]
+    },
+    "goalPrior": {
+      "kind": "simplex",
+      "original": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "value": [
+        0.15,
+        0.4,
+        0.45
+      ]
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 3,
+      "min": 2,
+      "max": 5,
+      "value": 4
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "featWhale[0]",
+        ">",
+        "featPerson[0]"
+      ],
+      [
+        "featWhale[2]",
+        ">",
+        "featPerson[2]"
+      ],
+      [
+        "featWhale[4]",
+        "<",
+        "featPerson[4]"
+      ],
+      [
+        "featWhale[5]",
+        "<",
+        "featPerson[5]"
+      ],
+      [
+        "featWhale[6]",
+        "<",
+        "featPerson[6]"
+      ],
+      [
+        "featWhale[7]",
+        "<",
+        "featPerson[7]"
+      ]
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "John is either a whale or a person. Before anything is said, he is a whale with probability {pWhale} and a person otherwise."
+    },
+    {
+      "id": "F2",
+      "text": "Three features of John are considered: whether he is large, whether he is graceful and whether he is majestic; each is either present or absent. The probabilities of the eight combinations depend on what John is. If he is a whale: large, graceful and majestic: {featWhale[0]}; large, graceful, not majestic: {featWhale[1]}; large, not graceful, majestic: {featWhale[2]}; large, not graceful, not majestic: {featWhale[3]}; not large, graceful, majestic: {featWhale[4]}; not large, graceful, not majestic: {featWhale[5]}; not large, not graceful, majestic: {featWhale[6]}; not large, not graceful, not majestic: {featWhale[7]}. If he is a person: large, graceful and majestic: {featPerson[0]}; large, graceful, not majestic: {featPerson[1]}; large, not graceful, majestic: {featPerson[2]}; large, not graceful, not majestic: {featPerson[3]}; not large, graceful, majestic: {featPerson[4]}; not large, graceful, not majestic: {featPerson[5]}; not large, not graceful, majestic: {featPerson[6]}; not large, not graceful, not majestic: {featPerson[7]}."
+    },
+    {
+      "id": "F3",
+      "text": "A speaker says either \"John is a whale\" or \"John is a person\"; the two sentences are equally likely beforehand (equally costly). Literally, \"John is a whale\" means that John is a whale, and \"John is a person\" that he is a person."
+    },
+    {
+      "id": "F4",
+      "text": "The speaker's goal is to communicate one of the three features: whether John is large (probability {goalPrior[0]}), whether he is graceful ({goalPrior[1]}) or whether he is majestic ({goalPrior[2]})."
+    },
+    {
+      "id": "F5",
+      "text": "A literal listener who knows the goal and hears \"John is a C\" (C being whale or person) takes John to be a C and gives each value (present or absent) of the goal feature the probability it has for a C under F2."
+    },
+    {
+      "id": "F6",
+      "text": "A speaker who knows John's three features and her goal chooses each sentence with probability proportional to p raised to the power {alpha}, where p is the probability that the literal listener, hearing that sentence with the same goal, gives to the true value of the goal feature."
+    },
+    {
+      "id": "F7",
+      "text": "A pragmatic listener hears the speaker say \"John is a whale\". She does not know whether John is a whale or a person, his features or the speaker's goal; beforehand these follow F1, F2 and F4, with the goal independent of what John is and of his features. She works out what John is and his three features."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability, according to the pragmatic listener, that John is large?"
+  },
+  "return_spec": "an object {category: ..., large: ..., graceful: ..., majestic: ...}: category is \"whale\" or \"person\", and large, graceful and majestic are true if John has that feature and false if not, all according to the pragmatic listener",
+  "query": "function(v) { return v.large ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the probability that John is a whale is {pWhale} instead of 0.01, the two tables of feature probabilities for a whale and for a person (measured in an experiment in the source) are replaced, the goal prior is {goalPrior[0]}, {goalPrior[1]}, {goalPrior[2]} instead of uniform, and the speaker's exponent alpha is {alpha} instead of 3",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); for each feature combination whose whale and person probabilities differ by at least 0.05 in the source, the new numbers keep which of the two is larger (number_rules.order); 0.01 lies below the 0.05-0.95 grid, so a whale stays unlikely but less extremely so"
+    },
+    {
+      "kind": "other",
+      "what": "the literal listener's draw of a category (uniform in the source, then fixed by conditioning on the sentence) is written as taking John to be what the sentence says; the speaker's soft-max over alpha times the log literal probability, with equally likely sentences, is written as a power",
+      "why": "the same model in plain words"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the probability that John is large; the program returns what John is and his three features, the joint table the source displays, with features as true/false instead of 1/0",
+      "why": "the source displays only the joint table; being large is the first of the whale-like qualities its text names (size, grace, majesty), and the metaphor's point is that the listener infers such features rather than that John is a whale"
+    }
+  ],
+  "knobs": {
+    "normalizations": 31,
+    "table_cells": 6.193548
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (192 in 31 normalizations: 6 literal-listener tables of 2 categories x 8 feature combinations, 24 speaker tables of 2 sentences, and one pragmatic-listener table of 2 x 8 x 3 combinations), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:50:37",
+    "draws": 12,
+    "min_relative_change": 0.2,
+    "order_rules": 6,
+    "answer_with_source_numbers": 0.5971193127096893,
+    "answer_with_new_numbers": 0.2775292758301526,
+    "rejected_reasons": {
+      "answer changes by only 7%": 1,
+      "answer changes by only 10%": 1,
+      "equals the source's number": 3,
+      "answer changes by only 15%": 1,
+      "answer changes by only 9%": 1,
+      "answer changes by only 8%": 1,
+      "answer changes by only 12%": 1,
+      "answer changes by only 1%": 3,
+      "answer changes by only 2%": 1,
+      "answer changes by only 14%": 1
+    }
+  }
+}

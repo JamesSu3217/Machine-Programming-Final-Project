@@ -1,0 +1,90 @@
+{
+ "mode": "repair",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S66",
+ "level": 3,
+ "category": "nested: One word at a time",
+ "sample": 2,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara wants to refer to one of three objects: a red dress, a dress that is not red, and a red object that is not a dress. The word \"red\" is true of the red dress and the red non-dress object, while \"dress\" is true of both dresses. The words \"object\", \"START\" and \"STOP\" are true of all three objects.\n\nMara’s language has exactly three complete utterances: \"START dress STOP\", \"START red dress STOP\" and \"START red object STOP\". A complete utterance is true of an object if every word in it is true of that object.\n\nA string consists of one or more consecutive words from the beginning of a complete utterance, starting with \"START\"; a complete utterance itself also counts as a string. For any object, the value of a string is the number of complete utterances that both begin with that string and are true of the object, divided by the number of complete utterances that begin with that string.\n\nMara’s incremental literal listener treats the three objects as equally likely beforehand. Upon hearing a string, the listener picks an object with probability proportional to the string’s value for that object.\n\nWhen Mara has already said a string and wants to refer to a particular object, she chooses her next word from \"red\", \"dress\", \"object\", \"STOP\" and \"START\", which are equally likely beforehand. She considers only words that would extend what she has said into another string. Among those words, she chooses with probability proportional to P raised to the power 3, where P is the probability that the listener would pick her intended object after hearing the extended string. She never chooses a word for which P is 0.\n\nMara starts with \"START\" and repeatedly chooses a next word in this way, using the string said so far, until she adds \"STOP\". The resulting complete utterance is what she says. She wants to refer to the red dress.\n\nWhat is the probability that Mara says \"START dress STOP\"?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: \"START dress STOP\", \"START red dress STOP\" or \"START red object STOP\", the complete utterance Mara says for the red dress\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMara wants to refer to one of three objects: a red dress, a dress that is not red, and a red object that is not a dress. The word \"red\" is true of the red dress and the red non-dress object, while \"dress\" is true of both dresses. The words \"object\", \"START\" and \"STOP\" are true of all three objects.\n\nMara’s language has exactly three complete utterances: \"START dress STOP\", \"START red dress STOP\" and \"START red object STOP\". A complete utterance is true of an object if every word in it is true of that object.\n\nA string consists of one or more consecutive words from the beginning of a complete utterance, starting with \"START\"; a complete utterance itself also counts as a string. For any object, the value of a string is the number of complete utterances that both begin with that string and are true of the object, divided by the number of complete utterances that begin with that string.\n\nMara’s incremental literal listener treats the three objects as equally likely beforehand. Upon hearing a string, the listener picks an object with probability proportional to the string’s value for that object.\n\nWhen Mara has already said a string and wants to refer to a particular object, she chooses her next word from \"red\", \"dress\", \"object\", \"STOP\" and \"START\", which are equally likely beforehand. She considers only words that would extend what she has said into another string. Among those words, she chooses with probability proportional to P raised to the power 3, where P is the probability that the listener would pick her intended object after hearing the extended string. She never chooses a word for which P is 0.\n\nMara starts with \"START\" and repeatedly chooses a next word in this way, using the string said so far, until she adds \"STOP\". The resulting complete utterance is what she says. She wants to refer to the red dress.\n\nWhat is the probability that Mara says \"START dress STOP\"?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a string: \"START dress STOP\", \"START red dress STOP\" or \"START red object STOP\", the complete utterance Mara says for the red dress\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Setup: the utterances are U1 = \"START dress STOP\", U2 = \"START red dress STOP\", U3 = \"START red object STOP\". The objects are RD (red dress), D (non-red dress), RO (red non-dress).\n\nTruth of each utterance for each object:\n- U1 is true of RD and D.\n- U2 is true of RD and D? No. U2 requires red and dress, so it is true of RD only.\n- U3 requires red, and \"object\" is true of all, so it is true of RD and RO.\n\nThe listener's probability of picking an object after a string is the string's value for that object, normalized over the three objects.\n\n**After \"START\"**, all three utterances begin with it. The values are RD = 3/3 = 1, D = 1/3, RO = 1/3, so P(RD) = 1 / (5/3) = 0.6.\n\n**Speaker's first choice.** The words that extend \"START\" into another string are \"dress\" and \"red\".\n- \"START dress\": only U1 begins with it, and it is true of RD and D. The values are RD = 1, D = 1, RO = 0, so P(RD) = 0.5, and 0.5^3 = 0.125.\n- \"START red\": U2 and U3 begin with it. The values are RD = 1, D = 1/2 (U2 is false of D, U3 is false of D, so 0), RO = 1/2 (U3 only). That gives D = 0, RO = 1/2, so P(RD) = 1 / 1.5 = 2/3, and (2/3)^3 = 8/27 ≈ 0.2963.\n\nSo P(\"START dress\") = 0.125 / (0.125 + 0.2963). Using exact fractions: 1/8 = 27/216 and 8/27 = 64/216, so the probability is 27/91.\n\n**After \"START dress\"**, the only extension is \"STOP\", so the utterance is complete and has probability 1.\n\nHence P(\"START dress STOP\") = 27/91 ≈ 0.2967.\n\nI implement the model generally, computing the listener and speaker with recursion and enumeration, so the program does the same calculation.\n\n```javascript\nvar utts = [\n  [\"START\",\"dress\",\"STOP\"],\n  [\"START\",\"red\",\"dress\",\"STOP\"],\n  [\"START\",\"red\",\"object\",\"STOP\"]\n];\nvar objs = [\"RD\",\"D\",\"RO\"];\nvar wordTrue = function(w, o) {\n  if (w == \"red\") return o == \"RD\" || o == \"RO\";\n  if (w == \"dress\") return o == \"RD\" || o == \"D\";\n  return true;\n};\nvar uttTrue = function(u, o) {\n  return all(function(w){ return wordTrue(w, o); }, u);\n};\nvar startsWith = function(u, s) {\n  return u.length >= s.length && all(function(i){ return u[i] == s[i]; }, _.range(s.length));\n};\nvar stringValue = function(s, o) {\n  var cands = filter(function(u){ return startsWith(u, s); }, utts);\n  var tr = filter(function(u){ return uttTrue(u, o); }, cands);\n  return tr.length / cands.length;\n};\nvar listenerP = function(s, o) {\n  var tot = sum(map(function(x){ return stringValue(s, x); }, objs));\n  return stringValue(s, o) / tot;\n};\nvar words = [\"red\",\"dress\",\"object\",\"STOP\",\"START\"];\nvar isString = function(s) {\n  return any(function(u){ return startsWith(u, s); }, utts);\n};\nvar isComplete = function(s) {\n  return any(function(u){ return u.length == s.length && startsWith(u, s); }, utts);\n};\nvar speak = function(s) {\n  if (isComplete(s)) { return s; }\n  var valid = filter(function(w){ return isString(s.concat([w])); }, words);\n  var ps = map(function(w){ return Math.pow(listenerP(s.concat([w]), \"RD\"), 3); }, valid);\n  var w = categorical({vs: valid, ps: ps});\n  return speak(s.concat([w]));\n};\nvar model = function() {\n  var u = speak([\"START\"]);\n  return u.join(\" \");\n};\n```",
+   "usage": {
+    "input_tokens": 1215,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1343,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 9.51,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T00:15:43-05:00",
+   "code": "var utts = [\n  [\"START\",\"dress\",\"STOP\"],\n  [\"START\",\"red\",\"dress\",\"STOP\"],\n  [\"START\",\"red\",\"object\",\"STOP\"]\n];\nvar objs = [\"RD\",\"D\",\"RO\"];\nvar wordTrue = function(w, o) {\n  if (w == \"red\") return o == \"RD\" || o == \"RO\";\n  if (w == \"dress\") return o == \"RD\" || o == \"D\";\n  return true;\n};\nvar uttTrue = function(u, o) {\n  return all(function(w){ return wordTrue(w, o); }, u);\n};\nvar startsWith = function(u, s) {\n  return u.length >= s.length && all(function(i){ return u[i] == s[i]; }, _.range(s.length));\n};\nvar stringValue = function(s, o) {\n  var cands = filter(function(u){ return startsWith(u, s); }, utts);\n  var tr = filter(function(u){ return uttTrue(u, o); }, cands);\n  return tr.length / cands.length;\n};\nvar listenerP = function(s, o) {\n  var tot = sum(map(function(x){ return stringValue(s, x); }, objs));\n  return stringValue(s, o) / tot;\n};\nvar words = [\"red\",\"dress\",\"object\",\"STOP\",\"START\"];\nvar isString = function(s) {\n  return any(function(u){ return startsWith(u, s); }, utts);\n};\nvar isComplete = function(s) {\n  return any(function(u){ return u.length == s.length && startsWith(u, s); }, utts);\n};\nvar speak = function(s) {\n  if (isComplete(s)) { return s; }\n  var valid = filter(function(w){ return isString(s.concat([w])); }, words);\n  var ps = map(function(w){ return Math.pow(listenerP(s.concat([w]), \"RD\"), 3); }, valid);\n  var w = categorical({vs: valid, ps: ps});\n  return speak(s.concat([w]));\n};\nvar model = function() {\n  var u = speak([\"START\"]);\n  return u.join(\" \");\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.62,
+    "candidate_top": [
+     [
+      "\"START red dress STOP\"",
+      0.625153
+     ],
+     [
+      "\"START dress STOP\"",
+      0.296703
+     ],
+     [
+      "\"START red object STOP\"",
+      0.078144
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.2967032967032968,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.62,
+  "candidate_top": [
+   [
+    "\"START red dress STOP\"",
+    0.625153
+   ],
+   [
+    "\"START dress STOP\"",
+    0.296703
+   ],
+   [
+    "\"START red object STOP\"",
+    0.078144
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.2967032967032968,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

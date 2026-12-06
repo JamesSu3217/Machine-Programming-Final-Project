@@ -1,0 +1,196 @@
+{
+  "seed": "S57",
+  "title": "Which die is the teacher showing?",
+  "category": "nested",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "dieA": {
+      "kind": "simplex",
+      "original": [
+        0,
+        0.2,
+        0.8
+      ],
+      "zero_at": [
+        0
+      ],
+      "value": [
+        0.0,
+        0.3,
+        0.7
+      ]
+    },
+    "dieB": {
+      "kind": "simplex",
+      "original": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "value": [
+        0.05,
+        0.35,
+        0.6
+      ]
+    },
+    "dieC": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.25,
+        0.6,
+        0.15
+      ]
+    },
+    "dieD": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.1,
+        0.75,
+        0.15
+      ]
+    },
+    "dieE": {
+      "kind": "simplex",
+      "original": [
+        null,
+        null,
+        null
+      ],
+      "value": [
+        0.1,
+        0.7,
+        0.2
+      ]
+    },
+    "depth": {
+      "kind": "fixed",
+      "original": 3
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "dieA[0]",
+        "<",
+        "dieB[0]"
+      ],
+      [
+        "dieA[1]",
+        "<",
+        "dieB[1]"
+      ],
+      [
+        "dieA[2]",
+        ">",
+        "dieB[2]"
+      ]
+    ],
+    "constraints": [
+      "dieA != dieB",
+      "dieA != dieC",
+      "dieA != dieD",
+      "dieA != dieE",
+      "dieB != dieC",
+      "dieB != dieD",
+      "dieB != dieE",
+      "dieC != dieD",
+      "dieC != dieE",
+      "dieD != dieE"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There are five dice, A, B, C, D and E. Each die has three kinds of sides, red, green and blue, and a roll of a die shows one of them, with these probabilities (red, green, blue): die A {dieA[0]}, {dieA[1]}, {dieA[2]}; die B {dieB[0]}, {dieB[1]}, {dieB[2]}; die C {dieC[0]}, {dieC[1]}, {dieC[2]}; die D {dieD[0]}, {dieD[1]}, {dieD[2]}; die E {dieE[0]}, {dieE[1]}, {dieE[2]}. Die A never shows red."
+    },
+    {
+      "id": "F2",
+      "text": "A teacher knows which die is the hidden one and shows a learner one color (red, green or blue) to help the learner guess it. The learner knows all the dice's probabilities. Before seeing anything, the learner thinks each of the five dice is equally likely to be the hidden one."
+    },
+    {
+      "id": "F3",
+      "text": "The teacher and the learner reason about each other to a limited depth. A learner at depth 0 who is shown a color assumes the teacher simply rolled the hidden die and showed the color that came up: the learner starts from the uniform prior over the five dice and conditions on a roll of the die showing that color."
+    },
+    {
+      "id": "F4",
+      "text": "A teacher at depth k (k at least 0) whose hidden die is h chooses a color by planning as inference: the teacher starts from the three colors, each equally likely, and conditions on a learner at depth k who is shown that color guessing h (a guess drawn from that learner's inferred distribution over the dice). So the teacher shows each color with probability proportional to the probability that a learner at depth k shown that color guesses h."
+    },
+    {
+      "id": "F5",
+      "text": "A learner at depth k (k at least 1) who is shown a color starts from the uniform prior over the five dice and conditions on a teacher at depth k - 1 with that die choosing that color. So the learner infers each die with probability proportional to the probability that a teacher at depth k - 1 whose hidden die is that one shows that color."
+    },
+    {
+      "id": "F6",
+      "text": "The teacher shows green, and the learner reasons at depth {depth}."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "According to the learner at depth {depth} who is shown green, what is the probability that the hidden die is die A?"
+  },
+  "return_spec": "a string: the die that the learner at depth {depth} who is shown green infers, one of \"A\", \"B\", \"C\", \"D\", \"E\"",
+  "query": "function(v) { return v === \"A\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "there are five dice (A to E) instead of two; dice C, D and E are added; the three colors, the green side shown and the learner's depth {depth} are the source's",
+      "why": "this seed is scaled up toward its target tier T3 (CONSTRUCTION_PLAN.md section 3, T3 means a hand-computation number below 300) by adding hypotheses: the summed table sizes grow from 38 (two dice, three colors) to 95 (one table of 5 dice for the learner shown green at depth 3, 15 teacher tables of 3 colors and 9 learner tables of 5 dice at depths 0 to 2)"
+    },
+    {
+      "kind": "renumber",
+      "what": "dice A and B get new probabilities that keep the source's directions (die A never shows red; A is less likely than B to show red and green and more likely to show blue; both show blue with probability above 0.5); dice C, D and E are new and have no source numbers; all five dice differ",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), keeping the source's directions (number_rules.order) and its impossible side; identical dice could not be told apart"
+    },
+    {
+      "kind": "other",
+      "what": "the uniform priors of the source (1/2 for each of two dice, 1/3 for each color) are stated as 'each equally likely' over five dice and three colors",
+      "why": "they are part of the structure and are not drawn"
+    },
+    {
+      "kind": "other",
+      "what": "the pilot problem H04 drawn for this seed (a teacher showing positions of an interval, with 15 intervals and 5 positions) is used only as a reference; the fact list follows the textbook's dice game",
+      "why": "drawn pilot problems are built from the textbook model they adapted (CONSTRUCTION_PLAN.md section 5, 2026-11-21); the pilot's size (300) would also put it at T4, while this seed's target is T3"
+    }
+  ],
+  "knobs": {
+    "normalizations": 25,
+    "table_cells": 3.8
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (95 in 25 normalizations: the learner shown green at depth 3 (5 dice), teachers at depths 0, 1 and 2 for each of the 5 dice (3 colors each) and learners at depths 0, 1 and 2 for each of the 3 colors (5 dice each)), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  },
+  "numbers_log": {
+    "time": "2026-11-28 20:45:41",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 3,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {}
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/social-cognition.md",
+      "lines": [
+        574,
+        665
+      ],
+      "why": "the chapter's communication game: the teacher and learner recursion, the depth-0 learner who assumes the side was rolled, the two dice and the green side"
+    }
+  ]
+}

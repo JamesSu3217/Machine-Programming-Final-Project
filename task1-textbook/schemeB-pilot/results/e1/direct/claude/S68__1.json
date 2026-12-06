@@ -1,0 +1,39 @@
+{
+ "mode": "direct",
+ "model": "claude",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S68",
+ "level": 4,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 1,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMira is learning a language whose simple grammar has six phrase categories, called determiner, noun, tense, verb, adjective and adverb. Every phrase has a head belonging to one of these categories. A determiner head takes a noun complement, a noun head takes an adjective complement, a tense head takes a verb complement, and a verb head takes an adverb complement. Adjective and adverb heads take no complement.\n\nTo produce a phrase, the language selects its head category with equal probability from the six categories. A head with no complement makes a one-word phrase containing only the head. Otherwise, the phrase contains two words, either with the head first or with the complement first. For example, [determiner, noun] has a determiner head and is head-first, while [noun, determiner] has a determiner head and is complement-first.\n\nThe language has an unknown overall head direction L, equally likely to be any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, each of the determiner, noun, tense and verb categories has its own head-first probability x, independently of the other three. Each x is one of those same eleven numbers: x = k / 10 for k = 0, 1, ..., 10. Its probability is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1, with P_k = 1 when k = 0, and Q_k is the product of (j - L) for j from 1 to 10 - k, with Q_k = 1 when k = 10. Here 10! is the factorial of 10. This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10; its mean is L. When L = 0, a category’s x is certainly 0, and when L = 1, it is certainly 1.\n\nGiven the four head-first probabilities, each two-word phrase is head-first with the x of its head’s category and complement-first otherwise. Different phrases are produced independently of each other.\n\nMira knows all these rules and hears eight phrases, in order: [determiner, noun], [verb, adverb], [verb, adverb], [tense, verb], [noun, determiner], [tense, verb], [noun, determiner] and [verb, tense]. According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nQuestion: According to Mira, what is the probability that a new phrase with a noun head is complement-first, namely [adjective, noun], with the noun second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "We need to parse the phrases and assign heads.\n\nPhrases:\n1. [determiner, noun]: determiner head, head-first (D first).\n2. [verb, adverb]: verb head, head-first.\n3. same: verb head-first.\n4. [tense, verb]: tense head-first.\n5. [noun, determiner]: determiner head, complement-first (noun is the complement, so the head is second).\n6. [tense, verb]: tense head-first.\n7. [noun, determiner]: determiner complement-first.\n8. [verb, tense]: tense head with verb complement first: tense complement-first.\n\nCounts by head:\n- Determiner: 1 head-first, 2 complement-first.\n- Verb: 2 head-first, 0 complement-first.\n- Tense: 2 head-first, 1 complement-first.\n- Noun: no data.\n\nGiven L, the categories are independent. The posterior over L is proportional to the prior times the product of likelihoods, where each category's likelihood is E[x^a (1-x)^b | L]. The new noun phrase is complement-first with probability E[1-x_noun | L] = 1-L, since the noun has no data.\n\nSo the answer is 1 - E[L | data].\n\nDefine f(a,b|L) = E[x^a(1-x)^b] under the discretized beta-binomial, with x = k/10 and weights w_k(L) as given.\n\nLikelihood(L) = f(1,2) · f(2,0) · f(2,1).\n- Determiner: x(1-x)^2.\n- Verb: x^2.\n- Tense: x^2(1-x).\n\nWe need to compute over L = 0, ..., 1 in steps of 0.1. At L=0, x=0 so the likelihood is 0; at L=1, x=1 so the determiner factor is 0. Hence L=0 and L=1 contribute 0.\n\nThe weights w_k(L) = C(10,k) ∏_{i<k}(L+i) ∏_{j=1}^{10-k}(j-L)/10! are the beta-binomial pmf with α=L, β=1-L, n=10 (Beta-Binomial with α+β=1).\n\nComputing 9 values of L by hand for 11 weights is heavy, so I use an approximation. The beta-binomial with α+β=1 is the discretized Beta(L,1-L), and the moments are exact in the discretized version, so I use a rough approach.\n\nThe data favor a mixed L: determiner is mostly complement-first, verb head-first, tense head-first. The posterior mean of L is probably around 0.5–0.6. Estimating this requires computing the likelihood per L. As a rough estimate, I approximate each category's x as a continuous Beta(L,1-L) variable.\n\nMoments: E[x^a(1-x)^b] = B(L+a, 1-L+b)/B(L,1-L), with Γ(1)=1, giving the factor ∏_{i<a}(L+i) ∏_{j<b}(1-L+j) / (a+b)!.\n- Determiner (1,2): L(1-L)(2-L)/3! ·... precisely: [L · (1-L)(2-L)] / (1·2·3) = L(1-L)(2-L)/6.\n- Verb (2,0): L(L+1)/2.\n- Tense (2,1): L(L+1)(1-L)/6.\n\nLikelihood ∝ L³(1-L)²(L+1)²(2-L) (continuous approximation).\n\nEvaluate g(L) = L³(1-L)²(1+L)²(2-L):\n- L=0.1: 0.001·0.81·1.21·1.9 = 0.001862\n- 0.2: 0.008·0.64·1.44·1.8 = 0.013271\n- 0.3: 0.027·0.49·1.69·1.7 = 0.038010\n- 0.4: 0.064·0.36·1.96·1.6 = 0.072253\n- 0.5: 0.125·0.25·2.25·1.5 = 0.105469\n- 0.6: 0.216·0.16·2.56·1.4 = 0.123863\n- 0.7: 0.343·0.09·2.89·1.3 = 0.115979\n- 0.8: 0.512·0.04·3.24·1.2 = 0.079626\n- 0.9: 0.729·0.01·3.61·1.1 = 0.028949\n\nSum = 0.579282.\nWeighted sum = 0.0001862+0.0026542+0.011403+0.028901+0.052735+0.074318+0.081185+0.063701+0.026054 = 0.341138.\nE[L] ≈ 0.5889.\n\nThe discretization shifts this slightly (the discretized version pulls toward the extremes, which have zero likelihood at 0 and 1, so the effect is small). The answer is approximately 1 - 0.589 = 0.411.\n\nFINAL ANSWER: 0.411",
+ "usage": {
+  "input_tokens": 946,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 1610,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "latency_s": 12.55,
+ "stop_reason": "end_turn",
+ "called_at": "2026-12-05T00:10:20-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.411,
+  "abs_error": 0.001819
+ }
+}

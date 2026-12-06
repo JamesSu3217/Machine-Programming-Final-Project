@@ -1,0 +1,64 @@
+var PARAMS = {"costs": [1, 1, 1.5, 2, 0, 1], "qudPrior": [0.55, 0.35, 0.1], "lambda": 7, "levels": 5};
+// S01 homogeneity in plural definites (forestdb spector-rsa, Spector; implementation by Champollion), to level 5.
+// Numbers come from PARAMS.
+var worlds = ["none", "justSome", "all"];
+var worldPrior = function() { return uniformDraw(worlds); };
+var utterances = ['some', 'all', 'no', 'not all', 'the', 'not the'];
+var utterancePrior = function() { return uniformDraw(utterances); };
+var cost = function(u) { return PARAMS.costs[utterances.indexOf(u)]; };
+var quds = ["what?", "some?", "all?"];
+var qudPrior = function() { return categorical({vs: quds, ps: PARAMS.qudPrior}); };
+var qudFun = function(qud, w) { return qud === "some?" ? w !== "none" : (qud === "all?" ? w === "all" : w); };
+var lexica = ["l1", "l2"];
+var meaning = function(u, w, l) {
+  return u === "some" ? w !== "none" : u === "all" ? w === "all" : u === "no" ? w === "none" :
+         u === "not all" ? w !== "all" : u === "the" ? (l === "l1" ? w !== "none" : w === "all") :
+         (l === "l1" ? w === "none" : w !== "all");
+};
+var literalListener = dp.cache(function(utterance, lexicon) {
+  return Infer({method: 'enumerate'}, function() {
+    var world = worldPrior();
+    var qud = qudPrior();
+    var qudVal = qudFun(qud, world);
+    condition(meaning(utterance, world, lexicon));
+    return {qudVal: qudVal, qud: qud};
+  });
+});
+var speakerUtility = function(utterance, world, qud) {
+  var u = function(lexicon) {
+    return literalListener(utterance, lexicon).score({qudVal: qudFun(qud, world), qud: qud}) - cost(utterance);
+  };
+  return sum(map(u, lexica)) / lexica.length;
+};
+var speaker1 = dp.cache(function(world, qud) {
+  return Infer({method: 'enumerate'}, function() {
+    var utterance = utterancePrior();
+    factor(PARAMS.lambda * speakerUtility(utterance, world, qud));
+    return utterance;
+  });
+});
+var listenerOf = function(speaker) {
+  return dp.cache(function(utterance) {
+    return Infer({method: 'enumerate'}, function() {
+      var world = worldPrior();
+      var qud = qudPrior();
+      observe(speaker(world, qud), utterance);
+      return {qud: qud, w: world};
+    });
+  });
+};
+var speakerOf = function(listener) {
+  return dp.cache(function(world, qud) {
+    return Infer({method: 'enumerate'}, function() {
+      var utterance = utterancePrior();
+      factor(PARAMS.lambda * (listener(utterance).score({qud: qud, w: world}) - cost(utterance)));
+      return utterance;
+    });
+  });
+};
+var listener1 = listenerOf(speaker1);
+var listener2 = listenerOf(speakerOf(listener1));
+var listener3 = listenerOf(speakerOf(listener2));
+var listener4 = listenerOf(speakerOf(listener3));
+var listener5 = listenerOf(speakerOf(listener4));
+var model = function() { return sample(listener5("the")); };

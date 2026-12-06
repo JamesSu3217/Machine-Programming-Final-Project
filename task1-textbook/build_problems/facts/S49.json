@@ -1,0 +1,150 @@
+{
+  "seed": "S49",
+  "title": "An expensive book",
+  "category": "nested",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "prices": {
+      "kind": "fixed",
+      "original": [
+        2,
+        6,
+        10,
+        14,
+        18,
+        22,
+        26,
+        30
+      ]
+    },
+    "pricePrior": {
+      "kind": "simplex",
+      "original": [
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.2,
+        0.15,
+        0.1,
+        0.05
+      ],
+      "value": [
+        0.35,
+        0.05,
+        0.05,
+        0.05,
+        0.1,
+        0.05,
+        0.2,
+        0.15
+      ]
+    },
+    "costExpensive": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 3,
+      "value": 3
+    },
+    "alpha": {
+      "kind": "integer",
+      "original": 2,
+      "min": 1,
+      "max": 4,
+      "value": 3
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A book costs one of eight prices: {prices[0]}, {prices[1]}, {prices[2]}, {prices[3]}, {prices[4]}, {prices[5]}, {prices[6]} and {prices[7]} dollars. Before anything is said, the probabilities of these prices are: {prices[0]} dollars: {pricePrior[0]}; {prices[1]} dollars: {pricePrior[1]}; {prices[2]} dollars: {pricePrior[2]}; {prices[3]} dollars: {pricePrior[3]}; {prices[4]} dollars: {pricePrior[4]}; {prices[5]} dollars: {pricePrior[5]}; {prices[6]} dollars: {pricePrior[6]}; {prices[7]} dollars: {pricePrior[7]}."
+    },
+    {
+      "id": "F2",
+      "text": "A speaker who knows the book's price either says \"The book is expensive\" or says nothing. Saying \"expensive\" costs {costExpensive} and saying nothing costs 0."
+    },
+    {
+      "id": "F3",
+      "text": "\"The book is expensive\" is literally true when the price is at least a threshold theta; saying nothing is true of every price. The threshold theta is equally likely to be each of the eight prices in F1, independently of the actual price."
+    },
+    {
+      "id": "F4",
+      "text": "A literal listener who knows theta and hears an utterance gives each price a probability proportional to its probability in F1 if the utterance is literally true of that price, and probability 0 otherwise."
+    },
+    {
+      "id": "F5",
+      "text": "The speaker knows the price and theta. She considers the two utterances equally likely beforehand and chooses each with probability proportional to exp({alpha} times (ln L - k)), where L is the probability that the literal listener with the same theta gives to the true price on hearing that utterance, ln is the natural logarithm and k is the utterance's cost (F2). An utterance with L equal to 0 is never chosen."
+    },
+    {
+      "id": "F6",
+      "text": "A pragmatic listener hears the speaker say \"The book is expensive\". She does not know the price or theta (prior probabilities as in F1 and F3, independent), and she works out both."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the expected price of the book, in dollars, according to the pragmatic listener?"
+  },
+  "return_spec": "an object {price: ..., theta: ...}: price is the book's price in dollars and theta the threshold in dollars (each one of the prices in F1), both according to the pragmatic listener",
+  "query": "function(v) { return v.price; }",
+  "changes": [
+    {
+      "kind": "shrink",
+      "what": "the price prior is a small table of eight prices for a book ({prices[0]} to {prices[7]} dollars in steps of 4, with prior weights 1, 2, 3, 4, 4, 3, 2, 1 in the source), the table the same section uses in its first code boxes for the same model, instead of the measured priors for five items (coffee maker, headphones, laptop, sweater, watch) with 50 to 80 price bins each; there is one item, so the model needs no item argument",
+      "why": "the seed's note: the price prior is replaced by a small table; the chapter's book table is the small table of this same model (same threshold prior over the item's prices, same utterances, costs, alpha and speaker)"
+    },
+    {
+      "kind": "other",
+      "what": "only one query is kept (the drawn block asks first about a watch, then about a sweater; here the item is the book)",
+      "why": "each item is a different situation; only the first situation is kept (Yibo, 2026-11-23), here with the small table"
+    },
+    {
+      "kind": "renumber",
+      "what": "the price prior is {pricePrior[0]}, {pricePrior[1]}, {pricePrior[2]}, {pricePrior[3]}, {pricePrior[4]}, {pricePrior[5]}, {pricePrior[6]}, {pricePrior[7]} instead of the weights 1, 2, 3, 4, 4, 3, 2, 1 (divided by 20), the cost of \"expensive\" is {costExpensive} instead of 1 and the speaker's exponent alpha is {alpha} instead of 2; the prices and the cost 0 of saying nothing are kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the prices are the states of the story"
+    },
+    {
+      "kind": "other",
+      "what": "the speaker's soft-max over alpha times (log probability minus cost), with a uniform utterance prior, is written as one formula; the empty utterance \"\" is called saying nothing",
+      "why": "the same model in plain words"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the pragmatic listener's expected price; the source displays the listener's posteriors over the price and over the threshold, which the program returns together",
+      "why": "one number that summarizes the source's first displayed posterior; expected values may be key answers (CONSTRUCTION_PLAN.md section 5)"
+    }
+  ],
+  "knobs": {
+    "normalizations": 74,
+    "table_cells": 3.567568
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (264 in 74 normalizations: 9 literal-listener tables of 8 prices, 64 speaker tables of 2 utterances, and one pragmatic-listener table of 64 (price, theta) pairs), written as normalizations times the average table size",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": true
+  },
+  "source_extra": [
+    {
+      "file": "materials/problang/chapters/05-vagueness.md",
+      "lines": [
+        12,
+        168
+      ],
+      "why": "the section's first code boxes with the toy price prior for books (the same model with one item) and the text that introduces the measured priors; the seed's note replaces the measured priors by a small table"
+    }
+  ],
+  "numbers_log": {
+    "time": "2026-11-28 20:48:53",
+    "draws": 2,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 21.349714461079426,
+    "answer_with_new_numbers": 28.16105436006161,
+    "rejected_reasons": {
+      "answer changes by only 12%": 1
+    }
+  }
+}

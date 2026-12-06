@@ -1,0 +1,98 @@
+{
+ "mode": "repair",
+ "model": "claude-think",
+ "model_id": "claude-sonnet-5-5",
+ "problem_set": "bench",
+ "problem": "S58-2",
+ "level": 3,
+ "category": "process: Smith bets his way out of jail",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nSmith is in jail with 3 dollars, and he can leave on bail as soon as he has 22 dollars. A guard named Carter agrees to bet with him repeatedly. For each bet, Smith stakes a whole number of dollars; with probability 0.35, he wins an amount equal to his stake, and otherwise he loses that amount. The outcomes of different bets are independent.\n\nSmith chooses his stake using only his current fortune. If he has less than 11 dollars, he stakes the smaller of his fortune and the difference between 11 and his fortune. If he has 11 dollars or more, he stakes the smaller of his fortune and the difference between 22 and his fortune: as much as possible without staking more than he needs to reach 22 dollars.\n\nThe betting ends as soon as Smith reaches 22 dollars and leaves jail, or loses all his money and remains in jail. No more than 7 bets are made; if he has neither reached 22 dollars nor lost all his money after 7 bets, the betting ends and he remains in jail. What is the probability that Smith gets out of jail?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {fortune: ..., bets: ...}: fortune is Smith's money in dollars when the betting stops (0 to 22), and bets is the number of bets made (0 to 7).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nSmith is in jail with 3 dollars, and he can leave on bail as soon as he has 22 dollars. A guard named Carter agrees to bet with him repeatedly. For each bet, Smith stakes a whole number of dollars; with probability 0.35, he wins an amount equal to his stake, and otherwise he loses that amount. The outcomes of different bets are independent.\n\nSmith chooses his stake using only his current fortune. If he has less than 11 dollars, he stakes the smaller of his fortune and the difference between 11 and his fortune. If he has 11 dollars or more, he stakes the smaller of his fortune and the difference between 22 and his fortune: as much as possible without staking more than he needs to reach 22 dollars.\n\nThe betting ends as soon as Smith reaches 22 dollars and leaves jail, or loses all his money and remains in jail. No more than 7 bets are made; if he has neither reached 22 dollars nor lost all his money after 7 bets, the betting ends and he remains in jail. What is the probability that Smith gets out of jail?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: An object {fortune: ..., bets: ...}: fortune is Smith's money in dollars when the betting stops (0 to 22), and bets is the number of bets made (0 to 7).\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "The model simulates the betting recursively, tracking Smith's fortune and the number of bets made so far. No conditioning is needed, because the problem asks for the probability of an outcome and not for an update on evidence.\n\nEach step works as follows:\n- The betting stops if the fortune is at least 22, the fortune is 0, or 7 bets have been made.\n- Otherwise the stake is `min(f, 11 - f)` when `f < 11`, and `min(f, 22 - f)` when `f >= 11`.\n- A `flip(0.35)` decides whether Smith wins or loses the stake.\n\nThe probability that Smith gets out is then the probability that the returned fortune equals 22.\n\n```javascript\nvar model = function() {\n  var step = function(f, n) {\n    if (f >= 22 || f <= 0 || n >= 7) {\n      return {fortune: f, bets: n};\n    }\n    var stake = f < 11 ? Math.min(f, 11 - f) : Math.min(f, 22 - f);\n    var win = flip(0.35);\n    var f2 = win ? f + stake : f - stake;\n    return step(f2, n + 1);\n  };\n  return step(3, 0);\n};\n```",
+   "usage": {
+    "input_tokens": 1032,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 391,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "latency_s": 2.88,
+   "stop_reason": "end_turn",
+   "called_at": "2026-12-05T01:18:16-05:00",
+   "code": "var model = function() {\n  var step = function(f, n) {\n    if (f >= 22 || f <= 0 || n >= 7) {\n      return {fortune: f, bets: n};\n    }\n    var stake = f < 11 ? Math.min(f, 11 - f) : Math.min(f, 22 - f);\n    var win = flip(0.35);\n    var f2 = win ? f + stake : f - stake;\n    return step(f2, n + 1);\n  };\n  return step(3, 0);\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.82,
+    "candidate_top": [
+     [
+      "{\"bets\":1,\"fortune\":0}",
+      0.65
+     ],
+     [
+      "{\"bets\":3,\"fortune\":0}",
+      0.2275
+     ],
+     [
+      "{\"bets\":4,\"fortune\":0}",
+      0.051756
+     ],
+     [
+      "{\"bets\":3,\"fortune\":22}",
+      0.042875
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.04406987265624998,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.82,
+  "candidate_top": [
+   [
+    "{\"bets\":1,\"fortune\":0}",
+    0.65
+   ],
+   [
+    "{\"bets\":3,\"fortune\":0}",
+    0.2275
+   ],
+   [
+    "{\"bets\":4,\"fortune\":0}",
+    0.051756
+   ],
+   [
+    "{\"bets\":3,\"fortune\":22}",
+    0.042875
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.04406987265624998,
+  "abs_error": 0.0
+ },
+ "n_attempts": 1
+}

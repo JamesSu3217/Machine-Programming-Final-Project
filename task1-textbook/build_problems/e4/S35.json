@@ -1,0 +1,23 @@
+{
+ "seed": "S35",
+ "source": "probmods2/chapters/bayesian-data-analysis.md, lines 292-332 (Example: Election surveys, up to the end of the code block)",
+ "source_file": "probmods2/chapters/bayesian-data-analysis.md",
+ "original": "## Example: Election surveys\n\nImagine you want to find out how likely Candidate A is to win an election.\nTo do this, you will try to estimate the proportion of eligible voters in the United States who will vote for Candidate A in the election.\nTrying to determine directly how many (voting age, likely to vote) people prefer Candidate A vs. Candidate B would require asking over 100 million people (it's estimated that about 130 million people voted in the US Presidential Elections in 2008 and 2012).\nIt's impractical to measure the whole distribution.\nInstead, pollsters measure a sample (maybe ask 1000 people), and use that to draw conclusions about the \"true population proportion\" (an unobservable parameter).\n\nHere, we explore the result of an experiment with 20 trials and binary outcomes (\"will you vote for Candidate A or Candidate B?\").\n\n~~~~\n// observed data\nvar k = 1 // number of people who support candidate A\nvar n = 20  // number of people asked\n\nvar model = function() {\n\n   // true population proportion who support candidate A\n   var p = uniform(0, 1);\n\n   // Observed k people support \"A\"\n   // Assuming each person's response is independent of each other\n   observe(Binomial({p : p, n: n}), k);\n\n   // predict what the next n will say\n   var posteriorPredictive = binomial(p, n);\n\n   // recreate model structure, without observe\n   var prior_p = uniform(0, 1);\n   var priorPredictive = binomial(prior_p, n);\n\n   return {\n       prior: prior_p, priorPredictive : priorPredictive,\n       posterior : p, posteriorPredictive : posteriorPredictive\n    };\n}\n\nvar posterior = Infer(model);\n\nviz.marginals(posterior)\n~~~~",
+ "question": "Under the model defined by the code above, with exact inference, what is the posterior expected value of p, the true population proportion who support candidate A, after observing the data?",
+ "replacements": [
+  {
+   "old": "var k = 1 // number of people who support candidate A",
+   "new": "var k = 7 // number of people who support candidate A",
+   "param": "k"
+  }
+ ],
+ "unmapped": {},
+ "answer": [
+  {
+   "method": "python",
+   "original": "Fraction(1 + 1, 20 + 2)",
+   "numbers": "Fraction(7 + 1, 20 + 2)"
+  }
+ ],
+ "notes": "The textbook's prior on p is uniform on 0 to 1 and kept here; the first instance replaced it with eleven equally likely values 0, 0.1, ..., 1 (a change of structure, not a number). With a uniform prior the posterior mean is (k + 1) / (n + 2), so the -e4n answer 8/22 = 0.363636 differs slightly from the first instance's 0.363646. The text after the code, which says the proportion is 'around 0.09', is left out."
+}

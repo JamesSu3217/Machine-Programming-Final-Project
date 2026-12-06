@@ -1,0 +1,52 @@
+// S39 the number game, rule-based hypotheses (probmods2 exercises/occams-razor, Exercise 1.1). Numbers come from PARAMS.
+var maxNumber = PARAMS.maxNumber;
+
+var filterByInRange = function(set) {
+  var inRange = function(v) { return v <= maxNumber && v >= 0; };
+  return _.uniq(filter(inRange, set));
+};
+
+var genEvens = function() {
+  return filter(function(v) { return v % 2 == 0; }, _.range(1, maxNumber));
+};
+
+var genOdds = function() {
+  return filter(function(v) { return (v + 1) % 2 == 0; }, _.range(1, maxNumber));
+};
+
+var genMultiples = function(base) {
+  var multiples = map(function(v) { return base * v; }, _.range(maxNumber));
+  return filterByInRange(multiples);
+};
+
+var genPowers = function(base) {
+  var powers = map(function(v) { return Math.pow(base, v); }, _.range(maxNumber));
+  return filterByInRange(powers);
+};
+
+var inSet = function(val, set) {
+  return _.includes(set, val);
+};
+
+var getSetFromHypothesis = function(rule) {
+  var parts = rule.split('_');
+  return (parts[0] == 'multiples' ? genMultiples(_.parseInt(parts[2])) :
+          parts[0] == 'powers' ? genPowers(_.parseInt(parts[2])) :
+          parts[0] == 'evens' ? genEvens() :
+          genOdds());
+};
+
+// the source's uniform draw over its 24 rules, written by kind of rule: kind first, then a uniform base
+var kinds = ['multiples', 'powers', 'evens', 'odds'];
+var bases = _.range(1, PARAMS.maxBase + 1);
+
+var model = function() {
+  var kind = categorical({ps: PARAMS.kind, vs: kinds});
+  var hypothesis = (kind == 'multiples' || kind == 'powers') ? kind + '_of_' + uniformDraw(bases) : kind;
+  var set = getSetFromHypothesis(hypothesis);
+  mapData({data: PARAMS.examples}, function(example) {
+    // each example is drawn uniformly from the rule's set (the size principle)
+    observe(Categorical({vs: set}), example);
+  });
+  return {hypothesis: hypothesis, testQueryResponse: inSet(PARAMS.test, set)};
+};

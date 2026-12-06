@@ -1,0 +1,34 @@
+"""S33 negation in context, solved from the fact list (independent of the WebPPL program). The utterance prior uses
+exp(-cost), so this one is computed in floating point."""
+import json, math
+from fractions import Fraction
+
+PEOPLE = [("apples", "red shirt"), (None, "blue shirt"), (None, "green shirt"), (None, "yellow shirt")]
+REFERENT = 3
+UTTS = ["apples", "oranges", "no apples", "no oranges", "red shirt", "blue shirt", "green shirt", "yellow shirt"]
+
+
+def is_true(u, person):
+    fruit, shirt = person
+    neg = u.startswith("no ")
+    core = u[3:] if neg else u
+    has = (shirt == core) if core.endswith("shirt") else (fruit == core)
+    return (not has) if neg else has
+
+
+def solve(params):
+    t, alpha, cw = params["truthProb"], params["alpha"], params["costWord"]
+    val = lambda u, p: t if is_true(u, p) else 1 - t
+    prior = {u: math.exp(-(len(u.split()) - 1) * cw) for u in UTTS}
+    target_answer = PEOPLE[REFERENT][0] == "apples"
+    w = {}
+    for u in UTTS:
+        lw = [val(u, p) / len(PEOPLE) for p in PEOPLE]
+        P = sum(x for x, p in zip(lw, PEOPLE) if (p[0] == "apples") == target_answer) / sum(lw)
+        w[u] = prior[u] * val(u, PEOPLE[REFERENT]) * P ** alpha
+    z = sum(w.values())
+    return {json.dumps(u): Fraction(x / z) for u, x in w.items()}
+
+
+if __name__ == "__main__":
+    print({k: round(float(v), 4) for k, v in solve({"truthProb": 0.999, "alpha": 1, "costWord": 1}).items()})

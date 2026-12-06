@@ -1,0 +1,130 @@
+{
+  "seed": "S75",
+  "instance": "S75-2",
+  "title": "A duel of four tanks",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T4",
+  "params": {
+    "hit": {
+      "kind": "probabilities",
+      "original": [
+        0.5,
+        0.3333333333333333,
+        0.16666666666666666,
+        null
+      ],
+      "value": [
+        0.85,
+        0.35,
+        0.3,
+        0.05
+      ]
+    },
+    "maxRounds": {
+      "kind": "fixed",
+      "original": 5
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "hit[0]",
+        ">",
+        "hit[1]"
+      ],
+      [
+        "hit[1]",
+        ">",
+        "hit[2]"
+      ]
+    ],
+    "constraints": [
+      "hit[2] > hit[3]"
+    ],
+    "differ_from_first": true
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Four tanks, A, B, C and D, fight a four-way duel. When a tank fires at another tank, it destroys that tank with probability {hit[0]} if it is tank A, {hit[1]} if it is tank B, {hit[2]} if it is tank C, and {hit[3]} if it is tank D; otherwise the shot misses. All shots are independent of each other."
+    },
+    {
+      "id": "F2",
+      "text": "The duel goes in rounds. In each round every tank not yet destroyed fires one shot, and all of them fire at the same time: a tank that is destroyed in a round still fires its shot in that round, and the tanks destroyed in a round are out of the duel from the next round on."
+    },
+    {
+      "id": "F3",
+      "text": "Each tank fires at the strongest of its opponents not yet destroyed, where a stronger tank is one with a higher probability of destroying its target: A is the strongest, then B, then C, then D. For example, while A and B are both in the duel, A fires at B and every other tank fires at A."
+    },
+    {
+      "id": "F4",
+      "text": "The duel ends as soon as at most one tank is left: one tank, or none if the last tanks destroy each other in the same round."
+    },
+    {
+      "id": "F5",
+      "text": "At most {maxRounds} rounds are fought: if after {maxRounds} rounds two or more tanks are still in the duel, the duel stops there."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that tank A is the only tank left at the end of the duel?"
+  },
+  "return_spec": "an object {left: ..., rounds: ...}: left is the list of the tanks not destroyed when the duel stops, as letters in the order A, B, C, D (for example [\"A\"], [\"B\", \"D\"], or [] if no tank is left), and rounds is the number of rounds fought (at most {maxRounds})",
+  "query": "function(v) { return v.left.length === 1 && v.left[0] === \"A\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "four tanks instead of three: tank D, weaker than C, is added; the sets of tanks left that can occur are 11 (ABCD, ACD, BCD, AD, BD, CD, A, B, C, D and none) instead of the source's 7 (ABC, AC, BC, A, B, C and none)",
+      "why": "this seed was scaled up toward tier T4 (CONSTRUCTION_PLAN.md section 3): one more tank under the same rules (simultaneous fire at the strongest opponent) gives more states, which was preferred to more rounds (a first version with at most 28 rounds had 28 x 11 = 308); after the convergence rule set the round limit to {maxRounds} with this instance's numbers (see that entry), steps times states is {maxRounds} x 11 = 55, so the instance is in tier T3"
+    },
+    {
+      "kind": "truncate",
+      "what": "at most {maxRounds} rounds are fought (F5); the source's absorbing chain runs until at most one tank is left",
+      "why": "a round in which every shot misses can repeat without a bound, and exact enumeration needs a bounded number of rounds; the chance that {maxRounds} rounds are not enough is small but not zero"
+    },
+    {
+      "kind": "truncate",
+      "what": "the round limit is {maxRounds}, the largest value at which one unit less changes the key answer by more than 2% (convergence rule, applied to every instance on 2026-12-01), here with this instance's own numbers",
+      "why": "this second instance started with the first instance's 6 rounds and every number drawn again; with the new numbers one round less changed the probability that A is the only tank left by only 0.8% there, and more rounds change it by less than 0.2%: the answer had settled; with {maxRounds} rounds one round less changes it by 4.7%; the first instance's limit of 6 rounds comes from the same rule with its own numbers"
+    },
+    {
+      "kind": "renumber",
+      "what": "the probabilities of destroying the target are {hit[0]}, {hit[1]} and {hit[2]} for A, B and C instead of 1/2, 1/3 and 1/6, and {hit[3]} for the added tank D",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the order A > B > C is kept (number_rules.order) and D is drawn below C (number_rules.constraints), so that 'the strongest opponent' means the same tanks as in the source, with D the weakest"
+    },
+    {
+      "kind": "other",
+      "what": "the matrices N, Nc and NR become: the probability that A is the only tank left (key question), with the set of tanks left and the number of rounds fought (returned with it), starting with all tanks in the duel",
+      "why": "NR holds the absorption probabilities (who survives) and Nc the expected duration; the seed's note asks for who survives last and how many rounds the duel lasts; 'interpret your results' asks for no number"
+    },
+    {
+      "kind": "other",
+      "what": "'the tanks fire together' is stated as: every tank not yet destroyed fires one shot per round at the same time, and a tank destroyed in a round still fires in that round (F2)",
+      "why": "this is what firing together means; it is also why the source's hint lists the state C (A and B destroyed in the same round) and the state none"
+    }
+  ],
+  "knobs": {
+    "steps": 5,
+    "states": 11
+  },
+  "knobs_note": "states = the sets of tanks left that can occur starting from ABCD (11); steps = the {maxRounds} rounds",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-12-01 12:22:59",
+    "draws": 6,
+    "min_relative_change": null,
+    "order_rules": 2,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": 0.23192667365256303,
+    "answer_of_first_instance": 0.031209122972201523,
+    "rejected_reasons": {
+      "constraint failed": 5
+    }
+  }
+}

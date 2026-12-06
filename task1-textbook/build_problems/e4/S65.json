@@ -1,0 +1,103 @@
+{
+ "seed": "S65",
+ "source": "materials/problang/chapters/03-nonliteral.md, lines 500-612 (Application 3: Metaphor, up to the end of the code block)",
+ "source_file": "materials/problang/chapters/03-nonliteral.md",
+ "original": "#### Application 3: Metaphor\n\nIn yet another application, reft:kaoetal2014metaphor use a QUD manipulation to model metaphor, perhaps the most flagrant case of non-literal language use. If I call John a whale, you're unlikely to infer that he's an aquatic mammal. However, you probably will infer that John has qualities characteristic of whales (e.g., size, grace, majesty, etc.). The following model implements this reasoning process by aligning utterances (e.g., \"whale\", \"person\") with stereotypical features, then introducing uncertainty about which feature is currently the topic of conversation.\n\n\n~~~~\n// John could either be a whale or a person.\nvar categories = [\"whale\", \"person\"]\n\n// It is extremely unlikely that John is actually a whale.\nvar categoriesPrior = function() {\n  categorical([0.01, 0.99], categories)\n}\n\n// The speaker could either say \"John is a whale\" or \"John is a person.\"\nvar utterances = [\"whale\", \"person\"]\n\n// The utterances are equally costly.\nvar utterancePrior = function() {\n  categorical([1,1], utterances)\n}\n\n// The features of John being considered are \"large\", \"graceful\",\n// \"majestic.\" Features are binary.\nvar featureSets = [\n  {large : 1, graceful : 1, majestic : 1},\n  {large : 1, graceful : 1, majestic : 0},\n  {large : 1, graceful : 0, majestic : 1},\n  {large : 1, graceful : 0, majestic : 0},\n  {large : 0, graceful : 1, majestic : 1},\n  {large : 0, graceful : 1, majestic : 0},\n  {large : 0, graceful : 0, majestic : 1},\n  {large : 0, graceful : 0, majestic : 0}\n]\n\n// information about feature priors (probabilistic world knowledge)\n// obtained by an experimental study (see paper)\nvar featureSetPrior = function(category) {\n  category === \"whale\" ? categorical([0.30592786494628, 0.138078454222818,\n                                      0.179114768847673, 0.13098781834847,\n                                      0.0947267162507846, 0.0531420411185539,\n                                      0.0601520520596695, 0.0378702842057509],\n                                     featureSets) :\n  category === \"person\" ? categorical([0.11687632453038, 0.105787535267869,\n                                       0.11568145784997, 0.130847056136141,\n                                       0.15288225956497, 0.128098151176801,\n                                       0.114694702836614, 0.135132512637255],\n                                      featureSets) :\n  true\n}\n\n// Speaker's possible goals are to communicate feature 1, 2, or 3\nvar goals = [\"large\", \"graceful\", \"majestic\"]\n\n// Prior probability of speaker's goal is set to uniform but can\n// change with context/QUD.\nvar goalPrior = function() {\n  categorical([1,1,1], goals)\n}\n\n// Speaker optimality parameter\nvar alpha = 3\n\n// Check if interpreted category is identical to utterance\nvar literalInterpretation = function(utterance, category) {\n  utterance === category\n}\n\n// Check if goal is satisfied\nvar goalState = function(goal, featureSet) {\n  goal === \"large\" ? featureSet.large :\n  goal === \"graceful\" ? featureSet.graceful :\n  goal === \"majestic\" ? featureSet.majestic :\n  true\n}\n\n//  Define a literal listener\nvar literalListener = function(utterance, goal) {\n  Infer({model: function() {\n    var category = uniformDraw(categories)\n    var featureSet = featureSetPrior(category)\n    condition(literalInterpretation(utterance, category))\n    return goalState(goal, featureSet)\n  }})\n}         \n\n// Speaker model\nvar speaker = function(large, graceful, majestic, goal) {\n  Infer({model: function() {\n    var utterance = utterancePrior()\n    factor(alpha *\n           literalListener(utterance,goal).score(goalState(goal, {large : large, graceful : graceful, majestic : majestic})))\n    return utterance\n  }})\n}\n\n// Define a pragmatic listener\nvar pragmaticListener = function(utterance) {\n  Infer({model: function() {\n    var category = categoriesPrior()\n    var featureSet = featureSetPrior(category)\n    var large = featureSet.large\n    var graceful = featureSet.graceful\n    var majestic = featureSet.majestic\n    var goal = goalPrior()\n    observe(speaker(large, graceful, majestic, goal), utterance)\n    return {category, large, graceful, majestic}\n  }})\n}\n\nviz.table(pragmaticListener(\"whale\"))\n\n~~~~",
+ "question": "In the model defined by the code above, what is the probability, according to the pragmatic listener's interpretation of \"whale\", that John is large (large is 1)?",
+ "replacements": [
+  {
+   "old": "categorical([0.01, 0.99], categories)",
+   "new": "categorical([0.2, 0.8], categories)",
+   "param": "pWhale"
+  },
+  {
+   "old": "categorical([0.30592786494628, 0.138078454222818,\n                                      0.179114768847673, 0.13098781834847,\n                                      0.0947267162507846, 0.0531420411185539,\n                                      0.0601520520596695, 0.0378702842057509",
+   "new": "categorical([0.25, 0.05,\n                                      0.1, 0.05,\n                                      0.35, 0.05,\n                                      0.1, 0.05",
+   "param": "featWhale"
+  },
+  {
+   "old": "categorical([0.11687632453038, 0.105787535267869,\n                                       0.11568145784997, 0.130847056136141,\n                                       0.15288225956497, 0.128098151176801,\n                                       0.114694702836614, 0.135132512637255",
+   "new": "categorical([0.05, 0.05,\n                                       0.05, 0.05,\n                                       0.4, 0.1,\n                                       0.2, 0.1",
+   "param": "featPerson"
+  },
+  {
+   "old": "categorical([1,1,1], goals)",
+   "new": "categorical([0.15,0.4,0.45], goals)",
+   "param": "goalPrior"
+  },
+  {
+   "old": "var alpha = 3",
+   "new": "var alpha = 4",
+   "param": "alpha"
+  }
+ ],
+ "answer": [
+  {
+   "method": "code",
+   "model": "sample(pragmaticListener(\"whale\"))",
+   "query": "function(v) { return v.large === 1 ? 1 : 0; }"
+  },
+  {
+   "method": "reference",
+   "original": {
+    "pWhale": 0.01,
+    "featWhale": [
+     0.30592786494628,
+     0.138078454222818,
+     0.179114768847673,
+     0.13098781834847,
+     0.0947267162507846,
+     0.0531420411185539,
+     0.0601520520596695,
+     0.0378702842057509
+    ],
+    "featPerson": [
+     0.11687632453038,
+     0.105787535267869,
+     0.11568145784997,
+     0.130847056136141,
+     0.15288225956497,
+     0.128098151176801,
+     0.114694702836614,
+     0.135132512637255
+    ],
+    "goalPrior": [
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333
+    ],
+    "alpha": 3
+   },
+   "numbers": {
+    "pWhale": 0.2,
+    "featWhale": [
+     0.25,
+     0.05,
+     0.1,
+     0.05,
+     0.35,
+     0.05,
+     0.1,
+     0.05
+    ],
+    "featPerson": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.4,
+     0.1,
+     0.2,
+     0.1
+    ],
+    "goalPrior": [
+     0.15,
+     0.4,
+     0.45
+    ],
+    "alpha": 4
+   }
+  }
+ ],
+ "notes": "Only numbers change, so the code comments 'It is extremely unlikely that John is actually a whale' and 'Prior probability of speaker's goal is set to uniform' stay although the -e4n numbers (0.2, and 0.15, 0.4, 0.45) no longer fit them. Same model as the first instance."
+}

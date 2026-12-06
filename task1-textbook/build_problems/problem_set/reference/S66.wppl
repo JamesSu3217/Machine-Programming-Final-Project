@@ -1,0 +1,46 @@
+var PARAMS = {"alpha": 3};
+// S66 incremental RSA (forestdb incremental, Cohn-Gordon et al. 2019): the utterance-level incremental speaker for R1,
+// producing one word at a time until STOP. Numbers come from PARAMS.
+var semantics = function(state) {
+  return {red: (state === "R1" || state === "R3") ? 1 : 0, dress: (state === "R1" || state === "R2") ? 1 : 0,
+          object: 1, STOP: 1, START: 1};
+};
+var states = ["R1", "R2", "R3"];
+var words = ["red", "dress", "object", "STOP", "START"];
+var utterances = ["START dress STOP", "START red dress STOP", "START red object STOP"];
+var prefixes = function(u) {
+  var ws = u.split(" ");
+  return map(function(i) { return ws.slice(0, i + 1).join(" "); }, _.range(ws.length));
+};
+var licit = _.uniq(_.flatten(map(prefixes, utterances)));
+var stringMeaning = function(str, state) {
+  var m = semantics(state);
+  return reduce(function(w, acc) { return m[w] * acc; }, 1, str.split(" "));
+};
+var stringSemantics = function(str, state) {
+  var conts = filter(function(u) { return u.indexOf(str) === 0; }, utterances);
+  var trueConts = sum(map(function(u) { return stringMeaning(u, state); }, conts));
+  return conts.length === 0 ? 0 : trueConts / conts.length;
+};
+var incrementalLiteralListener = dp.cache(function(str) {
+  return Infer({method: 'enumerate'}, function() {
+    var state = uniformDraw(states);
+    factor(Math.log(stringSemantics(str, state)));
+    return state;
+  });
+});
+var wordSpeaker = dp.cache(function(context, state) {
+  return Infer({method: 'enumerate'}, function() {
+    var word = uniformDraw(words);
+    var newContext = context.concat([word]);
+    condition(licit.indexOf(newContext.join(" ")) > -1);
+    factor(PARAMS.alpha * incrementalLiteralListener(newContext.join(" ")).score(state));
+    return word;
+  });
+});
+var speak = function(context, state) {
+  var word = sample(wordSpeaker(context, state));
+  var newContext = context.concat([word]);
+  return word === "STOP" ? newContext.join(" ") : speak(newContext, state);
+};
+var model = function() { return speak(["START"], "R1"); };

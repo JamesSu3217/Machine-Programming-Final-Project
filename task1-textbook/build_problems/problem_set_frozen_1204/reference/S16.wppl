@@ -1,0 +1,19 @@
+var PARAMS = {"deck": 12, "hand": 3, "players": 4};
+// S16 two aces, "name an ace" version (Grinstead & Snell 4.3, exercises 2 and 3), scaled up. Numbers come from PARAMS.
+// Only the partner's hand matters: it is a uniformly random set of `hand` cards from the deck.
+var suits = ["hearts", "diamonds", "clubs", "spades"];
+var deck = _.flatten(map(function(rank) { return map(function(s) { return rank + " of " + s; }, suits); },
+                         ["ace", "king", "queen"]));
+var model = function() {
+  var deal = function(left, k) {
+    if (k === 0) { return []; }
+    var c = uniformDraw(left);
+    return [c].concat(deal(_.without(left, c), k - 1));
+  };
+  var cards = deal(deck, PARAMS.hand);
+  var aces = filter(function(c) { return c.indexOf("ace") === 0; }, cards);
+  condition(aces.length > 0);
+  var named = uniformDraw(aces);
+  condition(named === "ace of hearts");
+  return aces.length;
+};

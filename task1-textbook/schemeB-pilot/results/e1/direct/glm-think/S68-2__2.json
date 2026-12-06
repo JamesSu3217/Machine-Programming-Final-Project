@@ -1,0 +1,34 @@
+{
+ "mode": "direct",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S68-2",
+ "level": 3,
+ "category": "nested: Learning the head direction of a language",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nOn the island of Veloria, the local language builds its phrases from three kinds of words: Determiners (D), Nouns (N) and Adjectives (A). Every phrase has a head word of one of these kinds. A Determiner head must come with a Noun as its complement, a Noun head must come with an Adjective as its complement, and an Adjective head comes with nothing.\n\nPhrases are produced as follows. First the head kind is chosen, with the three kinds equally likely. If the head is an Adjective, the phrase is just that one word. Otherwise the phrase has two words: either the head comes first and the complement second, or the complement comes first and the head second. So [D, N] is a head-first phrase headed by D, while [N, D] is a complement-first phrase headed by D.\n\nThe language has an overall head direction L, which nobody knows. It is equally likely to be any one of the eleven numbers 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1. Given L, the Determiner and the Noun each have their own head-first probability x, chosen independently of each other. Each x is one of those same eleven numbers, x = k / 10 for k = 0, 1, ..., 10, and the chance that x = k / 10 is C(10, k) times P_k times Q_k divided by 10!, where C(10, k) is the binomial coefficient, P_k is the product of (L + i) for i from 0 to k - 1 (equal to 1 when k = 0), and Q_k is the product of (j - L) for j from 1 to 10 - k (equal to 1 when k = 10). This is a beta-binomial distribution with 10 trials and parameters L and 1 - L, divided by 10, and its mean is L. When L = 0 the x of a category is 0 for sure, and when L = 1 it is 1 for sure.\n\nOnce the two head-first probabilities are fixed, every two-word phrase whose head is of category c is head-first with probability equal to the x of c, and complement-first otherwise. Different phrases are produced independently of one another.\n\nMara, a learner who knows all of this, overhears three phrases of the language: [D, N], [N, D] and [N, D].\n\nAccording to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nQuestion: According to Mara, what is the probability that a new phrase with head N is complement-first, that is [A, N], with N second?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "Looking at this problem, I need to find the posterior predictive probability that a new N-headed phrase is complement-first.\n\n## Setting Up the Model\n\n**Key observations about the data:**\n- [D, N] → head D, head-first (D comes before its complement N)\n- [N, D] → head D, complement-first (N comes before head D)\n- [N, D] → head D, complement-first\n\nAll three observations concern category **D** (1 head-first, 2 complement-first). None directly observe N.\n\n**Critical simplification:** Since x_N is independent of the data given L, and E[x_N | L] = L (the beta-binomial mean), we get:\n$$E[x_N \\mid \\text{data}] = E[L \\mid \\text{data}]$$\n\nSo the desired probability is **1 − E[L | data]**.\n\n## Computing the Likelihood\n\nThe likelihood of observing 1 head-first and 2 complement-first for D, given L:\n$$P(\\text{data} \\mid L) = E[x_D(1-x_D)^2 \\mid L]$$\n\nwhere x_D = K/10 with K ~ Beta-Binomial(10, L, 1−L).\n\nUsing factorial moments of the beta-binomial (α=L, β=1−L, α+β=1):\n- E[K] = 10L\n- E[K²] = 55L + 45L²  \n- E[K³] = 120L³ + 495L² + 385L\n\nComputing E[K(10−K)²] = 100E[K] − 20E[K²] + E[K³]:\n$$= 120L^3 - 405L^2 + 285L$$\n\nSo $P(\\text{data} \\mid L) \\propto 120L^3 - 405L^2 + 285L = 15L(8L-19)(L-1)$\n\n## Computing the Posterior\n\nWith uniform prior over L ∈ {0, 0.1, ..., 1}, I evaluate f(L) = 120L³ − 405L² + 285L at each L = k/10:\n\n| k | f(k/10) | (1−L)·f(L) |\n|---|---------|------------|\n| 0 | 0 | 0 |\n| 1 | 24.57 | 22.113 |\n| 2 | 41.76 | 33.408 |\n| 3 | 52.29 | 36.603 |\n| 4 | 56.88 | 34.128 |\n| 5 | 56.25 | 28.125 |\n| 6 | 51.12 | 20.448 |\n| 7 | 42.21 | 12.663 |\n| 8 | 30.24 | 6.048 |\n| 9 | 15.93 | 1.593 |\n| 10 | 0 | 0 |\n\n**Sums:**\n- Σ f(L) = 371.25\n- Σ (1−L)·f(L) = 195.129\n\n## Final Calculation\n\n$$P(\\text{complement-first} \\mid \\text{data}) = \\frac{195.129}{371.25} = \\frac{657}{1250} = 0.5256$$\n\n**Verification:** E[L | data] = 593/1250 = 0.4744, which is below the prior mean of 0.5 — consistent with observing more complement-first than head-first phrases.\n\nFINAL ANSWER: 0.5256",
+ "usage": {
+  "completion_tokens": 19027,
+  "completion_tokens_details": {
+   "reasoning_tokens": 18226
+  },
+  "prompt_tokens": 693,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  },
+  "total_tokens": 19720
+ },
+ "latency_s": 135.93,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T17:35:56-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.5256,
+  "abs_error": 0.0
+ }
+}

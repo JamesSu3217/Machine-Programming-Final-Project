@@ -1,0 +1,119 @@
+{
+ "mode": "repair",
+ "model": "glm-think",
+ "model_id": "glm-5.2",
+ "problem_set": "bench",
+ "problem": "S59-2",
+ "level": 3,
+ "category": "nested: Small brown box or brown small box?",
+ "sample": 1,
+ "temperature": null,
+ "max_retries": 2,
+ "prompt": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta runs a small pottery stall and packs gift sets of 2 boxes. Each box is, on its own, brown with probability 0.2 and small with probability 0.95, and these two traits are independent of each other and of what happens with the other box. The two boxes sit in the set in the order they were made: first, then second. Marta only ever ships a set that contains exactly one box that is both small and brown; so the sets under consideration are those drawn as described but conditioned on containing exactly one small brown box. Call that box the target.\n\nA customer service robot, Pip, tries to pick out the target when told \"small brown box\" or \"brown small box\". The word \"small\" has a minimum error rate s and the word \"brown\" has a minimum error rate b. Each of s and b is one of the six values 0.01, 0.162, 0.314, 0.466, 0.618 and 0.77, each equally likely, independently of each other and of the set.\n\nPip applies a word to a group of m boxes in a noisy way: it keeps or discards each box in the group independently of the others. A box that truly has the word's property is kept with probability 1 - e, and a box that lacks it is kept with probability e, where e is that word's minimum error rate plus (m - 1) times 0.04. Here m is the number of boxes in the group the word is applied to.\n\nFor \"small brown box\" (default order), Pip first applies \"brown\" to the whole set, and then applies \"small\" to just the boxes that \"brown\" kept. For \"brown small box\" (reverse order), Pip first applies \"small\" to the whole set, and then applies \"brown\" to just the boxes that \"small\" kept. In either order, Pip has classified the target correctly if the target is kept by both steps.\n\nFor a given set and given s and b, let D be the probability that Pip classifies the target correctly with the default order, and R the probability with the reverse order.\n\nMarta then runs a parameter search that draws the set, s and b as described above, and keeps only the cases where s is greater than b and D is smaller than R (so the reverse order does strictly better).\n\nAmong the kept cases, weighted by their probabilities from the set and error-rate draws above, what is the probability that the set has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a list of objects {brown: ..., small: ...} (true or false each), the boxes of Marta's set from first to second, in the cases kept by the parameter search\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+ "attempts": [
+  {
+   "input": "Translate the following problem into a WebPPL program.\n\nProblem:\nMarta runs a small pottery stall and packs gift sets of 2 boxes. Each box is, on its own, brown with probability 0.2 and small with probability 0.95, and these two traits are independent of each other and of what happens with the other box. The two boxes sit in the set in the order they were made: first, then second. Marta only ever ships a set that contains exactly one box that is both small and brown; so the sets under consideration are those drawn as described but conditioned on containing exactly one small brown box. Call that box the target.\n\nA customer service robot, Pip, tries to pick out the target when told \"small brown box\" or \"brown small box\". The word \"small\" has a minimum error rate s and the word \"brown\" has a minimum error rate b. Each of s and b is one of the six values 0.01, 0.162, 0.314, 0.466, 0.618 and 0.77, each equally likely, independently of each other and of the set.\n\nPip applies a word to a group of m boxes in a noisy way: it keeps or discards each box in the group independently of the others. A box that truly has the word's property is kept with probability 1 - e, and a box that lacks it is kept with probability e, where e is that word's minimum error rate plus (m - 1) times 0.04. Here m is the number of boxes in the group the word is applied to.\n\nFor \"small brown box\" (default order), Pip first applies \"brown\" to the whole set, and then applies \"small\" to just the boxes that \"brown\" kept. For \"brown small box\" (reverse order), Pip first applies \"small\" to the whole set, and then applies \"brown\" to just the boxes that \"small\" kept. In either order, Pip has classified the target correctly if the target is kept by both steps.\n\nFor a given set and given s and b, let D be the probability that Pip classifies the target correctly with the default order, and R the probability with the reverse order.\n\nMarta then runs a parameter search that draws the set, s and b as described above, and keeps only the cases where s is greater than b and D is smaller than R (so the reverse order does strictly better).\n\nAmong the kept cases, weighted by their probabilities from the set and error-rate draws above, what is the probability that the set has more boxes that are brown but not small than boxes that are small but not brown?\n\nRequirements:\n- Define a function that takes no arguments: `var model = function() { ... };`\n- The return value of `model` must be: a list of objects {brown: ..., small: ...} (true or false each), the boxes of Marta's set from first to second, in the cases kept by the parameter search\n- Use `condition`, `observe` or `factor` for observations where appropriate.\n- Do NOT call `Infer` on `model` yourself and do not print anything: we will run exact enumeration on `model`.\n  (If the problem requires reasoning inside the model, e.g. one agent reasoning about another, use\n  `Infer({method: 'enumerate'}, ...)` for those inner computations.)\n- Reply with exactly one code block: ```javascript ... ```\n\nWebPPL quick reference (WebPPL is a functional subset of JavaScript):\n- Define values with `var x = ...;`. No `for`/`while` loops and no reassignment; use recursion, `map`, `repeat(n, fn)`, `mapData({data: xs}, fn)`.\n- Random choices: `flip(p)` (true with probability p), `uniformDraw([...])`, `randomInteger(n)` (0..n-1),\n  `categorical({vs: [...], ps: [...]})`, `sample(dist)`.\n- Distribution objects: `Bernoulli({p: ...})`, `Categorical({vs: [...], ps: [...]})`.\n- Observations: `condition(boolean)`, `observe(dist, value)`, `factor(score)`.\n- `mem(fn)` makes a random function return the same value every time it is called with the same arguments.\n- Inference: `Infer({method: 'enumerate'}, thunk)` returns a distribution; `sample`, `expectation` work on distributions.\n- The value of the last expression in a function body is returned, but prefer an explicit `return`.",
+   "response": "Looking at this problem, I need to:\n\n1. Generate 2 boxes with independent brown (p=0.2) and small (p=0.95) traits\n2. Condition on exactly one box being both small AND brown (the target)\n3. Sample `s` and `b` from the six error values\n4. Compute D (default order: brown→small) and R (reverse order: small→brown) as exact probabilities that the target survives both steps\n5. Condition on `s > b` and `D < R`\n6. Return the boxes\n\nFor D/R, I use `Infer` to enumerate Pip's keep/discard randomness, then `expectation` to get the probability the target is kept by both steps.\n\n**Key details:**\n- Error rate for a word applied to group of size m: `minError + (m-1)*0.04`\n- First step: m=2 (whole set); Second step: m = number kept by first step\n- A box with the property is kept with prob `1-e`; without, with prob `e`\n- Target is kept correctly iff kept by both steps\n- Since exactly one box is small-brown, target index is 0 if boxes[0] is small-brown, else 1\n\nWhen target isn't kept by step 1, step 2 doesn't include it, so targetKept2 should be false (handled via AND).\n\n```javascript\nvar model = function() {\n  var errorValues = [0.01, 0.162, 0.314, 0.466, 0.618, 0.77];\n\n  var boxes = map([0, 1], function(i) {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var smallBrownCount = sum(map(boxes, function(b) {\n    return (b.brown && b.small) ? 1 : 0;\n  }));\n  condition(smallBrownCount === 1);\n\n  var targetIdx = (boxes[0].brown && boxes[0].small) ? 0 : 1;\n\n  var s = uniformDraw(errorValues);\n  var b = uniformDraw(errorValues);\n\n  // Default order: \"small brown box\" -> apply brown first to whole set, then small to kept\n  var D = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = b + 0.04;\n    var kept1 = map(boxes, function(box) {\n      return flip(box.brown ? (1 - e1) : e1);\n    });\n    var m = sum(map(kept1, function(k) { return k ? 1 : 0; }));\n    var e2 = s + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.small ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  // Reverse order: \"brown small box\" -> apply small first to whole set, then brown to kept\n  var R = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = s + 0.04;\n    var kept1 = map(boxes, function(box) {\n      return flip(box.small ? (1 - e1) : e1);\n    });\n    var m = sum(map(kept1, function(k) { return k ? 1 : 0; }));\n    var e2 = b + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.brown ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  condition(s > b && D < R);\n\n  return boxes;\n};\n```",
+   "usage": {
+    "completion_tokens": 5943,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5073
+    },
+    "prompt_tokens": 993,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 6936
+   },
+   "latency_s": 60.88,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:05:54-05:00",
+   "code": "var model = function() {\n  var errorValues = [0.01, 0.162, 0.314, 0.466, 0.618, 0.77];\n\n  var boxes = map([0, 1], function(i) {\n    return {brown: flip(0.2), small: flip(0.95)};\n  });\n\n  var smallBrownCount = sum(map(boxes, function(b) {\n    return (b.brown && b.small) ? 1 : 0;\n  }));\n  condition(smallBrownCount === 1);\n\n  var targetIdx = (boxes[0].brown && boxes[0].small) ? 0 : 1;\n\n  var s = uniformDraw(errorValues);\n  var b = uniformDraw(errorValues);\n\n  // Default order: \"small brown box\" -> apply brown first to whole set, then small to kept\n  var D = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = b + 0.04;\n    var kept1 = map(boxes, function(box) {\n      return flip(box.brown ? (1 - e1) : e1);\n    });\n    var m = sum(map(kept1, function(k) { return k ? 1 : 0; }));\n    var e2 = s + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.small ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  // Reverse order: \"brown small box\" -> apply small first to whole set, then brown to kept\n  var R = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = s + 0.04;\n    var kept1 = map(boxes, function(box) {\n      return flip(box.small ? (1 - e1) : e1);\n    });\n    var m = sum(map(kept1, function(k) { return k ? 1 : 0; }));\n    var e2 = b + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.brown ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  condition(s > b && D < R);\n\n  return boxes;\n};",
+   "grade": {
+    "status": "runtime_error",
+    "tv": null,
+    "detail": "TypeError: fn is not a function (line 4)",
+    "seconds": 0.25
+   },
+   "key": null
+  },
+  {
+   "input": "I ran your program with WebPPL 0.9.15 (exact enumeration on `model`) and it failed:\n\nTypeError: fn is not a function (line 4)\n\nPlease fix the program. All the earlier requirements still apply. Reply with the complete corrected program in exactly one code block: ```javascript ... ```",
+   "response": "The error is that WebPPL's `map` takes arguments in `(fn, array)` order, not `(array, fn)`. Let me fix that.\n\n```javascript\nvar model = function() {\n  var errorValues = [0.01, 0.162, 0.314, 0.466, 0.618, 0.77];\n\n  var boxes = map(function(i) {\n    return {brown: flip(0.2), small: flip(0.95)};\n  }, [0, 1]);\n\n  var smallBrownCount = sum(map(function(b) {\n    return (b.brown && b.small) ? 1 : 0;\n  }, boxes));\n  condition(smallBrownCount === 1);\n\n  var targetIdx = (boxes[0].brown && boxes[0].small) ? 0 : 1;\n\n  var s = uniformDraw(errorValues);\n  var b = uniformDraw(errorValues);\n\n  // Default order: \"small brown box\" -> apply brown first to whole set, then small to kept\n  var D = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = b + 0.04;\n    var kept1 = map(function(box) {\n      return flip(box.brown ? (1 - e1) : e1);\n    }, boxes);\n    var m = sum(map(function(k) { return k ? 1 : 0; }, kept1));\n    var e2 = s + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.small ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  // Reverse order: \"brown small box\" -> apply small first to whole set, then brown to kept\n  var R = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = s + 0.04;\n    var kept1 = map(function(box) {\n      return flip(box.small ? (1 - e1) : e1);\n    }, boxes);\n    var m = sum(map(function(k) { return k ? 1 : 0; }, kept1));\n    var e2 = b + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.brown ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  condition(s > b && D < R);\n\n  return boxes;\n};\n```",
+   "usage": {
+    "completion_tokens": 820,
+    "completion_tokens_details": {
+     "reasoning_tokens": 224
+    },
+    "prompt_tokens": 1931,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 2751
+   },
+   "latency_s": 7.58,
+   "stop_reason": "stop",
+   "called_at": "2026-12-05T17:06:55-05:00",
+   "code": "var model = function() {\n  var errorValues = [0.01, 0.162, 0.314, 0.466, 0.618, 0.77];\n\n  var boxes = map(function(i) {\n    return {brown: flip(0.2), small: flip(0.95)};\n  }, [0, 1]);\n\n  var smallBrownCount = sum(map(function(b) {\n    return (b.brown && b.small) ? 1 : 0;\n  }, boxes));\n  condition(smallBrownCount === 1);\n\n  var targetIdx = (boxes[0].brown && boxes[0].small) ? 0 : 1;\n\n  var s = uniformDraw(errorValues);\n  var b = uniformDraw(errorValues);\n\n  // Default order: \"small brown box\" -> apply brown first to whole set, then small to kept\n  var D = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = b + 0.04;\n    var kept1 = map(function(box) {\n      return flip(box.brown ? (1 - e1) : e1);\n    }, boxes);\n    var m = sum(map(function(k) { return k ? 1 : 0; }, kept1));\n    var e2 = s + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.small ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  // Reverse order: \"brown small box\" -> apply small first to whole set, then brown to kept\n  var R = expectation(Infer({method: 'enumerate'}, function() {\n    var e1 = s + 0.04;\n    var kept1 = map(function(box) {\n      return flip(box.small ? (1 - e1) : e1);\n    }, boxes);\n    var m = sum(map(function(k) { return k ? 1 : 0; }, kept1));\n    var e2 = b + (m - 1) * 0.04;\n    var targetKept1 = kept1[targetIdx];\n    var targetBox = boxes[targetIdx];\n    var targetKept2 = targetKept1 ? flip(targetBox.brown ? (1 - e2) : e2) : false;\n    return targetKept1 && targetKept2;\n  }));\n\n  condition(s > b && D < R);\n\n  return boxes;\n};",
+   "grade": {
+    "status": "pass",
+    "tv": 0.0,
+    "detail": null,
+    "seconds": 0.26,
+    "candidate_top": [
+     [
+      "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+      0.457831
+     ],
+     [
+      "[{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+      0.457831
+     ],
+     [
+      "[{\"brown\":true,\"small\":false},{\"brown\":true,\"small\":true}]",
+      0.042169
+     ],
+     [
+      "[{\"brown\":true,\"small\":true},{\"brown\":true,\"small\":false}]",
+      0.042169
+     ]
+    ]
+   },
+   "key": {
+    "status": "pass",
+    "value": 0.08433734939759056,
+    "abs_error": 0.0
+   }
+  }
+ ],
+ "grade": {
+  "status": "pass",
+  "tv": 0.0,
+  "detail": null,
+  "seconds": 0.26,
+  "candidate_top": [
+   [
+    "[{\"brown\":false,\"small\":true},{\"brown\":true,\"small\":true}]",
+    0.457831
+   ],
+   [
+    "[{\"brown\":true,\"small\":true},{\"brown\":false,\"small\":true}]",
+    0.457831
+   ],
+   [
+    "[{\"brown\":true,\"small\":false},{\"brown\":true,\"small\":true}]",
+    0.042169
+   ],
+   [
+    "[{\"brown\":true,\"small\":true},{\"brown\":true,\"small\":false}]",
+    0.042169
+   ]
+  ]
+ },
+ "key": {
+  "status": "pass",
+  "value": 0.08433734939759056,
+  "abs_error": 0.0
+ },
+ "n_attempts": 2
+}

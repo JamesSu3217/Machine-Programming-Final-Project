@@ -1,0 +1,32 @@
+{
+ "mode": "direct",
+ "model": "qwen",
+ "model_id": "qwen3.8-max",
+ "problem_set": "bench",
+ "problem": "S56",
+ "level": 4,
+ "category": "process: Rich get richer in Polya's urn",
+ "sample": 2,
+ "temperature": null,
+ "prompt": "Answer the following probability question. You may reason step by step, but do not write or run any code.\n\nProblem:\nMaya has a large jar that initially contains 2 black marbles and 4 white marbles. She performs a procedure 17 times. On each step, she draws one marble from the jar, with every marble currently in the jar equally likely to be chosen, so the chance that the drawn marble is black equals the number of black marbles in the jar divided by the total number of marbles in the jar at that moment. She records the color of the drawn marble, then returns it to the jar along with one additional marble of that same color, so that after each step the jar contains one more marble than before. Each step uses the jar exactly as the previous steps left it. What is the probability that more than half of the 17 drawn marbles are black?\n\nQuestion: What is the probability that more than half of the 17 drawn marbles are black?\n\nGive the answer as a decimal number with at least 4 significant digits.\nEnd your reply with a final line of the form:\nFINAL ANSWER: <number>",
+ "timeouts": [],
+ "n_calls": 1,
+ "response": "# Pólya Urn Model Analysis\n\nThis is a classic **Pólya urn problem**. Let me work through it step by step.\n\n## Setup\n\n- Initial jar: 2 black marbles, 4 white marbles (total = 6)\n- Each draw: pick a marble uniformly at random, return it plus one additional marble of the same color\n- Number of draws: 17\n- We want: P(more than half are black) = P(at least 9 black out of 17)\n\n## Key Property of Pólya Urns\n\nFor a Pólya urn starting with $a$ black and $b$ white marbles (total $a + b$), after $n$ draws, the number of black marbles drawn follows a **Beta-Binomial distribution**. Specifically, if $X$ is the number of black draws in $n$ trials, then:\n\n$$P(X = k) = \\binom{n}{k} \\frac{B(k + a, n - k + b)}{B(a, b)}$$\n\nwhere $B(\\cdot, \\cdot)$ is the Beta function.\n\nHere $a = 2$, $b = 4$, $n = 17$.\n\nAn equivalent and very useful property: the probability of any specific sequence with exactly $k$ black draws and $(n-k)$ white draws is:\n\n$$\\frac{\\prod_{i=0}^{k-1}(a+i) \\cdot \\prod_{j=0}^{n-k-1}(b+j)}{\\prod_{m=0}^{n-1}(a+b+m)}$$\n\nSo:\n$$P(X = k) = \\binom{n}{k} \\frac{\\frac{(a+k-1)!}{(a-1)!} \\cdot \\frac{(b+n-k-1)!}{(b-1)!}}{\\frac{(a+b+n-1)!}{(a+b-1)!}}$$\n\nWith $a=2, b=4, n=17$:\n\n$$P(X = k) = \\binom{17}{k} \\frac{(k+1)! \\cdot (20-k)! / 3!}{22! / 5!}$$\n\nWait, let me be more careful:\n- $\\prod_{i=0}^{k-1}(2+i) = \\frac{(k+1)!}{1!} = (k+1)!$\n- $\\prod_{j=0}^{16-k}(4+j) = \\frac{(20-k)!}{3!}$\n- $\\prod_{m=0}^{16}(6+m) = \\frac{22!}{5!}$\n\nSo:\n$$P(X = k) = \\binom{17}{k} \\cdot \\frac{(k+1)! \\cdot (20-k)! / 6}{22! / 120}$$\n\n$$P(X = k) = \\binom{17}{k} \\cdot \\frac{(k+1)! \\cdot (20-k)! \\cdot 120}{6 \\cdot 22!}$$\n\n$$P(X = k) = \\binom{17}{k} \\cdot \\frac{20 \\cdot (k+1)! \\cdot (20-k)!}{22!}$$\n\nSince $\\binom{17}{k} = \\frac{17!}{k!(17-k)!}$:\n\n$$P(X = k) = \\frac{17!}{k!(17-k)!} \\cdot \\frac{20 \\cdot (k+1)! \\cdot (20-k)!}{22!}$$\n\n$$= \\frac{17! \\cdot 20 \\cdot (k+1) \\cdot k! \\cdot (20-k)(19-k)(18-k)(17-k)!}{k! \\cdot (17-k)! \\cdot 22!}$$\n\n$$= \\frac{20 \\cdot 17! \\cdot (k+1)(20-k)(19-k)(18-k)}{22!}$$\n\nSince $22! = 22 \\cdot 21 \\cdot 20 \\cdot 19 \\cdot 18 \\cdot 17!$:\n\n$$P(X = k) = \\frac{20 \\cdot (k+1)(20-k)(19-k)(18-k)}{22 \\cdot 21 \\cdot 20 \\cdot 19 \\cdot 18}$$\n\n$$= \\frac{(k+1)(20-k)(19-k)(18-k)}{22 \\cdot 21 \\cdot 19 \\cdot 18}$$\n\nLet me compute the denominator: $22 \\cdot 21 \\cdot 19 \\cdot 18 = 22 \\cdot 21 \\cdot 342 = 462 \\cdot 342 = 158004$.\n\nSo: $P(X=k) = \\frac{(k+1)(20-k)(19-k)(18-k)}{158004}$\n\n## Computing for k = 9 to 17\n\nWe need $P(X \\geq 9) = \\sum_{k=9}^{17} P(X=k)$.\n\nLet me compute each term $f(k) = (k+1)(20-k)(19-k)(18-k)$:\n\n- **k=9**: $10 \\cdot 11 \\cdot 10 \\cdot 9 = 9900$\n- **k=10**: $11 \\cdot 10 \\cdot 9 \\cdot 8 = 7920$\n- **k=11**: $12 \\cdot 9 \\cdot 8 \\cdot 7 = 6048$\n- **k=12**: $13 \\cdot 8 \\cdot 7 \\cdot 6 = 4368$\n- **k=13**: $14 \\cdot 7 \\cdot 6 \\cdot 5 = 2940$\n- **k=14**: $15 \\cdot 6 \\cdot 5 \\cdot 4 = 1800$\n- **k=15**: $16 \\cdot 5 \\cdot 4 \\cdot 3 = 960$\n- **k=16**: $17 \\cdot 4 \\cdot 3 \\cdot 2 = 408$\n- **k=17**: $18 \\cdot 3 \\cdot 2 \\cdot 1 = 108$\n\nSum = $9900 + 7920 + 6048 + 4368 + 2940 + 1800 + 960 + 408 + 108 = 34452$\n\n$$P(X \\geq 9) = \\frac{34452}{158004}$$\n\nLet me simplify: $\\gcd(34452, 158004)$. \n\n$158004 / 34452 = 4.586...$, so $158004 = 4 \\cdot 34452 + 20196$\n$34452 = 1 \\cdot 20196 + 14256$\n$20196 = 1 \\cdot 14256 + 5940$\n$14256 = 2 \\cdot 5940 + 2376$\n$5940 = 2 \\cdot 2376 + 1188$\n$2376 = 2 \\cdot 1188$\n\nSo $\\gcd = 1188$.\n\n$34452 / 1188 = 29$ (check: $29 \\cdot 1188 = 34452$ ✓)\n$158004 / 1188 = 133$ (check: $133 \\cdot 1188 = 158004$ ✓)\n\nSo $P(X \\geq 9) = \\frac{29}{133}$\n\n## Verification\n\nLet me verify the total sums to 1. Compute all $f(k)$ for $k=0$ to $17$:\n\n- k=0: $1 \\cdot 20 \\cdot 19 \\cdot 18 = 6840$\n- k=1: $2 \\cdot 19 \\cdot 18 \\cdot 17 = 11628$\n- k=2: $3 \\cdot 18 \\cdot 17 \\cdot 16 = 14688$\n- k=3: $4 \\cdot 17 \\cdot 16 \\cdot 15 = 16320$\n- k=4: $5 \\cdot 16 \\cdot 15 \\cdot 14 = 16800$\n- k=5: $6 \\cdot 15 \\cdot 14 \\cdot 13 = 16380$\n- k=6: $7 \\cdot 14 \\cdot 13 \\cdot 12 = 15288$\n- k=7: $8 \\cdot 13 \\cdot 12 \\cdot 11 = 13728$\n- k=8: $9 \\cdot 12 \\cdot 11 \\cdot 10 = 11880$\n- k=9 through k=17 sum = 34452 (computed above)\n\nTotal sum = $6840 + 11628 + 14688 + 16320 + 16800 + 16380 + 15288 + 13728 + 11880 + 34452$\n\n$= 6840 + 11628 = 18468$\n$+ 14688 = 33156$\n$+ 16320 = 49476$\n$+ 16800 = 66276$\n$+ 16380 = 82656$\n$+ 15288 = 97944$\n$+ 13728 = 111672$\n$+ 11880 = 123552$\n$+ 34452 = 158004$ ✓\n\nThe total equals the denominator, confirming our formula is correct.\n\n## Final Computation\n\n$$P(X \\geq 9) = \\frac{29}{133} \\approx 0.218045...$$\n\nLet me compute this precisely: $29 / 133 = 0.21804511278...$\n\nFINAL ANSWER: 0.2180",
+ "usage": {
+  "prompt_tokens": 268,
+  "total_tokens": 2799,
+  "completion_tokens": 2531,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "text_tokens": 268
+  }
+ },
+ "latency_s": 47.26,
+ "stop_reason": "stop",
+ "called_at": "2026-12-05T00:14:06-05:00",
+ "grade": {
+  "status": "pass",
+  "value": 0.218,
+  "abs_error": 4.5e-05
+ }
+}

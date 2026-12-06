@@ -1,0 +1,15 @@
+var PARAMS = {"grid": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "withC": 3, "eWithC": 1};
+// S34 estimating causal power (probmods2 chapters/learning-as-conditional-inference). Numbers come from PARAMS.
+var model = function() {
+  // causal power of C to cause E, and the background probability of E, on the grid 0, 0.1, ..., 1
+  var cp = uniformDraw(PARAMS.grid);
+  var b = uniformDraw(PARAMS.grid);
+  // the trials with C (E in the first eWithC of them) and the one trial without C (no E)
+  var withC = map(function(i) { return {C: true, E: i < PARAMS.eWithC}; }, _.range(PARAMS.withC));
+  var observedData = withC.concat([{C: false, E: false}]);
+  mapData({data: observedData}, function(datum) {
+    var E = (datum.C && flip(cp)) || flip(b);
+    condition(E == datum.E);
+  });
+  return {bloom_power: cp, background: b};   // the names the problem text uses; the result must use them (corrected 12/05, see FROZEN.txt)
+};

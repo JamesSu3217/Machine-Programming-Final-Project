@@ -1,0 +1,101 @@
+{
+  "seed": "S66",
+  "instance": "S66-2",
+  "title": "One word at a time",
+  "category": "nested",
+  "track": "hard_original",
+  "target_tier": "T4",
+  "params": {
+    "alpha": {
+      "kind": "integer",
+      "original": 1,
+      "min": 2,
+      "max": 4,
+      "value": 3
+    },
+    "copies": {
+      "kind": "integer",
+      "original": 1,
+      "min": 20,
+      "max": 20,
+      "value": 20
+    }
+  },
+  "number_rules": {
+    "min_relative_change": null
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "The objects are: R1, a red dress; {copies} dresses that are not red (the R2 objects); and {copies} red objects that are not dresses (the R3 objects). The word \"red\" is true of R1 and of every R3 object, \"dress\" is true of R1 and of every R2 object, and the words \"object\", \"START\" and \"STOP\" are true of every object."
+    },
+    {
+      "id": "F2",
+      "text": "The language has exactly three complete utterances: \"START dress STOP\", \"START red dress STOP\" and \"START red object STOP\". A complete utterance is true of an object when every one of its words is true of that object."
+    },
+    {
+      "id": "F3",
+      "text": "A string is the first few words of a complete utterance (one or more, in order, beginning with START; a complete utterance is itself a string). The value of a string for an object is the number of complete utterances that begin with that string and are true of the object, divided by the number of complete utterances that begin with that string."
+    },
+    {
+      "id": "F4",
+      "text": "Incremental literal listener: on hearing a string, it picks each object with probability proportional to the string's value for that object (all the objects are equally likely beforehand)."
+    },
+    {
+      "id": "F5",
+      "text": "Word speaker: wanting to refer to a given object, and having already said a string, it chooses the next word among the five words \"red\", \"dress\", \"object\", \"STOP\" and \"START\", each equally likely beforehand, but only among words that make the string followed by the word again a string (the first words of some complete utterance). Among these, it chooses a word with probability proportional to P raised to the power {alpha}, where P is the probability that the incremental literal listener picks the intended object on hearing the string followed by the word. A word with P equal to 0 is never chosen."
+    },
+    {
+      "id": "F6",
+      "text": "Utterance speaker: it starts with the string \"START\" and repeatedly adds the next word chosen by the word speaker (F5), given the string said so far, until the added word is STOP; its result is the complete utterance it has said."
+    },
+    {
+      "id": "F7",
+      "text": "The utterance speaker wants to refer to R1."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the utterance speaker says \"START dress STOP\"?"
+  },
+  "return_spec": "a string: \"START dress STOP\", \"START red dress STOP\" or \"START red object STOP\", the complete utterance the utterance speaker says for R1",
+  "query": "function(v) { return v === \"START dress STOP\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "renumber",
+      "what": "the speaker's exponent alpha is {alpha} instead of 1",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); alpha is the model's only number besides the number of objects (all word costs are 0 and the priors are uniform)"
+    },
+    {
+      "kind": "other",
+      "what": "the question is the utterance-level incremental speaker for R1 (the page's Figure 1-e, whose first line is P('dress'|R1)); the page's other displays, the word speaker's tables (Figure 1-c), the pragmatic word listener for 'red' (Figure 1-d) and the utterance speaker for R2 and R3, are left out; the global (utterance-level) RSA speaker, which the code defines but never displays, is left out",
+      "why": "the utterance speaker is the result built on the whole incremental model (the word speakers are steps on the way); the listener and the other objects are different situations, and only the first situation is kept (Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the utterance speaker's probability of an utterance, which the code computes as the product of the word speaker's probabilities along it, is stated as a process that adds one word at a time until STOP",
+      "why": "the same model in plain words; the three products sum to 1"
+    },
+    {
+      "kind": "other",
+      "what": "the word costs (all 0) and the word speaker's special case for a string already false of the intended object (all allowed words equally likely) are left out",
+      "why": "zero costs change nothing, and every string the speaker for R1 can reach is true of R1, so the special case never applies"
+    },
+    {
+      "kind": "scale",
+      "what": "number of objects: three in the first instance (the source's R1, R2 and R3), here R1 with {copies} objects like R2 (dresses that are not red) and {copies} objects like R3 (red objects that are not dresses), that is {copies} of each of the source's two distractors instead of one; the words and the three complete utterances are the source's; the new size does not equal the source's (one of each)",
+      "why": "second instance of the seed (77 x 2, Yibo 2026-11-30): the size nearest to the first instance's on the other side of the T3/T4 line (hand computation 312; 19 of each give 298); numbers the two instances share are kept; the number of objects is the natural size of a reference game; the source's language is a fixed set of three utterances, so the added objects repeat the source's two distractor kinds in equal numbers and the language stays as it is"
+    }
+  ],
+  "knobs": {
+    "normalizations": 12,
+    "table_cells": 26
+  },
+  "knobs_note": "hand computation = the sum of the table sizes over all normalizations (312 in 12 normalizations: 5 word-speaker tables of 5 words, for the strings START, START dress, START red, START red dress and START red object, and 7 literal-listener tables of 41 objects, one for each longer string), written as normalizations times the average table size; in general 25 + 7 (2 c + 1) cells with c copies of each distractor",
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": true
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "seed": "S42",
+  "title": "Professions down five generations",
+  "category": "process",
+  "track": "hard_scaled",
+  "target_tier": "T3",
+  "params": {
+    "generations": {
+      "kind": "fixed",
+      "original": 5
+    },
+    "fromProf": {
+      "kind": "simplex",
+      "original": [
+        0.8,
+        0.1,
+        0.1
+      ],
+      "value": [
+        0.8,
+        0.05,
+        0.15
+      ]
+    },
+    "fromSkilled": {
+      "kind": "simplex",
+      "original": [
+        0.2,
+        0.6,
+        0.2
+      ],
+      "value": [
+        0.1,
+        0.6,
+        0.3
+      ]
+    },
+    "fromUnskilled": {
+      "kind": "simplex",
+      "original": [
+        0.25,
+        0.25,
+        0.5
+      ],
+      "value": [
+        0.25,
+        0.1,
+        0.65
+      ]
+    }
+  },
+  "number_rules": {
+    "order": [
+      [
+        "fromProf[0]",
+        ">",
+        "fromSkilled[0]"
+      ],
+      [
+        "fromProf[0]",
+        ">",
+        "fromUnskilled[0]"
+      ],
+      [
+        "fromSkilled[0]",
+        "<",
+        "fromUnskilled[0]"
+      ],
+      [
+        "fromProf[1]",
+        "<",
+        "fromSkilled[1]"
+      ],
+      [
+        "fromProf[1]",
+        "<",
+        "fromUnskilled[1]"
+      ],
+      [
+        "fromSkilled[1]",
+        ">",
+        "fromUnskilled[1]"
+      ],
+      [
+        "fromProf[2]",
+        "<",
+        "fromSkilled[2]"
+      ],
+      [
+        "fromProf[2]",
+        "<",
+        "fromUnskilled[2]"
+      ],
+      [
+        "fromSkilled[2]",
+        "<",
+        "fromUnskilled[2]"
+      ]
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "Every man's profession is one of three: professional, skilled laborer or unskilled laborer."
+    },
+    {
+      "id": "F2",
+      "text": "Of the sons of professional men, a fraction {fromProf[0]} are professional, {fromProf[1]} are skilled laborers and {fromProf[2]} are unskilled laborers."
+    },
+    {
+      "id": "F3",
+      "text": "Of the sons of skilled laborers, a fraction {fromSkilled[0]} are professional, {fromSkilled[1]} are skilled laborers and {fromSkilled[2]} are unskilled laborers."
+    },
+    {
+      "id": "F4",
+      "text": "Of the sons of unskilled laborers, a fraction {fromUnskilled[0]} are professional, {fromUnskilled[1]} are skilled laborers and {fromUnskilled[2]} are unskilled laborers."
+    },
+    {
+      "id": "F5",
+      "text": "Every man has at least one son. Starting from a man who is an unskilled laborer, we follow his family line by choosing one of his sons at random, then one of that son's sons at random, and so on, for {generations} generations. A son's profession depends only on his father's profession, as in F2 to F4."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "What is the probability that the descendant reached after {generations} generations is a professional?"
+  },
+  "return_spec": "a list of {generations} strings, the professions of the chosen son, grandson, and so on, in order, each \"professional\", \"skilled\" or \"unskilled\"",
+  "query": "function(v) { return v[{generations} - 1] === \"professional\" ? 1 : 0; }",
+  "changes": [
+    {
+      "kind": "scale",
+      "what": "the question is about the descendant {generations} generations down instead of the grandson (2 generations)",
+      "why": "this seed is scaled up toward tier T3 (CONSTRUCTION_PLAN.md section 3): generations times professions grows from 2 x 3 = 6 to {generations} x 3"
+    },
+    {
+      "kind": "renumber",
+      "what": "each row of transition fractions is drawn anew; a single entry may come out equal to the source's number (here, for example, the professional-to-professional fraction)",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3), keeping the source's directions (number_rules.order)"
+    },
+    {
+      "kind": "other",
+      "what": "\"set up the matrix of transition probabilities\" is left out; the professions of all the chosen descendants are returned",
+      "why": "the matrix is a step towards the answer, not a probability; returning the whole line of descendants checks the whole chain"
+    },
+    {
+      "kind": "other",
+      "what": "the group's exercise 12 (a man has a son only with probability 0.8, with a fourth state for a family line that dies out) is left out",
+      "why": "it is a different situation; for such multi-part problems only the first situation is kept (Yibo, 2026-11-23); the seed is exercise 11"
+    }
+  ],
+  "knobs": {
+    "steps": 5,
+    "states": 3
+  },
+  "features": {
+    "mem": false,
+    "recursion": true,
+    "intervention": false,
+    "nested": false
+  },
+  "numbers_log": {
+    "time": "2026-11-23 22:31:09",
+    "draws": 1,
+    "min_relative_change": null,
+    "order_rules": 9,
+    "answer_with_source_numbers": null,
+    "answer_with_new_numbers": null,
+    "rejected_reasons": {}
+  }
+}

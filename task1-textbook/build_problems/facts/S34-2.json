@@ -1,0 +1,134 @@
+{
+  "seed": "S34",
+  "instance": "S34-2",
+  "title": "How strong is the cause?",
+  "category": "compute",
+  "track": "basic",
+  "target_tier": "",
+  "params": {
+    "grid": {
+      "kind": "fixed",
+      "original": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1
+      ]
+    },
+    "withC": {
+      "kind": "fixed",
+      "original": 3
+    },
+    "eWithC": {
+      "kind": "integer",
+      "original": 3,
+      "min": 1,
+      "max": 3,
+      "value": 1
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "text": "There is a possible cause C and an effect E. In each trial, C is either present or absent, and E either occurs or does not."
+    },
+    {
+      "id": "F2",
+      "text": "The causal power of C, called cp, is the probability that C, when present, makes E occur. The background probability, called b, is the probability that E is made to occur by other, background causes. E occurs in a trial if and only if at least one of these happens: C is present and makes E occur (probability cp), or the background makes E occur (probability b). When C is absent, only the background can make E occur."
+    },
+    {
+      "id": "F3",
+      "text": "cp and b stay the same in every trial. Given cp and b, whether C makes E occur and whether the background makes E occur are independent events, decided anew in each trial, independently of the other trials."
+    },
+    {
+      "id": "F4",
+      "text": "Before seeing any data, cp is one of the eleven values {grid[0]}, {grid[1]}, {grid[2]}, {grid[3]}, {grid[4]}, {grid[5]}, {grid[6]}, {grid[7]}, {grid[8]}, {grid[9]} and {grid[10]}, each equally likely, and b is also one of these eleven values, each equally likely, independently of cp."
+    },
+    {
+      "id": "F5",
+      "text": "The observed data: in {withC} trials C was present, and E occurred in {eWithC} of them; in one more trial C was absent, and E did not occur."
+    }
+  ],
+  "question": {
+    "id": "Q",
+    "text": "Given these data, what is the expected value of the causal power cp?"
+  },
+  "return_spec": "an object {causal_power: ..., background: ...}: causal_power is the value of cp and background the value of b (each one of the eleven values of F4)",
+  "query": "function(v) { return v.causal_power; }",
+  "changes": [
+    {
+      "kind": "discretize",
+      "what": "cp and b each take the eleven values {grid[0]}, {grid[1]}, ..., {grid[10]} with equal probability instead of a uniform distribution on 0 to 1",
+      "why": "the discretization rule for continuous parameters on 0 to 1 (CONSTRUCTION_PLAN.md section 3, 2026-11-22); the seed's note says cp and b take a discrete grid"
+    },
+    {
+      "kind": "renumber",
+      "what": "E occurred in {eWithC} of the {withC} trials with C instead of in all of them; the trial without C (E did not occur) is kept",
+      "why": "numbers are always replaced (CONSTRUCTION_PLAN.md section 5, step 3); the model has no probability left to replace once cp and b are uniform on the grid, so the data are redrawn (as for S28's number of heads), by draw_numbers.py between 1 and 3 so that E still occurs more often with C than without it, and the number of trials stays the source's four"
+    },
+    {
+      "kind": "other",
+      "what": "the data are given as counts of trials; the source lists its four trials in the order (C, E), (C, E), (no C, no E), (C, E)",
+      "why": "given cp and b the trials are independent, so their order does not change the answer"
+    },
+    {
+      "kind": "other",
+      "what": "the key question is the expected value of cp after the data; b is returned with it",
+      "why": "the source shows the posterior of the causal power; the group's own code (occams-razor solutions, Exercise 2.3) summarizes that posterior by its expectation, and the group's exercise version (learning-as-conditional-inference, Exercise 3) returns both the causal power and the background"
+    },
+    {
+      "kind": "other",
+      "what": "the other data sets of the group (one trial with C and no E; the solution's data sets A to D) and the causal support model of occams-razor Exercise 2.3 are left out",
+      "why": "they are new situations (other data, or an extra unknown, whether there is a causal relation at all); only the first situation is kept (rule for multi-part problems, Yibo, 2026-11-23)"
+    },
+    {
+      "kind": "other",
+      "what": "the fact list states that the two chances of a trial are independent and drawn anew in each trial, and that cp and b are independent beforehand",
+      "why": "the source's code draws cp and b separately and flip(cp) and flip(b) for every datum; the story must state every assumption so that there is only one reading"
+    }
+  ],
+  "knobs": {
+    "hidden_combinations": 121,
+    "evidence": 4
+  },
+  "knobs_note": "hidden combinations = 11 values of cp x 11 values of b; evidence = 4 trials (each trial's two chances are combined by its noisy-or, counted as in pilot H01)",
+  "features": {
+    "mem": false,
+    "recursion": false,
+    "intervention": false,
+    "nested": false
+  },
+  "source_extra": [
+    {
+      "file": "probmods2/chapters/learning-as-conditional-inference.md",
+      "lines": [
+        458,
+        493
+      ],
+      "why": "the chapter's text around the drawn code (elemental causal induction, noisy-or of C and the background)"
+    }
+  ],
+  "number_rules": {
+    "differ_from_first": true
+  },
+  "numbers_log": {
+    "time": "2026-11-30 22:43:04",
+    "draws": 4,
+    "min_relative_change": 0.2,
+    "order_rules": 0,
+    "answer_with_source_numbers": 0.7189022415707217,
+    "answer_with_new_numbers": 0.3138327637275004,
+    "answer_of_first_instance": 0.47006840124365884,
+    "rejected_reasons": {
+      "same numbers as the first instance": 3,
+      "equals the source's number": 3
+    }
+  }
+}

@@ -1,0 +1,15 @@
+// S30 Monty Hall with a random Monty (probmods2 solutions/social-cognition, exercise 2.1), scaled to more doors.
+// Numbers come from PARAMS.
+var doors = _.range(1, PARAMS.doors + 1);
+var montyRandom = function(aliceDoor, prizeDoor) {
+  return Infer({method: 'enumerate'}, function() { return uniformDraw(doors); });
+};
+var model = function() {
+  var aliceDoor = uniformDraw(doors);
+  var prizeDoor = uniformDraw(doors);
+  var montyDoor = sample(montyRandom(aliceDoor, prizeDoor));
+  condition(montyDoor !== prizeDoor);
+  condition(montyDoor !== aliceDoor);
+  var switchDoor = uniformDraw(_.without(doors, aliceDoor, montyDoor));
+  return {stayWins: aliceDoor === prizeDoor, switchWins: switchDoor === prizeDoor};
+};
