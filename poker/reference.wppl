@@ -1,0 +1,24 @@
+// This program consumes the public case fields only. Repeated tickets encode
+// the prior. A sampled Bernoulli event supplies the evidence for enumeration.
+var chance = function(policy, h) {
+  return policy === 'random' ? 0.5 :
+    policy === 'omniscient' ?
+      (h.outcome === 'lose' ? 0.8 : h.outcome === 'tie' ? 0.4 : 0.1) :
+    h.category === 'high card' ? 0.1 :
+    h.category === 'pair' ? 0.3 :
+    h.category === 'two pair' ? 0.6 : 0.9;
+};
+var solve = function(c) {
+  var tickets = reduce(function(h, acc) {
+    return acc.concat(repeat(h.weight, function() { return h; }));
+  }, [], c.hands);
+  var posterior = Infer({method: 'enumerate', model: function() {
+    var hand = uniformDraw(tickets);
+    var bet = flip(chance(c.policy, hand));
+    condition(bet);
+    return hand.outcome;
+  }});
+  return {id: c.id, win: Math.exp(posterior.score('win')),
+          tie: Math.exp(posterior.score('tie')), lose: Math.exp(posterior.score('lose'))};
+};
+console.log('RESULT_JSON:' + JSON.stringify(map(solve, cases)));
