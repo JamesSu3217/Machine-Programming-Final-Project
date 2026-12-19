@@ -39,6 +39,8 @@ python -m poker.isolated
 python -m poker.run poker/runs/first-look --model deepseek
 ```
 
+With Docker Engine installed inside WSL Ubuntu, run the build and Python in that same distro. From PowerShell at the repository root, use `wsl.exe -d Ubuntu -- docker build -t poker-webppl:0.9.15 poker` for the build and `wsl.exe -d Ubuntu -- python3 -m poker.isolated` for preflight. The optional `wsl.exe -d Ubuntu -- python3 -m poker.check_docker` runs all 48 reference programs through the same container settings as generated submissions, plus failure cases. It needs the built image and no API credentials. Use the same WSL Python prefix for the runner.
+
 4. After approving costs, the following **billable** command allows up to four new calls. It stops at that limit even in the middle of a repair. Inspect the returned model, stop reasons, usage and billing. Confirm the intended reasoning modes before expanding. Repeat to resume. Available names are `claude`, `gpt`, `deepseek` and `glm`.
 
 ```powershell

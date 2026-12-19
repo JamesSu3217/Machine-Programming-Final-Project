@@ -23,7 +23,10 @@ def execute(source):
     if proc.returncode == 124:
         return "timeout", ""
     if proc.returncode:
-        return ("syntax" if b"SyntaxError" in proc.stderr else "runtime"), ""
+        # Esprima reports malformed source as "Error: Line N: ..." in WebPPL 0.9.15.
+        syntax = b"SyntaxError" in proc.stderr or (
+            b"/esprima/" in proc.stderr and re.search(rb"(?m)^Error: Line \d+:", proc.stderr))
+        return ("syntax" if syntax else "runtime"), ""
     out = proc.stdout.decode("utf-8", errors="replace")
     if len(proc.stdout) > 65536:
         return "invalid_output", ""

@@ -93,6 +93,20 @@ class ProtocolTests(unittest.TestCase):
         self.assertIn("--read-only", cmd)
         self.assertNotIn("--env-file", cmd)
 
+    @patch("poker.isolated.subprocess.run")
+    def test_webppl_failure_categories(self, proc):
+        for rc, err, expected in [
+            (1, b"/esprima/dist/esprima.js:552\nError: Line 1: Unexpected token ;", "syntax"),
+            (1, b"SyntaxError: Bad input", "syntax"),
+            (1, b"ReferenceError: foo is not defined", "runtime"),
+            (134, b"Heap allocation failed", "runtime"),
+            (124, b"", "timeout"),
+        ]:
+            with self.subTest(expected=expected, rc=rc):
+                proc.return_value.returncode = rc
+                proc.return_value.stderr = err
+                self.assertEqual(isolated.execute("program"), (expected, ""))
+
     @patch("poker.native.credentials", return_value=("test", "fake"))
     @patch("poker.isolated.preflight")
     @patch("poker.isolated.execute")
