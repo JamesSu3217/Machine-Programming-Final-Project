@@ -1,1 +1,1 @@
-"""Offline river inference benchmark."""
+"""River inference benchmark with opt-in native model calls."""

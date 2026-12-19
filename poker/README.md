@@ -1,13 +1,13 @@
-# Texas Hold’em offline experiment
+# Texas Hold’em experiment
 
-How well does a model update its belief about an opponent's hidden cards after observing a bet? This pilot compares direct numerical answers with generated WebPPL on the same river positions. The scorer converts the estimated distribution to a call or fold decision. The code has no network transport and reads no credentials.
+How well does a model update its belief about an opponent's hidden cards after observing a bet? This pilot compares direct numerical answers with generated WebPPL on the same river positions. The scorer converts the estimated distribution to a call or fold decision. Planning, verification, tests and scoring run offline. Only the separate native runner with `--live` can send model requests.
 
 ## Run from the repository root
 
 Python 3.11+ uses only the standard library. The pinned WebPPL reference needs Node and pnpm. Install dependencies once with `pnpm --dir poker install --frozen-lockfile --ignore-scripts --node-linker=hoisted` if they are missing. The local checkout already has the packages. The tests and planner work without Node.
 
 ```powershell
-python -m unittest poker.test_offline -v
+python -m unittest discover -s poker -t . -v
 python -m poker verify
 python -m poker plan poker/runs/first-look --position P01
 python -m poker plan poker/runs/full-review
@@ -19,20 +19,37 @@ Each plan creates a new directory containing a protocol snapshot and a request m
 (Get-Content poker/runs/first-look/requests.jsonl -TotalCount 1 | ConvertFrom-Json).prompt
 ```
 
-The [protocol](protocol.json) is provisional. Copy it to `poker/protocol.local.json` for changes and pass `--config poker/protocol.local.json` to the planner. Keep secrets out of both files. The checked-in protocol previews four models, two thinking modes and two common methods. A single comparison block has 48 × 4 × 2 × 2 = 768 requests. The first sample is a preview while repetitions remain undecided. No calls are sent.
+## Team protocol
 
-## Open decisions
+The [protocol](protocol.json) covers 48 cases × four models × two thinking modes × Direct and WebPPL × one sample. That gives 768 initial calls, or at most 1,536 calls with two repairs for every WebPPL response. Direct gets one attempt. Python only computes reference answers. Keep a three-sample follow-up separate. Each run pairs methods within a case before moving to the next mode.
 
-| Field | Behavior while pending |
-| --- | --- |
-| models | Routes and active IDs remain null. For previews choose native for any family or bedrock for Claude and GPT. The native control examples follow Yibo's settings and require provider-specific translation before live use. |
-| samples and python_control | Preview one block for Direct and WebPPL. Set a positive integer for repetitions and true to add Python generation. The Python reference is always separate. |
-| max_repairs | No repair record is accepted until a limit is specified. Zero means first attempt only. A positive limit retains both first and final scores. |
-| temperature and max_tokens | Leave unset until the team selects compatible settings per model and mode. No temperature or token cap is applied here. |
-| primary_tolerance and primary_extraction | Both grading rules and both extraction views are reported. No primary metric is selected. |
-| team_output_schema and budget_usd | Local record format only. No shared schema, provider budget or spending authorization is implied. |
+The primary measure for poker is the fraction of cases with valid strict output and total variation distance at most 0.001. This uses the distribution threshold from [Yibo's runner](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/ad6db0c/task1-textbook/schemeB-pilot/run_b.py) for both methods. One threshold applies to every policy. For a normalized distribution it bounds the error on any showdown event by 0.1 percentage point. At our largest bet the implied call value can differ by up to 0.3 chips. Call/fold accuracy alone would hide errors that leave a decision unchanged. Report first and final results, mean TV distance on valid pairs, decision accuracy and regret. Inspect generated programs separately for hardcoded answers or failure to condition. Numerical scoring does not prove a program implements the requested algorithm.
 
-The protocol records pending choices. Budget, schema, primary metric and primary extraction are annotations. A future live runner must implement provider-specific requests, spending controls, timing and usage logging, checkpointing and isolation for generated code. Never send a full manifest row or the answer key to a model. Use only the prompt field for the task content.
+### Native run instructions
+
+Use a fresh plan for each pilot or full run. Old previews with unresolved routes are for offline use only. See [provider options and costs](PROVIDERS.md) before paying. A pilot on P01 includes three policies, both thinking modes and both methods for each model, or 12 initial calls per model. P01 is part of the full snapshot. If the pilot informs design changes, disclose it and keep it out of a held-out analysis.
+
+1. Set only the required environment variables from [.env.example](.env.example) in the process or an ignored `poker/.env` with simple `NAME=value` lines. Process variables win. Pair GLM credentials with the corresponding native URL. The runner ignores AWS and gateway fields. Never put secrets in protocol files or logs.
+2. Use Docker with Linux containers. Build once from the narrow context below. The image receives the two public dependency files. Each execution uses a fresh non-root container with no host mounts, no network, a read-only root, bounded temporary storage and a 60-second program timeout. Keep the engine patched and use a dedicated disposable environment for untrusted code. There is no host execution fallback.
+3. From the repository root, run these checks without spending credits.
+
+```powershell
+docker build -t poker-webppl:0.9.15 poker
+python -m poker.isolated
+python -m poker.run poker/runs/first-look --model deepseek
+```
+
+4. After approving costs, the following **billable** command allows up to four new calls. It stops at that limit even in the middle of a repair. Inspect the returned model, stop reasons, usage and billing. Confirm the intended reasoning modes before expanding. Repeat to resume. Available names are `claude`, `gpt`, `deepseek` and `glm`.
+
+```powershell
+python -m poker.run poker/runs/first-look --model deepseek --live --max-calls 4
+```
+
+The limit applies per invocation and includes repairs. It does not cap dollars. Set spending limits at the provider where possible. Use one writer per directory. A live run checks Docker before reading the selected credentials. It rejects changes to the plan, redirects and unsupported GLM hosts. A transport failure stops the command and leaves an entry in `failures.jsonl`. Check provider charges before resuming because timeouts can be billed. Clear a stale `writer.lock` only after confirming no runner is active.
+
+Each successful reply is journaled in `calls.jsonl` before execution. Resume reuses saved replies. `responses.jsonl` contains score inputs. The repair conversation includes the original prompt, previous code and a failure category. Execution, missing output and invalid format can trigger repair. A parseable wrong distribution never does. Unlike the textbook timeout policy, this runner avoids automatic transport retries. Truncations are recorded separately. Missing and pending rows indicate an incomplete run. Check for both before reporting accuracy.
+
+`team.jsonl` contains one row per planned request with a textbook-style model alias, problem, sample, mode, first and final grades, and per-attempt metadata when available. Poker sample numbering starts at 1. For a split run, combine disjoint model logs by request ID and attempt, checking the plan and prompt hashes first. Keep raw provider replies local. Review exported metadata before sharing. All files under `poker/runs/` are ignored.
 
 ## Cases and reference answers
 
@@ -91,8 +108,8 @@ For Direct, text contains the final model answer. For WebPPL or Python, supply c
 python -m poker score poker/runs/first-look poker/runs/first-look/responses.jsonl
 ```
 
-The command regenerates three local files in that plan directory.
+Alongside the team export, scoring produces the following files in that plan directory.
 
-- `scores.jsonl` records validity, total variation distance (half the sum of absolute probability errors), implied action, regret in chips and absolute call-value error. Each numerical rule must pass on all three components. One uses absolute error at most 1e-6. The other uses the larger of 0.0005 and 2% of each target. This componentwise extension is provisional.
+- `scores.jsonl` records validity, total variation distance (half the sum of absolute probability errors), implied action, regret in chips and absolute call-value error. The primary flag is `tvd_pass`. Two secondary checks apply to all three components. One uses absolute error at most 1e-6. The other uses the larger of 0.0005 and 2% of each target.
 - `summary.jsonl` gives counts out of all planned requests, failure categories, valid-only means and matched Direct/WebPPL means. Strict parsing allows bare or fenced JSON. Recovered parsing also permits prose around one unambiguous object. Invalid outputs count against accuracy and are omitted from continuous error means. The two parsing views and first/final views reuse the same responses. Do not add their counts together.
 - `contrasts.jsonl` compares posterior shifts from random betting within each position and records missing pairs. The test suite uses temporary synthetic data to exercise the whole scoring path. No simulated scores are experiment results.

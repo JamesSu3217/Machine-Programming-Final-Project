@@ -9,7 +9,7 @@ from .verify import verify
 
 
 def main():
-    cli = argparse.ArgumentParser(description="Offline Hold'em experiment. No network transport.")
+    cli = argparse.ArgumentParser(description="Offline Hold'em planning and scoring.")
     commands = cli.add_subparsers(dest="command", required=True)
     commands.add_parser("build", help="rebuild snapshots from local PokerBench CSV")
     check = commands.add_parser("verify", help="cross-check snapshots and WebPPL")

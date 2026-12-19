@@ -45,7 +45,7 @@ class OfflineChecks(unittest.TestCase):
         self.assertEqual(len(self.rows), 768)
         self.assertEqual(len({r["request_id"] for r in self.rows}), 768)
         self.assertEqual(len({r["prompt"] for r in self.rows}), 96)
-        self.assertTrue(all(r["route"] is None and "call_ev" not in r["prompt"]
+        self.assertTrue(all(r["route"] == "native" and "call_ev" not in r["prompt"]
                             and "source_row" not in r["prompt"] for r in self.rows))
         cfg = dict(load_config(), samples=2, python_control=True)
         self.assertEqual(len(list(manifest(cfg, self.cases[:3]))), 144)
@@ -108,11 +108,11 @@ class OfflineChecks(unittest.TestCase):
             write_rows(folder / "synthetic.jsonl", records[1:])
             score(folder, folder / "synthetic.jsonl")
             summary = read_rows(folder / "summary.jsonl")
-            self.assertEqual(len(summary), 32)
-            self.assertEqual(sum(r["valid"] for r in summary), 768 * 2 - 5)
-            self.assertEqual(sum(r["strict_pass"] for r in summary), 768 * 2 - 5)
-            self.assertEqual(len(read_rows(folder / "contrasts.jsonl")), 32 * 32)
-            self.assertEqual(sum(r["planned"] for r in summary), 768 * 2)
+            self.assertEqual(len(summary), 64)
+            for metric in ("valid", "strict_pass", "tvd_pass"):
+                self.assertEqual(sum(r[metric] for r in summary), (768 * 2 - 5) * 2)
+            self.assertEqual(len(read_rows(folder / "contrasts.jsonl")), 64 * 32)
+            self.assertEqual(sum(r["planned"] for r in summary), 768 * 4)
 
 
 if __name__ == "__main__":

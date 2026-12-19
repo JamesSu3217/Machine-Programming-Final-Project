@@ -1,4 +1,4 @@
-"""Produce local manifests, never send them. Unresolved settings stay null."""
+"""Produce local manifests without network access."""
 import json
 from itertools import product
 from pathlib import Path
@@ -14,7 +14,7 @@ MODELS = {
 
 
 def controls(model, thinking):
-    """Semantic previews for the native routes in the textbook branch."""
+    """Extra native request fields from Yibo's textbook benchmark."""
     on = thinking == "on"
     if model == "Claude Sonnet 5.5":
         if on:
@@ -45,7 +45,6 @@ def load_config(path=ROOT / "protocol.json"):
 
 def manifest(cfg, items):
     methods = cfg["methods"] + (["python"] if cfg["python_control"] else [])
-    # Emit the first comparison block even when replication is undecided.
     for c, model, mode, method, rep in product(items, MODELS, cfg["thinking"], methods,
                                                range(1, (cfg["samples"] or 1) + 1)):
         route = cfg["models"][model]
