@@ -37,9 +37,9 @@ def grade():
     save(QUEUE,pending)
     print('Pending',len(pending))
 
-def fetch(item):
+def fetch(item, folder=OUT):
     name,body=item
-    path=response_path(OUT,body)
+    path=response_path(folder,body)
     if path.exists():
         return
     assert body['model']=='glm-5.2' and body['max_tokens'] in (16000,64000)
