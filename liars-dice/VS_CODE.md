@@ -1,6 +1,35 @@
 # Running the benchmark in VS Code
 
+[72-question benchmark and 12-question screen](data/extension48/README.md) · [Question booklet](data/extension48/questions72.md)
+
+[V3 candidate questions and validation](data/v3/README.md) · [Team protocol and offline commands](ldice/textbook/README.md) · Run `make textbook-plan` to preview one matched position. The original pilot commands below retain their original settings.
+
 Open the liars-dice folder in VS Code and choose **Terminal → New Terminal**. The commands below assume macOS or Linux, Python 3.11, Node.js 18, npm and Make. The Microsoft Python extension is optional. The workspace selects the local virtual environment and Make uses it directly.
+
+## Claude API via ant
+
+Original and Enhanced WebPPL allow up to two repairs per case for execution or return-format errors, including `format_mismatch`. The runner records the first and final results and each attempt’s token usage. See the [repair policy](ldice/textbook/README.md#webppl-repair-policy).
+
+Run these commands from the liars-dice directory after setup. The runner uses the local ant default profile. Use `ant auth login` if signed out. No API key is needed in this project. Always include `--provider anthropic` for this route. Omitting the flag keeps legacy Bedrock behavior.
+
+Check the API with a synthetic token count only. No benchmark question is sent.
+
+```bash
+.venv/bin/python -m ldice.textbook.sonnet_pilot check --provider anthropic --sonnet 5.5 --thinking off
+.venv/bin/python -m ldice.textbook.sonnet_pilot check --provider anthropic --sonnet 5.5 --thinking on
+```
+
+The next commands generate billable responses. The first command runs one Direct question. The next two run Direct and Original WebPPL for all 24 questions under the shared repair policy. Identical requests reuse cached responses.
+
+```bash
+.venv/bin/python -m ldice.textbook.sonnet_pilot first --provider anthropic --split final24 --sonnet 5.5 --thinking off
+.venv/bin/python -m ldice.textbook.sonnet_pilot run --provider anthropic --split final24 --sonnet 5.5 --thinking off --jobs 1
+.venv/bin/python -m ldice.textbook.sonnet_pilot run --provider anthropic --split final24 --sonnet 5.5 --thinking on --jobs 1
+```
+
+Append `--enhanced` to a run for the separate WebPPL prompt ablation. Sonnet 5.5 uses the textbook Off condition (`between_tools`, medium effort, 16,000 output tokens) and On condition (`adaptive`, 64,000). Off is a protocol label. Sonnet 5.5 does not support `disabled`. Use `--sonnet 4.6` for the older model with disabled or adaptive thinking.
+
+Outputs live under `runs/textbook/final24/anthropic-sonnet55-{off,thinking}` with an optional `-enhanced` suffix. Replace `run` with `grade` to grade cached responses offline. The token count check does not confirm billing or generation access.
 
 ## First-time setup
 

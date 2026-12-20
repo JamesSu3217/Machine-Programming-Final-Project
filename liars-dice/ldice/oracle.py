@@ -3,6 +3,22 @@ from fractions import Fraction
 from math import comb
 
 def exact(case):
+    if 'histories' in case:
+        from . import extension48
+        return extension48.exact(case)
+    if case.get('difficulty') == 'joint':
+        from . import joint
+        return joint.exact(case)
+    if case.get('difficulty') in ('T3', 'T4'):
+        from . import advanced
+        return advanced.exact(case)
+    if 'signal' in case:
+        from . import challenge
+        return challenge.exact(case)
+    return bid_only(case)
+
+
+def bid_only(case):
     n = case["hidden_dice"]
     own = case["own_dice"].count(case["face"])
     wins = emitted = emitted_wins = 0

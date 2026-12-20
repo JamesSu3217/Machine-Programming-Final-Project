@@ -1,6 +1,22 @@
 import json
 
 def scenario(c):
+    if 'histories' in c:
+        from . import extension48
+        return extension48.scenario(c)
+    if c.get('difficulty') == 'joint':
+        from . import joint
+        return joint.scenario(c)
+    if c.get('difficulty') in ('T3', 'T4'):
+        from . import advanced
+        return advanced.scenario(c)
+    if 'signal' in c:
+        from . import challenge
+        return challenge.scenario(c)
+    return bid_scenario(c)
+
+
+def bid_scenario(c):
     policy = ("P(emit this bid | claim true)=1; P(emit this bid | claim false)=0.3."
               if c["condition"] == "adversarial" else
               "P(emit this bid | claim true)=0.5; P(emit this bid | claim false)=0.5. The bid is independent of all dice.")
@@ -20,6 +36,8 @@ Infer the probability that this same claim is true after observing the bid.
 """
 
 def build_prompt(c, method="webppl"):
+    if c.get('difficulty') in ('T3', 'T4', 'joint', 'nested', 'sensor', 'dual'):
+        raise ValueError("Advanced cases require the textbook runner")
     if method == "direct":
         return ("This is a simplified single-bid Liar's Dice inference task, not full gameplay.\n"
                 + scenario(c)
@@ -35,18 +53,44 @@ console.log('RESULT_JSON:' + JSON.stringify({{probability: Math.exp(dist.score(t
 where dist is your inferred Boolean distribution. No imports, file operations, or external packages. Do not hardcode a computed answer.
 """)
 
-def reference_program(c):
+def _reference_function(c):
     # Enumerates concrete dice, independently of the oracle's binomial formula.
     own = c['own_dice'].count(c['face'])
     likelihood = '(truth ? 1 : 0.3)' if c['condition']=='adversarial' else '0.5'
     if c["condition"] == "private_hand":
         likelihood = "(matches === 0 ? 0.1 : matches === 1 ? 0.4 : matches === 2 ? 0.8 : 1)"
-    return f"""var dist = Infer({{method: 'enumerate', model: function() {{
+    return f"""function() {{
   var dice = repeat({c['hidden_dice']}, function() {{ return uniformDraw([1,2,3,4,5,6]); }});
   var matches = filter(function(d) {{ return d === {c['face']}; }}, dice).length;
   var truth = matches + {own} >= {c['quantity']};
   observe(Bernoulli({{p: {likelihood}}}), true);
   return truth;
-}}}});
-console.log('RESULT_JSON:' + JSON.stringify({{probability: Math.exp(dist.score(true))}}));
+}}"""
+
+def reference_model(c):
+    if 'histories' in c:
+        from . import extension48
+        return extension48.reference_model(c)
+    if c.get('difficulty') == 'joint':
+        from . import joint
+        return joint.reference_model(c)
+    if c.get('difficulty') in ('T3', 'T4'):
+        from . import advanced
+        return advanced.reference_model(c)
+    if 'signal' in c:
+        from . import challenge
+        return challenge.reference_model(c)
+    return bid_model(c)
+
+
+def bid_model(c):
+    return 'var model = ' + _reference_function(c) + ';\n'
+
+def reference_program(c):
+    if c.get('difficulty') in ('T3', 'T4', 'joint', 'nested', 'sensor', 'dual'):
+        raise ValueError("Advanced cases require the textbook runner")
+    if 'signal' in c:
+        raise ValueError("V3 requires the textbook runner")
+    return "var dist = Infer({method: 'enumerate', model: " + _reference_function(c) + """});
+console.log('RESULT_JSON:' + JSON.stringify({probability: Math.exp(dist.score(true))}));
 """

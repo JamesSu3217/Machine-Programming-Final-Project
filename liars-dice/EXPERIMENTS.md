@@ -1,5 +1,17 @@
 # Experimental design for Liar’s Dice
 
+[V3 candidate questions and validation](data/v3/README.md) · [Team protocol and offline commands](ldice/textbook/README.md) · Run `make textbook-plan` to preview one matched position. The original pilot commands below retain their original settings.
+
+## Current 72-question protocol
+
+[Sonnet 5.5 proposal metrics](results/sonnet55_72/metrics.md) · [Scoring definitions and failure audit](results/sonnet55_72/README.md)
+
+The offline evaluation covers execution, probability accuracy, Bernoulli TVD, decision accuracy, regret, tokens and latency. Report continuous errors on valid cases plus the 70-question matched subset. The WebPPL semantic check uses two additional hidden-die distributions and the fair-dice reference. This is a behavioral proxy. Direct has no executable program for that check. Rebuild with `make sonnet55-metrics` from the original archives.
+
+The [72-question benchmark](data/extension48/README.md) uses the [WebPPL repair policy](ldice/textbook/README.md#webppl-repair-policy). After the first attempt, Original and Enhanced WebPPL allow at most two repairs for execution errors or invalid return formats, including `format_mismatch`. Both error categories share the same budget. Feedback omits reference answers. A valid Boolean program receives no retry for a wrong probability. Report first-attempt and final accuracy, total calls and cumulative token use.
+
+The original Sonnet 5.5 comparison predates format repair. All 144 Original WebPPL programs returned valid Boolean distributions on the first attempt, with zero repairs. First and final scores were identical at 67/72 with thinking off and 64/72 with thinking on. The historical V2 experiments below retain their original protocol.
+
 **Research question.** When a bid conveys information about hidden dice, how accurately can a language model estimate the probability that the claim is true? We compare a direct numerical answer with a WebPPL program that represents the same situation and computes the probability by exact enumeration.
 
 We also ask whether a better probability changes the decision, how models respond when only the bidding policy changes, and which programming errors survive execution.

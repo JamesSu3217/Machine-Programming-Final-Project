@@ -1,5 +1,30 @@
 # Liar’s Dice · Direct answers vs WebPPL
 
+## Matched 72-question results
+
+Each row covers the same 72 questions. WebPPL scores show first and final correct counts. Token totals include repairs and count reasoning once within output.
+
+| Model | Thinking | Direct | Original WebPPL (first → final) | Repair calls | Direct tokens | WebPPL tokens |
+|---|---|---:|---:|---:|---:|---:|
+| [Claude Sonnet 5.5](results/sonnet55_72/comparison.md) | Off | 35 | 67 → 67 | 0 | 150,595 | 133,700 |
+| Claude Sonnet 5.5 | On | 69 | 64 → 64 | 0 | 560,791 | 150,819 |
+| [DeepSeek V4.1 Flash](results/deepseek_72/comparison.md) | Off | 28 | 37 → 47 | 40 | 309,588 | 186,667 |
+| DeepSeek V4.1 Flash | On | 71 | 60 → 71 | 11 | 970,402 | 385,132 |
+
+See the [Sonnet repair audit](results/sonnet55_72/repair-audit/README.md), [DeepSeek analysis](results/deepseek_72/findings.md) and [DeepSeek attempt log](results/deepseek_72/attempts.csv). DeepSeek returned the model alias `deepseek-flash`. The [Sonnet prompt ablation](results/sonnet55_72/ablation24/comparison.md) reuses the first 24 questions and adds Enhanced WebPPL only for that subset.
+
+Run `python3 scripts/verify_results72.py` from this directory to check the published CSVs against the answer keys with the Python standard library. The full report builders require local API records under `runs/`. Raw responses, private caches and credentials are excluded from the repository.
+
+## Benchmark resources
+
+[Sonnet 5.5 proposal metrics](results/sonnet55_72/metrics.md) · [Scoring definitions and failure audit](results/sonnet55_72/README.md)
+
+[72-question benchmark and 12-question screen](data/extension48/README.md) · [Question booklet](data/extension48/questions72.md)
+
+[Final 24-question bank](data/final24/README.md) · [Questions](data/final24/questions.md) · [Answer key](data/final24/key.md)
+
+[Joint inference test set](data/joint/README.md) · [T3 and T4 candidate bank](data/advanced/README.md) · [V3 candidate questions and validation](data/v3/README.md) · [Team protocol and offline commands](ldice/textbook/README.md) · Run `make textbook-plan` to preview one matched position. The original pilot commands below retain their original settings.
+
 How well does a model update its belief after observing a bid? Each task gives the observer's dice, a fixed claim and an explicit bidding policy. The model either returns a probability or writes a WebPPL program that computes it. A Python oracle calculates the exact posterior independently.
 
 ## Start with the experimental design
