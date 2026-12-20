@@ -4,7 +4,7 @@ The 10-minute final presentation. This folder holds the deck, a template for the
 
 | File | What it is |
 | --- | --- |
-| `WebPPL_final_presentation.pptx` | The deck, 11 slides. One person edits it. Please do not push changes to this file. |
+| `WebPPL_final_presentation.pptx` | The deck, 12 slides. One person edits it. Please do not push changes to this file. |
 | `WebPPL_final_presentation.pdf` | The same deck as a PDF, to look at in the browser. Exported from the `.pptx`; it is replaced whenever the deck changes. |
 | `template_dataset_and_results.pptx` | Two finished slides to copy: a dataset slide and a results slide. |
 | `speech_script.md` | The script for the slides that are finished. The same text is in the speaker notes. |
@@ -24,6 +24,7 @@ The 10-minute final presentation. This folder holds the deck, a template for the
 | 9 | Results 3: Texas Hold'em | empty |
 | 10 | Conclusion | empty, written last |
 | 11 | Ongoing work: playing real games | table waits for new runs |
+| 12 | Thanks and Q&A | done |
 
 ## How to add your slides
 

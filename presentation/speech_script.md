@@ -1,6 +1,6 @@
 # Final presentation — speech script (Yibo's slides)
 
-Covers slides 1–4, slide 7 and slide 11. Slides 5, 6, 8, 9 and 10 are still empty, so they have no script yet.
+Covers slides 1–4, slide 7, slide 11 and slide 12. Slides 5, 6, 8, 9 and 10 are still empty, so they have no script yet.
 Times assume about 130 words per minute. These parts take about 5 min 40 s in total, not counting the Liar's Dice results on slide 11, which are still to be written.
 
 The same text is in the speaker notes of each slide.
@@ -67,4 +67,8 @@ We focus on Liar's Dice. The same model plays both sides. One player answers dir
 
 We also tried Texas Hold'em, but it is harder to measure. It is a six-player table, so the two ways never play head to head. It depends a lot on luck. And it needs many more hands. After 200 hands, we still cannot tell who is better.
 
-So for now, Liar's Dice is our main game. Thank you.
+So for now, Liar's Dice is our main game.
+
+## Slide 12 · Thanks and Q&A (about 5 s)
+
+Thank you. We are happy to take your questions.
