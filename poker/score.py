@@ -7,6 +7,8 @@ from fractions import Fraction as F
 from statistics import mean
 
 from .benchmark import DATA, OUTCOMES, read_rows, write_rows, ev
+from . import styles, v3
+from .plan import data_directory
 
 OBJECT = re.compile(r'\{[^{}]*\}')
 
@@ -17,10 +19,12 @@ def unique(pairs):
     return dict(pairs)
 
 
-def parse(text, method, extraction):
+def parse(text, method, extraction, *, exact=False):
     if not isinstance(text, str):
         raise ValueError("Missing text")
     if method == "direct":
+        if extraction == "v3":
+            return v3.direct(text, lambda *args: parse(*args, exact=True))
         text = text.strip()
         fence = re.fullmatch(r'\x60{3}(?:json)?\s*(.*?)\s*\x60{3}', text, re.S)
         if fence:
@@ -46,7 +50,11 @@ def parse(text, method, extraction):
         raise ValueError("Wrong output keys")
     if any(type(x) not in (int, float) or not 0 <= x <= 1 for x in p.values()):
         raise ValueError("Invalid probability")
-    if abs(math.fsum(p.values()) - 1) > 1e-6:
+    if exact or extraction == "v3":
+        invalid = abs(sum(F(str(v)) for v in p.values()) - 1) > F(1, 10**6)
+    else:
+        invalid = abs(math.fsum(p.values()) - 1) > 1e-6
+    if invalid:
         raise ValueError("Not normalized")
     return p
 
@@ -71,8 +79,13 @@ def evaluate(requests, attempts, max_repairs):
     lookup = {r["request_id"]: r for r in requests}
     if len(lookup) != len(requests):
         raise ValueError("Repeated request ID")
-    items = {c["id"]: c for c in read_rows(DATA / "cases.jsonl")}
-    gold = {a["id"]: a for a in read_rows(DATA / "answers.jsonl")}
+    if not lookup:
+        return
+    if len({r.get("dataset") for r in requests}) != 1:
+        raise ValueError("Score one dataset at a time")
+    directory = data_directory(requests[0])
+    items = {c["id"]: c for c in read_rows(directory / "cases.jsonl")}
+    gold = {a["id"]: a for a in read_rows(directory / "answers.jsonl")}
     grouped = defaultdict(list)
     for a in attempts:
         if a["request_id"] not in lookup:
@@ -96,24 +109,32 @@ def evaluate(requests, attempts, max_repairs):
                     raise ValueError("Transport or truncation is not repair feedback")
                 if a["status"] == "ok":
                     try:
-                        parse(a["text"], method, "strict")
+                        parse(a["text"], method, "v3" if request.get("protocol") else "strict")
                     except (ValueError, RecursionError):
                         continue
                     raise ValueError("A valid numerical response cannot trigger repair")
         for stage in (["first", "final"] if max_repairs else ["first"]):
             a = (history[0 if stage == "first" else -1] if history else
                  {"status": "missing", "attempt": 0})
-            for extraction in ("strict", "recovered"):
+            for extraction in (("v3",) if request.get("protocol") == "poker-v3" else ("strict", "recovered")):
                 row = {k: request[k] for k in ("request_id", "case_id", "position_id",
                                                 "policy", "model", "method", "thinking", "sample")}
                 row.update(stage=stage, extraction=extraction, attempt=a["attempt"],
                            status=a["status"], valid=False, strict_pass=False,
                            tvd_pass=False, textbook_pass=False, decision_correct=False)
+                if extraction == "v3":
+                    row.update({k: request[k] for k in ("split", "task", "dataset", "protocol",
+                                                        "prompt_variant", "range_size")})
+                    if request["dataset"] == styles.DATASET:
+                        row.update(turn_action=request["turn_action"], table_schema=request["table_schema"])
+                    row["format_compliant"] = a.get("format_compliant", False)
                 if a["status"] == "ok":
                     try:
                         p = parse(a.get("text"), method, extraction)
                     except (ValueError, RecursionError):
                         row["status"] = "invalid_output"
+                        if extraction == "v3" and method == "direct":
+                            row["format_compliant"] = False
                     else:
                         row.update(metrics(c, gold[c["id"]], p))
                 if (stage == "final" and method != "direct" and 0 < len(history) <= max_repairs
@@ -148,7 +169,10 @@ def summarize(rows):
 
 
 def contrasts(rows):
-    """Compare shifts relative to random bidding within the same position."""
+    """Compare paired probability shifts within one dataset."""
+    if rows and rows[0].get("dataset") == styles.DATASET:
+        yield from style_contrasts(rows)
+        return
     gold = {a["id"]: a["posterior"] for a in read_rows(DATA / "answers.jsonl")}
     groups = defaultdict(dict)
     fields = ("model", "thinking", "method", "stage", "extraction", "position_id", "sample")
@@ -168,12 +192,43 @@ def contrasts(rows):
             yield row
 
 
+def style_contrasts(rows):
+    """Keep the pilot's two histories distinct. Positive shifts mean persistent minus redraw."""
+    fields = ("dataset", "split", "model", "thinking", "method", "stage", "position_id",
+              "turn_action", "sample")
+    groups = defaultdict(dict)
+    gold = {a["id"]: a for a in read_rows(styles.DIRECTORY / "answers.jsonl")}
+    for r in rows:
+        groups[tuple(r[k] for k in fields)][r["policy"]] = r
+    for key, by_policy in groups.items():
+        a, b = (by_policy[p] for p in styles.POLICIES)
+        x, y = gold[a["case_id"]], gold[b["case_id"]]
+        row = dict(zip(fields, key), switch=x["optimal"] != y["optimal"],
+                   complete=all(r["status"] not in ("missing", "pending_repair", "api_error", "truncated")
+                                for r in (a, b)),
+                   valid=a["valid"] and b["valid"])
+        if row["complete"]:
+            row.update(both_correct=a["tvd_pass"] and b["tvd_pass"],
+                       both_decisions=a["decision_correct"] and b["decision_correct"])
+        if row["valid"]:
+            row.update(expected_shift={k: float(F(y["posterior"][k]) - F(x["posterior"][k]))
+                                       for k in OUTCOMES},
+                       predicted_shift={k: b["prediction"][k] - a["prediction"][k] for k in OUTCOMES})
+        yield row
+
+
 def checked_plan(directory):
-    from .plan import load_config, manifest
+    from .plan import load_config, manifest, style_config
     cfg = load_config(directory / "protocol.json")
     requests = read_rows(directory / "requests.jsonl")
     positions = {r["position_id"] for r in requests}
-    cases = [c for c in read_rows(DATA / "cases.jsonl") if c["position_id"] in positions]
+    if cfg.get("dataset") == styles.DATASET:
+        if cfg != style_config():
+            raise ValueError("Style protocol differs from the pinned settings")
+        items = styles.verify()
+    else:
+        items = read_rows(DATA / "cases.jsonl")
+    cases = [c for c in items if c["position_id"] in positions]
     if not requests or requests != list(manifest(cfg, cases)):
         raise ValueError("Request manifest differs from current cases or protocol")
     return cfg, requests
@@ -206,6 +261,9 @@ def team_results(requests, rows, calls):
 
 def score(directory, responses):
     cfg, requests = checked_plan(directory)
+    if cfg.get("protocol") == "poker-v3":
+        from .report import report
+        return report(directory, requests, responses)
     rows = list(evaluate(requests, read_rows(responses), cfg["max_repairs"]))
     write_rows(directory / "scores.jsonl", rows)
     write_rows(directory / "summary.jsonl", summarize(rows))

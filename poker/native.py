@@ -2,6 +2,7 @@
 import json
 import os
 import urllib.request as http
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 
 from .benchmark import ROOT
@@ -36,8 +37,35 @@ def credentials(name, path=ROOT / ".env"):
 
 def payload(name, request, messages):
     field = "max_completion_tokens" if name == "gpt" else "max_tokens"
-    return {"model": request["model_id"], field: request["token_limit"],
+    body = {"model": request["model_id"], field: request["token_limit"],
             "messages": messages, **request["native_control_preview"]}
+    if request.get("system"):
+        if name == "claude":
+            body["system"] = request["system"]
+        else:
+            body["messages"] = [{"role": "system", "content": request["system"]}, *messages]
+    return body
+
+
+class TransportError(RuntimeError):
+    """Never expose provider messages, tokens or headers in logs."""
+    def __init__(self, kind, status=None):
+        self.kind, self.status = kind, status
+        super().__init__(f"Provider failure ({kind}, HTTP {status})")
+
+
+def classify(status, data):
+    error = data.get("error", data) if isinstance(data, dict) else {}
+    code = str(error.get("code", "")) if isinstance(error, dict) else ""
+    message = str(error).lower()
+    if status == 402 or code in ("1113", "insufficient_quota", "billing_hard_limit_reached") or any(
+            s in message for s in ("credit balance", "insufficient balance", "余额不足", "insufficient_quota")):
+        return TransportError("funds", status)
+    if status in (401, 403):
+        return TransportError("auth", status)
+    if code in ("1302", "1305") or status in (429, 529):
+        return TransportError("rate", status)
+    return TransportError("transient" if status in (408, 409, 500, 502, 503, 504) else "request", status)
 
 
 class NoRedirect(http.HTTPRedirectHandler):
@@ -55,18 +83,29 @@ def send(name, url, key, request, messages):
     req = http.Request(url, data=data, headers=headers)
     try:
         with http.build_opener(NoRedirect()).open(
-                req, timeout=1800 if request["thinking"] == "on" else 600) as reply:
+                req, timeout=request["timeout_s"]) as reply:
             result = json.load(reply)
     except HTTPError as e:
-        raise RuntimeError(f"HTTP {e.code}. Stopped without retry.") from None
-    except (URLError, OSError, ValueError):
-        raise RuntimeError("Transport or decoding failure. Check billing before resuming.") from None
-    if name == "claude":
-        text = "".join(b["text"] for b in result["content"] if b["type"] == "text")
-        stop = result.get("stop_reason")
-    else:
-        choice = result["choices"][0]
-        text = choice["message"].get("content") or ""
-        stop = choice.get("finish_reason")
+        try:
+            body = json.loads(e.read(16384))
+        except (ValueError, OSError, HTTPException):
+            body = {}
+        raise classify(e.code, body) from None
+    except (URLError, OSError, ValueError, HTTPException):
+        raise TransportError("transient") from None
+    try:
+        if "error" in result:
+            raise classify(200, result)
+        if name == "claude":
+            text = "".join(b["text"] for b in result["content"] if b["type"] == "text")
+            stop = result.get("stop_reason")
+        else:
+            choice = result["choices"][0]
+            text = choice["message"].get("content") or ""
+            stop = choice.get("finish_reason")
+        if not isinstance(text, str):
+            raise ValueError
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise TransportError("decode") from None
     return dict(response=text, stop_reason=stop, usage=result.get("usage"),
                 returned_model=result.get("model"), response_id=result.get("id"))

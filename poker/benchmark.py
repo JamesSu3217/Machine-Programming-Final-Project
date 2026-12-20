@@ -140,6 +140,11 @@ def oracle(c):
     weights = Counter()
     for h in c["hands"]:
         weights[h["outcome"]] += h["weight"] * likelihood(c["policy"], h)
+    return answer(c, weights)
+
+
+def answer(c, weights):
+    """Normalize exact outcome masses and derive the optimal river action."""
     total = sum(weights.values())
     dist = {k: weights[k] / total for k in OUTCOMES}
     value = ev(c, dist)
@@ -148,7 +153,7 @@ def oracle(c):
                 optimal=["call"] if value > 0 else ["fold"] if value < 0 else ["call", "fold"])
 
 
-def prompt(c, method):
+def problem(c):
     table = "\n".join(" ".join(h["cards"]) + f" | {h['weight']} | {h['category']} | {h['outcome']}"
                       for h in c["hands"])
     common = f"""Heads-up Texas Hold'em on the river. Your cards are {' '.join(c['hero'])}.
@@ -160,7 +165,13 @@ Opponent cards | prior weight | opponent category | your outcome
 {RULES[c['policy']]}
 The specified bet was observed. Infer your showdown probabilities conditional on that bet.
 A call costs {c['bet']} and ends the betting. Split the pot equally on ties. There is no rake.
-Use keys win, tie, lose with numeric probabilities in [0,1] summing to one."""
+"""
+    return common
+
+
+def prompt(c, method):
+    """Frozen v1/v2 user message."""
+    common = problem(c) + "Use keys win, tie, lose with numeric probabilities in [0,1] summing to one."
     suffix = {
         "direct": "Return only one JSON object. Give no code or explanation.",
         "webppl": "Return only executable WebPPL source. Model the hidden hand explicitly with "

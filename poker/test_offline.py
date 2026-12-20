@@ -108,11 +108,14 @@ class OfflineChecks(unittest.TestCase):
             write_rows(folder / "synthetic.jsonl", records[1:])
             score(folder, folder / "synthetic.jsonl")
             summary = read_rows(folder / "summary.jsonl")
-            self.assertEqual(len(summary), 64)
-            for metric in ("valid", "strict_pass", "tvd_pass"):
-                self.assertEqual(sum(r[metric] for r in summary), (768 * 2 - 5) * 2)
-            self.assertEqual(len(read_rows(folder / "contrasts.jsonl")), 64 * 32)
-            self.assertEqual(sum(r["planned"] for r in summary), 768 * 4)
+            totals = [r for r in summary if r["breakdown"] == "all"]
+            self.assertEqual(len(totals), 16)
+            for method in ("direct", "webppl"):
+                self.assertEqual(sum(r[method]["evaluated"] for r in totals), 383)
+                self.assertEqual(sum(r[method]["final_accuracy"]["count"] for r in totals), 383)
+            self.assertEqual(len(read_rows(folder / "contrasts.jsonl")), 32 * 32)
+            evaluation = [r["bootstrap"] for r in totals if r["split"] == "evaluation"]
+            self.assertTrue(all(b["draws"] == 10000 and b["delta_pp"] == 0 for b in evaluation))
 
 
 if __name__ == "__main__":
