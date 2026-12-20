@@ -24,7 +24,7 @@ The 10-minute final presentation. This folder holds the deck, a template for the
 | 9 | Results 3: Texas Hold'em | empty |
 | 10 | Conclusion | empty, written last |
 | 11 | Ongoing work: playing real games | table waits for new runs |
-| 12 | Thanks and Q&A | done |
+| 12 | Thank you and Q&A | done |
 
 ## How to add your slides
 

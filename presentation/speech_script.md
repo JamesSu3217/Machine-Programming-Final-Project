@@ -69,6 +69,6 @@ We also tried Texas Hold'em, but it is harder to measure. It is a six-player tab
 
 So for now, Liar's Dice is our main game.
 
-## Slide 12 · Thanks and Q&A (about 5 s)
+## Slide 12 · Thank you and Q&A (about 5 s)
 
 Thank you. We are happy to take your questions.
