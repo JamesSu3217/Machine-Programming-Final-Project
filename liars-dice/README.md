@@ -1,5 +1,7 @@
 # Liar’s Dice · Direct answers vs WebPPL
 
+[Shared WebPPL repair metrics](REPAIR_METRICS.md) · [Three-model comparison](results/terra_72/README.md) · [Accuracy, tokens and cost chart](results/terra_72/comparison.svg) · [864 matched results](results/terra_72/matched.csv)
+
 ## Matched 72-question results
 
 Each row covers the same 72 questions. WebPPL scores show first and final correct counts. Token totals include repairs and count reasoning once within output.
@@ -8,12 +10,25 @@ Each row covers the same 72 questions. WebPPL scores show first and final correc
 |---|---|---:|---:|---:|---:|---:|
 | [Claude Sonnet 5.5](results/sonnet55_72/comparison.md) | Off | 35 | 67 → 67 | 0 | 150,595 | 133,700 |
 | Claude Sonnet 5.5 | On | 69 | 64 → 64 | 0 | 560,791 | 150,819 |
+| [GPT-6.1 Terra](results/terra_72/totals.csv) | Off | 11 | 31 → 32 | 3 | 41,868 | 82,875 |
+| GPT-6.1 Terra | On | 67 | 71 → 71 | 0 | 211,274 | 102,040 |
 | [DeepSeek V4.1 Flash](results/deepseek_72/comparison.md) | Off | 28 | 37 → 47 | 40 | 309,588 | 186,667 |
 | DeepSeek V4.1 Flash | On | 71 | 60 → 71 | 11 | 970,402 | 385,132 |
 
 See the [Sonnet repair audit](results/sonnet55_72/repair-audit/README.md), [DeepSeek analysis](results/deepseek_72/findings.md) and [DeepSeek attempt log](results/deepseek_72/attempts.csv). DeepSeek returned the model alias `deepseek-flash`. The [Sonnet prompt ablation](results/sonnet55_72/ablation24/comparison.md) reuses the first 24 questions and adds Enhanced WebPPL only for that subset.
 
-Run `python3 scripts/verify_results72.py` from this directory to check the published CSVs against the answer keys with the Python standard library. The full report builders require local API records under `runs/`. Raw responses, private caches and credentials are excluded from the repository.
+Run `python3 scripts/verify_results72.py` from this directory to check the Sonnet and DeepSeek CSVs against the answer keys with the Python standard library. The full report builders require local API records under `runs/`. Raw responses, private caches and credentials are excluded from the repository.
+
+## GLM-5.2 pilot · 12 questions only
+
+The pilot uses the same [12-question screen](results/terra_pilot/totals.csv) as GPT-6.1 Terra. The other 60 GLM questions are pending. Compare models on matched subsets only.
+
+| Thinking | Direct | Original WebPPL (first → final) | Repair calls | Direct tokens | WebPPL tokens |
+|---|---:|---:|---:|---:|---:|
+| Off | 5/12 | 2 → 3/12 | 12 | 26,576 | 36,813 |
+| On | 9/12 | 10 → 10/12 | 0 | 461,233 | 108,784 |
+
+Two Thinking On Direct answers reached the 64,000 output token limit without a final number. Both count as incorrect. The [pilot totals](results/glm_pilot/totals.csv) include repairs and an estimated CNY 16.80 in API usage. See the [case scores](results/glm_pilot/cases.csv) and [budget projections in CNY](results/glm_pilot/projections.csv). The projections are estimates, not billed amounts.
 
 ## Benchmark resources
 
