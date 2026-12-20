@@ -1,6 +1,10 @@
 # Texas Hold’em experiment
 
-How well does a model update its belief about an opponent's hidden cards after observing a bet? This pilot compares direct numerical answers with generated WebPPL on the same river positions. The scorer converts the estimated distribution to a call or fold decision. Planning, verification, tests and scoring run offline. Only the separate native runner with `--live` can send model requests.
+How well does a model update its belief about an opponent's hidden cards after observing a bet? We compare direct numerical answers with generated WebPPL on the same river positions. The scorer converts the estimated distribution to a call or fold decision. Planning, verification, tests and scoring run offline. Only the separate native runner with `--live` can send model requests.
+
+**Both evaluations are complete.** See the [comparative report](results/README.md), [six figures](results/figures/figures.pdf), [team comparison](results/team_comparison.csv) and [integration guide](results/INTEGRATION.md). The 720 original trials and 256 [style supplement](STYLES.md) trials are separate panels. Both exclude pilots. The P01 and P02–P16 commands below describe the original baseline.
+
+Verify the shareable data offline from the repository root with `python poker/results/summarize.py` and `python poker/results/integrate.py`. Rebuilding from the private archives uses `python -m poker.export_results`. Only figure generation requires extra Python packages.
 
 ## Run from the repository root
 
@@ -19,39 +23,58 @@ Each plan creates a new directory containing a protocol snapshot and a request m
 (Get-Content poker/runs/first-look/requests.jsonl -TotalCount 1 | ConvertFrom-Json).prompt
 ```
 
-## Team protocol
+## Protocol v3
 
-The [protocol](protocol.json) covers 48 cases × four models × two thinking modes × Direct and WebPPL × one sample. That gives 768 initial calls, or at most 1,536 calls with two repairs for every WebPPL response. Direct gets one attempt. Python only computes reference answers. Keep a three-sample follow-up separate. Each run pairs methods within a case before moving to the next mode.
+[Team alignment and metric mapping](PROTOCOL_V3.md#final-alignment-check) · [Pilot handoff](PROTOCOL_V3.md#pilot-handoff) · [Frozen configuration](protocol.json) · [Native providers](PROVIDERS.md)
 
-The primary measure for poker is the fraction of cases with valid strict output and total variation distance at most 0.001. This uses the distribution threshold from [Yibo's runner](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/ad6db0c/task1-textbook/schemeB-pilot/run_b.py) for both methods. One threshold applies to every policy. For a normalized distribution it bounds the error on any showdown event by 0.1 percentage point. At our largest bet the implied call value can differ by up to 0.3 chips. Call/fold accuracy alone would hide errors that leave a decision unchanged. Report first and final results, mean TV distance on valid pairs, decision accuracy and regret. Inspect generated programs separately for hardcoded answers or failure to condition. Numerical scoring does not prove a program implements the requested algorithm.
+P01 is development data. Its three policy questions yield 48 initial trials across four providers, two thinking settings, two methods and one sample. Evaluate P02–P16 separately (720 trials). A full plan contains 768 initial generations and allows at most 768 feedback generations. Transport retries also consume the HTTP allowance. Do not reuse v1/v2 runs for v3 collection.
 
-### Native run instructions
+- Direct may reason without code. Request at least eight decimals and a final line such as `FINAL ANSWER: {"win":0.25000000,"tie":0.15000000,"lose":0.60000000}`. Grade the last valid marked object, accepting variants such as `**FINAL ANSWER:**`, `**FINAL ANSWER**:`, `final answer ：` and bold JSON. Only unmarked replies can fall back to one unambiguous object. Duplicate keys fail. A correct Markdown answer earns numerical credit. The separate `format_compliant` flag tracks the requested plain-text final line and precision.
+- WebPPL gets the standard Liar’s Dice primer and a read-only-by-convention `hands` array with exactly the public table fields. Ask for a zero-argument `var model = function() { ... };` sampling the hidden hand, conditioning on the observed bet and returning one of `"win"`, `"tie"` or `"lose"`. Take the last fenced definition, then the last complete block, then raw code when unfenced. Preserve helpers. The isolated harness enumerates once, exponentiates support log scores and fills absent labels with zero. Extra output or unexpected labels fail.
+- Both methods require three finite numbers in [0,1] summing to one within 0.000001. Grade extractable truncated replies normally and record truncation separately. The primary check is total variation distance ≤ 0.001. Secondary checks require all three components within 0.000001 absolute error or within `max(0.0005, 0.02 × target)` respectively.
+- Only a failed WebPPL execution or format failure can receive feedback. Return the previous reply and a short sanitized diagnostic, up to twice. Stop on the first valid distribution, even if wrong. Direct gets one generation. No targets, grades or raw traces enter feedback.
 
-Use a fresh plan for each pilot or full run. Old previews with unresolved routes are for offline use only. See [provider options and costs](PROVIDERS.md) before paying. A pilot on P01 includes three policies, both thinking modes and both methods for each model, or 12 initial calls per model. P01 is part of the full snapshot. If the pilot informs design changes, disclose it and keep it out of a held-out analysis.
+## Docker and offline verification
 
-1. Set only the required environment variables from [.env.example](.env.example) in the process or an ignored `poker/.env` with simple `NAME=value` lines. Process variables win. Pair GLM credentials with the corresponding native URL. The runner ignores AWS and gateway fields. Never put secrets in protocol files or logs.
-2. Use Docker with Linux containers. Build once from the narrow context below. The image receives the two public dependency files. Each execution uses a fresh non-root container with no host mounts, no network, a read-only root, bounded temporary storage and a 60-second program timeout. Keep the engine patched and use a dedicated disposable environment for untrusted code. There is no host execution fallback.
-3. From the repository root, run these checks without spending credits.
-
-```powershell
-docker build -t poker-webppl:0.9.15 poker
-python -m poker.isolated
-python -m poker.run poker/runs/first-look --model deepseek
-```
-
-With Docker Engine installed inside WSL Ubuntu, run the build and Python in that same distro. From PowerShell at the repository root, use `wsl.exe -d Ubuntu -- docker build -t poker-webppl:0.9.15 poker` for the build and `wsl.exe -d Ubuntu -- python3 -m poker.isolated` for preflight. The optional `wsl.exe -d Ubuntu -- python3 -m poker.check_docker` runs all 48 reference programs through the same container settings as generated submissions, plus failure cases. It needs the built image and no API credentials. Use the same WSL Python prefix for the runner.
-
-4. After approving costs, the following **billable** command allows up to four new calls. It stops at that limit even in the middle of a repair. Inspect the returned model, stop reasons, usage and billing. Confirm the intended reasoning modes before expanding. Repeat to resume. Available names are `claude`, `gpt`, `deepseek` and `glm`.
+Run Python and Docker together inside Ubuntu WSL from the checkout root. Build once if the image is missing. The v2 image remains compatible because v3 supplies its harness on stdin. The narrow Docker build context contains only dependency files. Each execution runs in a fresh non-root container with no host mounts, network disabled, a read-only root, dropped capabilities, bounded CPU, memory, PIDs, temporary storage and output. The program limit is 60 seconds. A separate Docker client timeout signals an infrastructure failure. Never run model source on the host.
 
 ```powershell
-python -m poker.run poker/runs/first-look --model deepseek --live --max-calls 4
+wsl.exe -d Ubuntu -- docker build -t poker-webppl:0.9.15-v2 poker
+wsl.exe -d Ubuntu -- python3 -m unittest discover -s poker -t . -b
+wsl.exe -d Ubuntu -- python3 -m poker.isolated
+wsl.exe -d Ubuntu -- python3 -m poker.check_docker
+wsl.exe -d Ubuntu -- python3 -m poker.check_docker --timeout-test
+wsl.exe -d Ubuntu -- python3 -m poker.check_docker --synthetic
 ```
 
-The limit applies per invocation and includes repairs. It does not cap dollars. Set spending limits at the provider where possible. Use one writer per directory. A live run checks Docker before reading the selected credentials. It rejects changes to the plan, redirects and unsupported GLM hosts. A transport failure stops the command and leaves an entry in `failures.jsonl`. Check provider charges before resuming because timeouts can be billed. Clear a stale `writer.lock` only after confirming no runner is active.
+The synthetic test runs a temporary P01 plan with mocked providers, real Docker, four forced repairs, two resumes and 48 counterfactual replays. If both original local archives are present, `python3 -m poker.check_docker --archives poker/runs` compares all saved v1/v2 grades, checks Direct extraction, replays the six initial Claude programs with their original output contract and checks the nine original DeepSeek errors. The historical scorer keeps the old prompts, strict/recovered extraction and one-based team sample numbering. Keep the archives unchanged.
 
-Each successful reply is journaled in `calls.jsonl` before execution. Resume reuses saved replies. `responses.jsonl` contains score inputs. The repair conversation includes the original prompt, previous code and a failure category. Execution, missing output and invalid format can trigger repair. A parseable wrong distribution never does. Unlike the textbook timeout policy, this runner avoids automatic transport retries. Truncations are recorded separately. Missing and pending rows indicate an incomplete run. Check for both before reporting accuracy.
+## Planning and collection
 
-`team.jsonl` contains one row per planned request with a textbook-style model alias, problem, sample, mode, first and final grades, and per-attempt metadata when available. Poker sample numbering starts at 1. For a split run, combine disjoint model logs by request ID and attempt, checking the plan and prompt hashes first. Keep raw provider replies local. Review exported metadata before sharing. All files under `poker/runs/` are ignored.
+Create a fresh plan once. The following commands are offline. Skip the first line when resuming an existing plan.
+
+```powershell
+wsl.exe -d Ubuntu -- python3 -m poker plan poker/runs/full-v3
+wsl.exe -d Ubuntu -- python3 -m poker.run poker/runs/full-v3 --model all --position P01
+```
+
+After approval, supply native credentials from [.env.example](.env.example) in the process or ignored `poker/.env`. Process variables win. GLM needs the native base URL corresponding to its key. No redirects or gateway fallback. The next example is **billable** and scoped to P01. The four pools start at Claude 2, GPT 2, DeepSeek 4 and GLM 3, shared across thinking settings. Each trial processes its feedback sequentially. Use `--workers 1` for serial collection per provider or lower `--docker-jobs` from two.
+
+```powershell
+wsl.exe -d Ubuntu -- python3 -m poker.run poker/runs/full-v3 --model all --position P01 --live --max-calls 96 --per-provider 24
+```
+
+Choose `--model claude,gpt` or another subset to restrict providers. `--position evaluation` selects P02–P16. Omitting the position selects the entire manifest. HTTP caps are per invocation and include in-flight, feedback and failed requests. A cap can interrupt a trial. Resume with the same plan and a newly approved allowance. A rate limit reduces that provider's concurrency. Transient errors and rate limits get up to two unchanged retries per invocation with backoff. Funds, authentication and non-retryable request errors pause that provider. Transport events never consume a program attempt. Check provider billing after ambiguous failures.
+
+### Currency estimates
+
+Optionally pass `--budgets poker/budgets.local.json`. A file can contain e.g. `{"claude":{"account":"shared","limit":2},"glm":{"account":"personal","limit":10}}`. These illustrative values use USD and CNY respectively. Use nonsecret account labels. Omitted providers have no currency limit. Repeat limits on resume. The runner checks cumulative estimates within this directory and reserves a conservative input estimate (serialized request bytes plus 256) and the full output allowance before dispatch. A large thinking request can therefore be skipped even when its typical cost would fit. Provider charges and balances remain authoritative. No balance is queried.
+
+[Rate assumptions](accounting.py) use the saved P01 estimates, with peak DeepSeek CNY rates and the higher Claude cache write tier. Update `currency` and `rates` in the provider entry for other billing schedules. Rates are per million tokens in the order uncached input, cache read, cache write, output. International GLM requires explicit currency and rates. One provider uses one account label and currency per plan. Rates and limits accompany each reservation. `spending.jsonl` reports estimated and unresolved amounts in billionths of that currency. Missing usage and possibly billed transport failures retain their allowance separately. Estimates do not account for other users, other runs or pricing changes.
+
+### Recovery
+
+Use one writer per plan. `reservations.jsonl` records the request identity and allowance before sending. `calls.jsonl` records the raw reply before execution. `responses.jsonl` stores extracted source, local bounded traces, timings and sanitized feedback. `failures.jsonl` records transport events separately. Only resume after verifying a stale `writer.lock` has no active owner. A reservation with no reply or failure may have been billed. Check the dashboard before using `--retry-uncertain` to allow another request. The original uncertain allowance stays recorded. Saved replies are reused without another generation. Incompatible manifests, altered journals and mismatched endpoints are rejected. Keep `runs/`, credentials, traces and raw replies local.
 
 ## Cases and reference answers
 
@@ -67,7 +90,7 @@ Each of 16 distinct boards yields three cases. We hold the visible state, candid
 
 The candidate tables supply the opponent's category and hero's showdown result for each hypothetical hand to every method. These are deliberate helpers for testing conditional probability. There is no realized opponent hand in the prompt. These tasks do not measure unaided card ranking, full-game strategy or imitation of PokerBench's action labels.
 
-The [generator](benchmark.py) orders river rows and legal hands by deterministic SHA-256 keys, selects distinct boards and constructs ranges with 6, 8, 10 or 12 alternatives. It varies the win/loss mix, includes ties in six positions, alternates uniform and unequal weights, and cycles the bet size. Range size and weighting are coupled in this pilot. Avoid interpreting their effects independently. No test split has been frozen. Keep all variants of a position together in any future split.
+The [generator](benchmark.py) orders river rows and legal hands by deterministic SHA-256 keys, selects distinct boards and constructs ranges with 6, 8, 10 or 12 alternatives. It varies the win/loss mix, includes ties in six positions, alternates uniform and unequal weights, and cycles the bet size. Range size and weighting are coupled in this pilot. Avoid interpreting their effects independently. P01 is the development position. P02–P16 form the held-out split, with all policy variants kept together.
 
 The Python oracle normalizes prior weight times likelihood using exact fractions. The [WebPPL reference](reference.wppl) independently enumerates prior tickets and conditions on a sampled bet. Both use the same showdown helpers, checked with the two hand evaluators in [the feasibility pilot](../Feasibility/pilot.py). The verification tolerance of 1e-10 checks numerical agreement only.
 
@@ -96,22 +119,17 @@ python -m poker build
 
 The first command compares the CSV extraction to the snapshot. The second intentionally rewrites the three data files. The design follows the [Liar’s Dice experiment](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/5caafc7/liars-dice/EXPERIMENTS.md) and draws native parameter previews from the [textbook configurations](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/ad6db0c/task1-textbook/pilot/models.json).
 
-## Score offline records
-
-Use a JSONL file with one record per model attempt. The following fabricated example illustrates the format.
-
-```json
-{"request_id":"P01-random/GPT-6.1 Terra/off/direct/1","attempt":1,"status":"ok","text":"{\"win\":0.33,\"tie\":0.17,\"lose\":0.5}"}
-```
-
-For Direct, text contains the final model answer. For WebPPL or Python, supply captured stdout from an isolated execution environment with one `RESULT_JSON:` line. This scorer never runs submitted code. Record failures as syntax, runtime, timeout, missing_output, invalid_output, api_error or truncated. A missing record is counted separately. Keep transport retries separate from model repair attempts. Execution feedback must exclude the oracle and numerical correctness. The repair helper emits only an error category.
+## Scoring and supplementary analysis
 
 ```powershell
-python -m poker score poker/runs/first-look poker/runs/first-look/responses.jsonl
+wsl.exe -d Ubuntu -- python3 -m poker score poker/runs/full-v3 poker/runs/full-v3/responses.jsonl
+wsl.exe -d Ubuntu -- python3 -m poker.semantic poker/runs/full-v3 --split pilot
 ```
 
-Alongside the team export, scoring produces the following files in that plan directory.
+The scorer never executes programs. For external attempts, use a separate fresh plan and a different input filename with JSONL fields `request_id`, `attempt` (one-based), `status` and `text`. Supply Direct text or a single `RESULT_JSON:` distribution from a trusted isolated harness. External records without usage produce unknown token totals.
 
-- `scores.jsonl` records validity, total variation distance (half the sum of absolute probability errors), implied action, regret in chips and absolute call-value error. The primary flag is `tvd_pass`. Two secondary checks apply to all three components. One uses absolute error at most 1e-6. The other uses the larger of 0.0005 and 2% of each target.
-- `summary.jsonl` gives counts out of all planned requests, failure categories, valid-only means and matched Direct/WebPPL means. Strict parsing allows bare or fenced JSON. Recovered parsing also permits prose around one unambiguous object. Invalid outputs count against accuracy and are omitted from continuous error means. The two parsing views and first/final views reuse the same responses. Do not add their counts together.
-- `contrasts.jsonl` compares posterior shifts from random betting within each position and records missing pairs. The test suite uses temporary synthetic data to exercise the whole scoring path. No simulated scores are experiment results.
+- `team.jsonl` contains one row per planned trial with identity, split, controls, grade history, usage, actual reasoning tokens where available, transport events, API latency, queue delays and Docker timing. Team sample equals the manifest sample minus one. `scores.jsonl` contains first and final grades. `contrasts.jsonl` compares policy shifts within positions.
+- `summary.jsonl` pairs the methods within question and sample by split, provider and thinking mode. Use `breakdown=all` for overall results. Policy and range-size rows reuse the same trials. Report coverage first. Missing, pending and unresolved trials are excluded from rates. Exhausted failures count against accuracy. Continuous errors and regret are averaged over valid outputs and separately over matched valid pairs. Null rates mean N/A.
+- First and final accuracy and WebPPL first execution success use evaluated trials. Recovery uses trials that received feedback. Repair overhead includes every feedback generation in evaluated trials, even unsuccessful ones. No repairs gives zero overhead and undefined recovery. Missing usage yields unknown totals and a count. Direct repair and execution metrics are N/A. For partial runs consult the spending ledger for all charges, including unfinished trials.
+- Complete held-out pairs get a 95% percentile interval for final WebPPL minus Direct accuracy in percentage points. The 10,000 bootstrap draws use seed 72 and resample all 15 positions with replacement, retaining each position's three policies.
+- The separate semantic command executes valid WebPPL programs mentioning `hands` in Docker. It reverses the hand order and separately triples the first weight, recomputing the oracle for each edit. `diagnostics-*.jsonl` reports coverage, execution failures and numerical mismatches separately. Mentioning the variable is a heuristic. A mismatch suggests a modeling or indexing issue and warrants inspection. Passing these checks cannot prove the program followed the required algorithm. Official scores are never edited.
