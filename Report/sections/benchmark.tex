@@ -5,43 +5,27 @@ All families follow three design rules.
 Every prompt states every probability, independence assumption and behavioral policy needed to define a unique posterior.
 Every reference answer is computed twice, in Python with exact rational arithmetic and by a hand-written WebPPL program under exact enumeration, and the two must agree.
 Related questions come in matched variants that change one factor, such as the opponent's policy or the problem size.
-Table~\ref{tab:benchmark} summarizes the families, and Appendices~\ref{app:construction} and~\ref{app:questions} give the details.
+Figure~\ref{fig:tasks} shows the families, Table~\ref{tab:benchmark} in the appendix summarizes them, and Appendices~\ref{app:construction} and~\ref{app:questions} give the details.
 
-\begin{table}[t]
-  \caption{\textbf{Benchmark summary.} Trials are counted per model and thinking setting and per method. Tolerance $\tau(p)=\max(0.0005,\,0.02p)$ on the queried probability $p$; TVD is total variation distance over the three showdown outcomes.}
-  \label{tab:benchmark}
+\begin{figure}[t]
   \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lllll@{}}
-    \toprule
-    & \textbf{Textbook} & \textbf{Liar's Dice} & \textbf{Hold'em river} & \textbf{Hold'em two-street} \\
-    \midrule
-    Questions (trials) & 154 (362) & 72 (72) & 45 (45) & 16 (16) \\
-    Independent units & 77 seeds & 34 positions & 15 boards & 8 boards \\
-    Hidden structure & \makecell[l]{BNs, nested agents,\\Markov chains} & \makecell[l]{dice; bidder type;\\noisy sensors} & \makecell[l]{opponent hand\\(6--12 candidates)} & \makecell[l]{hand; persistent\\or redrawn style} \\
-    Evidence varied by & tier T1--T4 & policy, family & policy & persistence \\
-    Answer & one probability & one probability & win/tie/lose & win/tie/lose \\
-    Correct if & error $\le\tau(p)$ & error $\le\tau(p)$ & TVD $\le 0.001$ & TVD $\le 0.001$ \\
-    Decision scored & --- & accept / challenge & call / fold & call / fold \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+  \includegraphics[width=\textwidth]{figures/fig2_tasks.pdf}
+  \caption{\textbf{Three task families in which evidence must be read through the process that produced it.} (a) Textbook problems by category and tier; each square is one problem. (b, c) One benchmark position from each game. Dashed outlines are the beliefs before the bid or bet, and solid bars are the exact posterior when the opponent acts on their private hand. The rows below show how the same observation supports a different answer, and in (c) a different action, when only the opponent's policy changes.}
+  \label{fig:tasks}
+\end{figure}
 
 \paragraph{Textbook problems.}
 We drew 77 seed problems by fixed rules from \emph{Probabilistic Models of Cognition}~\citep{goodman2016probmods}, \emph{Modeling Agents with Probabilistic Programs}~\citep{evans2017agentmodels}, \emph{Probabilistic Language Understanding}~\citep{scontras2018problang}, forestdb~\citep{forestdb}, Grinstead and Snell~\citep{grinstead1997introduction} and the bnlearn repository~\citep{scutari2010learning}.
 Each seed became two problems with new numbers and a new story, giving 154 problems in three categories: \emph{compute} (58, Bayesian networks and urn problems), \emph{nested} (70, agents reasoning about agents, including rational speech acts~\citep{frank2012predicting,goodman2016pragmatic}) and \emph{process} (26, Markov chains and random walks).
-Writer models rotated over six families, and two models from other families checked every text.
 Tiers T1 and T2 (26 and 24 problems) keep the textbook scale; T3 and T4 (60 and 44) are scaled up and split by a measure of hand-computation load.
 Tiers and problems were frozen before any tested model saw them.
 
 \paragraph{Liar's Dice.}
 The observer sees their own dice; the bidder holds four or five hidden dice and emits a fixed claim, such as ``at least three sixes across both hands'', with a probability that depends on what the bidder knows.
-The question asks for the probability that the claim is true given the observed bid.
+The question asks for the probability that the claim is true given the bid.
 A \emph{random} bidder bids with probability $\nicefrac12$ regardless of the dice; a \emph{truth-dependent} bidder bids with probability 1 if the claim is true and 0.3 otherwise; and a \emph{private-hand} bidder bids with probability 0.1, 0.4, 0.8 or 1 depending only on the number $K$ of target faces in their own hand, so the observer must attribute $K$ to the right player.
-The 72 questions fall into eight families.
-Four add one element at a time: a single bid (T1, 3 questions), a noisy sensor report (T2, 15), several bids on one roll (T3, 6), and a bidder whose hidden type must be inferred from past rounds (T4, 6).
-The other four combine a type history with several bids on the current roll: \emph{joint} (6), \emph{nested} (12, two thresholds for the same face), \emph{sensor} (12, a noisy report of the hidden sum) and \emph{dual} (12, two bidders of independent types).
+Four question families add one element at a time: a single bid (T1), a noisy sensor report (T2), several bids on one roll (T3), and a bidder whose hidden type must be inferred from past rounds (T4).
+The other four combine a type history with several bids on the current roll: \emph{joint}, \emph{nested} (two thresholds for the same face), \emph{sensor} (a noisy report of the hidden sum) and \emph{dual} (two bidders of independent types).
 The implied action is to accept the claim if the posterior is at least $\nicefrac12$ and to challenge it otherwise, with payoffs $\pm1$.
 
 \paragraph{Texas Hold'em.}

@@ -117,6 +117,16 @@ GLM-5.2 & off & 16 & 18.8 & 37.5 & 56.2 & 43.8 & 3/9 & $+37.5\;[18.8, 62.5]$ & 1
   \end{tabular}
 \end{table}
 
+\section{Liar's Dice predictions}
+\label{app:dice-scatter}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figA1_dice_scatter.pdf}
+  \caption{\textbf{Liar's Dice predictions against the exact posterior}, pooled over four models (288 per panel). Points on the diagonal are accurate; points in the shaded quadrants imply the wrong accept/challenge decision. Without thinking, direct answers scatter around the diagonal; programs either hit it or fail in structured ways, and the rows at 0 and 1 are programs that return a degenerate probability. With thinking on, both methods are accurate; the remaining WebPPL errors are mostly degenerate GLM programs (top) and Claude programs that ignore the information in the bid (below the diagonal).}
+  \label{fig:dice-scatter}
+\end{figure}
+
 \section{Agreement between the two routes}
 \label{app:agreement}
 
@@ -184,6 +194,30 @@ We therefore allowed step-by-step reasoning in every direct prompt of the main s
   \end{tabular}
 \end{table}
 
+\section{Benchmark summary}
+\label{app:benchmark}
+
+\begin{table}[h]
+  \caption{\textbf{Benchmark summary.} Trials are counted per model and thinking setting and per method. Tolerance $\tau(p)=\max(0.0005,\,0.02p)$ on the queried probability $p$; TVD is total variation distance over the three showdown outcomes.}
+  \label{tab:benchmark}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    & \textbf{Textbook} & \textbf{Liar's Dice} & \textbf{Hold'em river} & \textbf{Hold'em two-street} \\
+    \midrule
+    Questions (trials) & 154 (362) & 72 (72) & 45 (45) & 16 (16) \\
+    Independent units & 77 seeds & 34 positions & 15 boards & 8 boards \\
+    Hidden structure & \makecell[l]{BNs, nested agents,\\Markov chains} & \makecell[l]{dice; bidder type;\\noisy sensors} & \makecell[l]{opponent hand\\(6--12 candidates)} & \makecell[l]{hand; persistent\\or redrawn style} \\
+    Evidence varied by & tier T1--T4 & policy, family & policy & persistence \\
+    Answer & one probability & one probability & win/tie/lose & win/tie/lose \\
+    Correct if & error $\le\tau(p)$ & error $\le\tau(p)$ & TVD $\le 0.001$ & TVD $\le 0.001$ \\
+    Decision scored & --- & accept / challenge & call / fold & call / fold \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Textbook construction details}
 \label{app:construction}
 
@@ -211,6 +245,9 @@ For a single bid with $n$ hidden dice, $m$ known matches, a threshold $q$ and a 
 \end{equation}
 and sums over bidder types and sensor outcomes in the same way when a question includes them.
 An independent WebPPL enumeration confirms every answer to within $10^{-9}$.
+
+\paragraph{Liar's Dice families.}
+The question counts are 3 (T1), 15 (T2), 6 (T3), 6 (T4), 6 (joint) and 12 each (nested, sensor and dual).
 
 \paragraph{Liar's Dice design checks.}
 In the nested, sensor and dual blocks, half of the targets lie on either side of 0.5, and paired questions differ in exactly one observation that moves the posterior by at least 0.065.
@@ -289,7 +326,7 @@ corrected program in exactly one code block: ```javascript ... ```
 \section{The misattribution error}
 \label{app:misattribution}
 
-The listing below is a schematic of the error behind 11 of Claude's 13 silently wrong Liar's Dice programs, written by us to illustrate the pattern on the question in Figure~\ref{fig:overview}; it is not a verbatim model output.
+The listing below is a schematic of the error behind 11 of Claude's 13 silently wrong Liar's Dice programs, written by us to illustrate the pattern on the question in Figure~\ref{fig:tasks}b; it is not a verbatim model output.
 Under the private-hand policy, the bid probability depends on the bidder's count $K$.
 The erroneous programs compute that count from the observer's known dice, which do not vary across executions, so the \texttt{observe} statement multiplies every execution by the same constant and the posterior equals the prior (0.196 instead of 0.4495).
 
@@ -313,4 +350,4 @@ WebPPL is released under the MIT license.
 The PokerBench dataset card lists Apache-2.0; we reuse only hero cards and boards from its test split.
 Grinstead and Snell's book is distributed under the GNU Free Documentation License.
 \emph{Probabilistic Models of Cognition}, \emph{Modeling Agents with Probabilistic Programs} and \emph{Probabilistic Language Understanding} state no license; our problems are rewritten with new numbers and stories and cite their sources, and we will ask the authors before any public release of the problem texts.
-We release generated questions, exact answers, reference programs and scored records, but not raw model responses.
+We release generated questions, exact answers, reference programs and scored records, but not raw model responses, apart from the excerpts in Figure~\ref{fig:overview}.
