@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liar’s Dice | Sonnet 5.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#182e33;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:0 auto;padding:42px 24px}header{border-top:5px solid #193a43;padding:16px 0}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;letter-spacing:-.04em;margin:12px 0}h2{font-size:22px;margin:28px 0 8px;letter-spacing:-.02em}p{margin:5px 0;color:#486168}small,.tag{font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}section{padding:16px 20px;border:1px solid #d7dfda;border-radius:12px;background:white;overflow:auto;margin-top:12px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}button,select{font:inherit;border-radius:7px;border:1px solid #bccac7;padding:6px 12px;background:white;color:inherit;cursor:pointer}button[aria-pressed=true]{color:white;background:#193a43;border-color:#193a43}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:10px 9px;border-bottom:1px solid #e1e7e4;text-align:right}th{font-size:12px;color:#475f62}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}tr:hover td{background:#f1f8f6}.bar{min-width:128px;background:#edf1ef;position:relative;height:31px;border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:#bbd5f2}.bar.wp b{background:#a5e1cd}.bar span{position:absolute;inset:4px 9px;font-weight:600}.legend{display:flex;gap:20px;font-size:13px;margin:10px 0}.legend span:before{display:inline-block;content:'';background:#a5e1cd;width:12px;height:12px;margin-right:6px;border-radius:2px}.legend span:first-child:before{background:#bbd5f2}.bad{color:#a23b1f;font-weight:650;background:#fff3ec}label{margin-left:auto}footer{font-size:13px;margin:25px 0}#questions td{font-size:13px} @media print{button,select,label{display:none}body{background:white}main{padding:0}section{overflow:visible;padding:0;border:0}*{print-color-adjust:exact}tr{break-inside:avoid}td,th{padding:5px}.bar{min-width:94px}}
+</style>
+<main>
+<header><div class="tag">Machine programming &nbsp; / &nbsp; Liar’s Dice &nbsp; / &nbsp; Sonnet 5.5</div>
+<h1>Accuracy and token use</h1><p>72 questions · 34 positions · Anthropic Messages API · Original WebPPL prompt</p></header>
+<div class="controls" id="cohorts"></div>
+<section><table id="totals"></table></section>
+<h2>How do the question families differ?</h2>
+<div class="controls" id="metrics"></div>
+<div class="legend"><span>Direct</span><span>Original WebPPL</span></div>
+<section><table id="tiers"></table><p id="note"></p></section>
+<h2>Inspect individual questions</h2>
+<div class="controls"><select id="family" aria-label="Question family"></select><label><input id="miss" type="checkbox"> Only questions with a miss</label></div>
+<section><table id="questions"></table></section>
+<footer><p>Each cell shows a predicted probability. × indicates an error. Hover over a prediction for token counts and stop reason.</p><p>The numeric tolerance is max(0.0005, 0.02 × target). Missing answers fail. Thinking tokens are part of output. All totals include repairs. Off uses between_tools with medium effort and a 16k cap. On uses adaptive thinking with a 64k cap.</p><p>Each configuration was sampled once. Cases within a position share evidence. Tier labels describe mechanisms, not measured difficulty ranks.</p></footer>
+</main>
+<script>
+const data=__DATA__, order=['T1','T2','T3','T4','joint','nested','sensor','dual'];
+const labels=['Off · Direct','Off · WebPPL','On · Direct','On · WebPPL'];
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), sum=(g,k)=>g.reduce((s,r)=>s+r[k],0);
+const group=g=>labels.map((_,i)=>g.filter(r=>2*Number(r.setting==='On')+Number(r.method!=='Direct')===i));
+const th=arr=>'<thead><tr>'+arr.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead>';
+const tr=arr=>'<tr>'+arr.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+let cohort='All 72', metric='Accuracy';
+function buttons(id,opts,now,choose){
+ el(id).innerHTML=opts.map(v=>'<button aria-pressed="'+(v===now)+'">'+v+'</button>').join('');
+ Array.from(el(id).children).forEach((b,i)=>b.onclick=()=>{choose(opts[i]);draw()});
+}
+function draw(){
+ buttons('cohorts',['All 72','Final 24','Pilot 12','Remaining 36','New advanced 36'],cohort,v=>{cohort=v;el('family').value='All families'});
+ buttons('metrics',['Accuracy','Mean tokens','Mean thinking tokens'],metric,v=>metric=v);
+ const rows=data.filter(x=>cohort==='All 72'||(cohort==='New advanced 36'?order.slice(5).includes(x.tier):x.cohort===cohort));
+ el('totals').innerHTML=th(['Condition','Correct','Accuracy','Input','Output','Thinking','Total','Mean'])+group(rows).map((g,i)=>tr([labels[i],sum(g,'correct')+'/'+g.length,(100*sum(g,'correct')/g.length).toFixed(1)+'%',...['input','output','thinking','total'].map(k=>fmt(sum(g,k))),fmt(Math.round(sum(g,'total')/g.length))])).join('');
+ const levels=order.filter(k=>rows.some(r=>r.tier===k)), acc=metric==='Accuracy';
+ const vals=levels.map(k=>group(rows.filter(r=>r.tier===k)).map(g=>[sum(g,acc?'correct':metric==='Mean tokens'?'total':'thinking')/g.length,g.length]));
+ const max=acc?1:Math.max(1,...vals.flat().map(x=>x[0]));
+ el('tiers').innerHTML=th(['Family',...labels])+vals.map((gs,i)=>tr([levels[i],...gs.map(([v,n],j)=>'<div class="bar '+(j%2?'wp':'')+'"><b style="width:'+100*v/max+'%"></b><span>'+(acc?Math.round(v*n)+'/'+n:fmt(Math.round(v)))+'</span></div>')])).join('');
+ el('note').textContent=acc?'Bar length shows the fraction correct.':'All bars use the same scale across the selected questions.';
+ const selected=el('family').value;
+ el('family').innerHTML=['All families',...levels].map(k=>'<option>'+k+'</option>').join('');
+ if(levels.includes(selected))el('family').value=selected;
+ const view=rows.filter(x=>el('family').value==='All families'||el('family').value===x.tier);
+ const numbers=Array.from(new Set(view.map(x=>x.number))).sort((a,b)=>a-b);
+ el('questions').innerHTML=th(['Question','Target',...labels])+numbers.map(n=>{
+ const g=group(view.filter(x=>x.number===n)).map(a=>a[0]);
+ if(el('miss').checked&&g.every(r=>r.correct))return '';
+ return '<tr><td>'+n+' · '+g[0].case+'</td><td>'+g[0].target.toFixed(5)+'</td>'+g.map(r=>'<td title="'+fmt(r.total)+' tokens · '+r.stop_reason+'" class="'+(r.correct?'':'bad')+'">'+(r.prediction===null?'Missing':r.prediction.toFixed(5))+(r.correct?'':' ×')+'</td>').join('')+'</tr>';
+ }).join('');
+}
+el('family').onchange=draw;el('miss').onchange=draw;draw();
+</script>
+</html>
