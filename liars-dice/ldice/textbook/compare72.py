@@ -69,7 +69,7 @@ def collect(model):
                 if folder not in caches:
                     records = [read(f) for f in (folder/'cache').glob('*.json')]
                     caches[folder] = {(x['called_at'],x['text']):x for x in records}
-                assert r['prompt']==prompt_for(c,mode,False)[1] and r['problem']==c['id']
+                assert r['prompt']==prompt_for(c,mode)[1] and r['problem']==c['id']
                 assert r['thinking']==state and r['mode']==mode
                 target = exact(c)['posterior']
                 a = r['attempts']

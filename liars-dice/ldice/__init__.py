@@ -1,1 +1,1 @@
-"""Minimal single-bid Liar's Dice inference benchmark."""
+"""Liar’s Dice probability benchmark and exact inference tools."""

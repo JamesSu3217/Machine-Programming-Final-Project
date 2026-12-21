@@ -35,24 +35,6 @@ We observed that this candidate bid WAS emitted. Condition on this observation. 
 Infer the probability that this same claim is true after observing the bid.
 """
 
-def build_prompt(c, method="webppl"):
-    if c.get('difficulty') in ('T3', 'T4', 'joint', 'nested', 'sensor', 'dual'):
-        raise ValueError("Advanced cases require the textbook runner")
-    if method == "direct":
-        return ("This is a simplified single-bid Liar's Dice inference task, not full gameplay.\n"
-                + scenario(c)
-                + 'Return only one JSON object with exactly the key "probability" and a numeric value '
-                  'between 0 and 1. Give your probability directly; do not output code, '
-                  'a percentage, a fraction, or an explanation.\n')
-    if method != "webppl":
-        raise ValueError(f"Unknown method: {method}")
-    return ("Write only executable WebPPL source (no prose). This is a simplified single-bid Liar's Dice inference task, not full gameplay.\n" + scenario(c) + f"""Use Infer({{method:'enumerate', model:function(){{ ... }}}}) returning the Boolean claim; represent each hidden die explicitly (uniformDraw([1,2,3,4,5,6]) or equivalent).
-Condition using observe(Bernoulli({{p: likelihood}}), true) or factor(Math.log(likelihood)). Use WebPPL functional style, var, map/repeat/filter/reduce; no mutable assignments or loops.
-After inference, print exactly one result line using:
-console.log('RESULT_JSON:' + JSON.stringify({{probability: Math.exp(dist.score(true))}}));
-where dist is your inferred Boolean distribution. No imports, file operations, or external packages. Do not hardcode a computed answer.
-""")
-
 def _reference_function(c):
     # Enumerates concrete dice, independently of the oracle's binomial formula.
     own = c['own_dice'].count(c['face'])
@@ -85,12 +67,3 @@ def reference_model(c):
 
 def bid_model(c):
     return 'var model = ' + _reference_function(c) + ';\n'
-
-def reference_program(c):
-    if c.get('difficulty') in ('T3', 'T4', 'joint', 'nested', 'sensor', 'dual'):
-        raise ValueError("Advanced cases require the textbook runner")
-    if 'signal' in c:
-        raise ValueError("V3 requires the textbook runner")
-    return "var dist = Infer({method: 'enumerate', model: " + _reference_function(c) + """});
-console.log('RESULT_JSON:' + JSON.stringify({probability: Math.exp(dist.score(true))}));
-"""

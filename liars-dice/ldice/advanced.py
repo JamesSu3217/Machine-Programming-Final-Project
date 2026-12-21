@@ -5,39 +5,8 @@ from math import comb, prod
 
 from .challenge import POLICIES
 
-# Each offer is (face, minimum combined count, emitted).
-SEQUENCES = [
-    ([5, 3], 4, [(3, 3, True), (5, 2, True)]),
-    ([2, 6], 4, [(2, 2, True), (4, 2, False), (2, 3, True)]),
-    ([1, 4], 5, [(3, 1, False), (6, 2, True), (4, 3, True)]),
-]
 # Prior, true-bid rate, false-bid rate in percent.
 TYPES = [(40, 90, 5), (35, 95, 30), (25, 95, 75)]
-# Each historical record gives a pre-action truth probability (%) and action.
-# The paired records change only the first action.
-HISTORIES = [
-    ([2, 5], 4, 5, 3, [(0, False), (100, True), (0, False)]),
-    ([4, 6], 5, 4, 3, [(0, False), (35, True), (100, False), (0, False)]),
-    ([3, 3], 4, 1, 2, [(0, False), (20, False), (65, True), (0, False)]),
-]
-
-
-def candidates():
-    for i, (own, n, offers) in enumerate(SEQUENCES, 1):
-        face, quantity, _ = offers[-1]
-        for policy in POLICIES:
-            yield dict(id=f'T3_{i:02}_{policy}', position_id=f'T3_{i:02}', difficulty='T3',
-                       condition=policy, own_dice=own, hidden_dice=n, face=face, quantity=quantity,
-                       bid_observed=True, split='pilot' if i == 1 else 'reserve',
-                       offers=[list(x) for x in offers])
-    for i, (own, n, face, quantity, history) in enumerate(HISTORIES, 1):
-        for action in (False, True):
-            records = [(0, action), *history[1:]]
-            yield dict(id=f'T4_{i:02}_{int(action)}', position_id=f'T4_{i:02}', difficulty='T4',
-                       condition='latent', own_dice=own, hidden_dice=n, face=face, quantity=quantity,
-                       bid_observed=True, split='pilot' if i == 1 else 'reserve',
-                       history=[list(x) for x in records])
-
 
 RULES = {
     'nonadversarial': 'Each emission probability is 0.5 regardless of the dice.',

@@ -27,7 +27,7 @@ def collect():
         source='pilot' if c['id'] in pilot else 'batch3'
         folder=PILOT if source=='pilot' else OUT
         r=read(folder/f"glm-think_{c['id']}_repair.json")
-        system,prompt=prompt_for(c,'repair',False)
+        system,prompt=prompt_for(c,'repair')
         assert r['problem']==c['id'] and r['mode']=='repair' and r['thinking']=='on'
         assert r['prompt']==prompt and not r['settings']['enhanced']
         target=exact(c)['posterior']

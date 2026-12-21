@@ -1,4 +1,4 @@
-"""Run advanced pilot or reserve cases with cached Claude responses and offline grading."""
+"""Run the published benchmark with cached Claude responses and offline grading."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -7,14 +7,13 @@ import time
 from datetime import datetime
 
 from . import anthropic_cli
-from .. import extension48, final24, joint
-from ..advanced import candidates
+from .. import extension48, final24
 from ..bedrock import BedrockClient
 from .experiment import CONFIG, MODES, ROOT, run_case, prompt_for
 
 CFG = next(c for c in CONFIG['models'] if c['name'] == 'claude-think')
-OUT = ROOT / 'runs/textbook/advanced-pilot/sonnet55-thinking'
-TASKS = [(c, m) for c in candidates() if c['split'] == 'pilot' for m in MODES]
+OUT = ROOT / 'runs/textbook'
+TASKS = []
 
 
 def save(path, data):
@@ -66,9 +65,9 @@ def grade(queue="pending.json"):
     pending = {}
     for case, mode in TASKS:
         name = case['id'] + '_' + mode
-        if (case['difficulty'] == 'joint' or case.get('bank') in ('final24', 'extension48')) and (OUT / (name + '.json')).exists():
+        if (OUT / (name + '.json')).exists():
             previous = json.loads((OUT / (name + '.json')).read_text())
-            if previous['settings'] == CFG and previous['prompt'] == prompt_for(case, mode, CFG.get('enhanced', False))[1]:
+            if previous['settings'] == CFG and previous['prompt'] == prompt_for(case, mode)[1]:
                 continue
 
         def cached(cfg, system, messages):
@@ -94,45 +93,30 @@ def grade(queue="pending.json"):
 def main():
     global CFG, OUT, TASKS
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--provider', choices=['anthropic', 'bedrock'], default='bedrock')
-    parser.add_argument('--enhanced', action='store_true', help='Run only WebPPL with additional language guidelines')
-    parser.add_argument('--split', choices=['pilot', 'reserve', 'all', 'joint', 'final24', 'extension48'], default='pilot')
+    parser.add_argument('--provider', choices=['anthropic', 'bedrock'], default='anthropic')
+    parser.add_argument('--split', choices=['final24', 'extension48'], required=True)
     parser.add_argument('--screen12', action='store_true', help='Use five matched positions in extension48')
     parser.add_argument('--jobs', type=int, default=2, choices=range(1, 9))
     parser.add_argument('--queued', action='store_true', help='Fetch the last offline grading queue only')
-    parser.add_argument('--sonnet', choices=['4.6', '5.5'], default='5.5')
     parser.add_argument('--thinking', choices=['on', 'off'], default='on')
     parser.add_argument('operation', choices=['check', 'first', 'fetch', 'grade', 'run'])
     args = parser.parse_args()
     if args.screen12 and args.split != 'extension48':
         parser.error('--screen12 requires --split extension48')
     queue = 'pending-screen12.json' if args.screen12 else 'pending.json'
-    modes = ('repair',) if args.enhanced else MODES
-    if args.split in ('joint', 'final24', 'extension48'):
-        source = {'final24': final24, 'joint': joint, 'extension48': extension48}[args.split]
-        TASKS = [(c, m) for m in modes for c in source.candidates()]
-    else:
-        TASKS = [(c, m) for c in candidates() if args.split in ('all', c['split']) for m in modes]
+    source = {'final24': final24, 'extension48': extension48}[args.split]
+    TASKS = [(c, m) for m in MODES for c in source.candidates()]
     if args.screen12:
         TASKS = [(c,m) for c,m in TASKS if c['position_id'] in extension48.SCREEN]
     setting = 'claude-think' if args.thinking == 'on' else 'claude'
     CFG = next(c for c in CONFIG['models'] if c['name'] == setting)
-    if args.sonnet == '4.6':
-        CFG = dict(CFG, name='sonnet46-think', model='claude-sonnet-4-6',
-                   profile='us.anthropic.claude-sonnet-4-6')
-        if args.thinking == 'off':
-            CFG = dict(CFG, name='sonnet46', textbook_extra_body={'thinking': {'type': 'disabled'}})
-    folder = 'sonnet' + args.sonnet.replace('.', '')
-    folder += '-thinking' if args.thinking == 'on' else '-off'
-    bank = args.split if args.split in ('joint', 'final24', 'extension48') else 'advanced-' + args.split
+    folder = 'sonnet55-thinking' if args.thinking == 'on' else 'sonnet55-off'
+    bank = args.split
     OUT = ROOT / 'runs/textbook' / bank / folder
     if args.provider == 'anthropic':
         CFG = dict(CFG, provider='anthropic', profile='default')
         CFG.pop('region')
         OUT = OUT.with_name('anthropic-' + folder)
-    if args.enhanced:
-        CFG = dict(CFG, enhanced=True)
-        OUT = OUT.with_name(OUT.name + '-enhanced')
     if args.operation == 'check':
         if args.provider != 'anthropic':
             parser.error('check requires --provider anthropic')
@@ -149,7 +133,7 @@ def main():
         client = BedrockClient(CFG['profile'], CFG['region'], CFG['timeout']).client
     if args.operation == 'first':
         c, mode = TASKS[0]
-        system, prompt = prompt_for(c, mode, args.enhanced)
+        system, prompt = prompt_for(c, mode)
         fetch(client, (c['id'], request(system, [dict(role='user', content=prompt)])))
         return
     if args.queued:

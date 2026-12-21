@@ -1,14 +1,10 @@
 """Offline commands. No provider client is loaded here."""
 import argparse
 import json
-from collections import defaultdict
 
-from .. import advanced, extension48, final24, joint
-from ..challenge import candidates
 from ..oracle import exact
 from ..prompts import reference_model
-from .experiment import CASES, CONFIG, MAX_TRIES, MODES, ROOT, prompt_for, run_case
-from .protocol import grade_value
+from .experiment import CASES, CONFIG, MODES, ROOT, prompt_for, run_case
 
 OUT = ROOT / 'runs/textbook'
 
@@ -50,52 +46,16 @@ def mock(cases):
             yield row
 
 
-def rescore():
-    source = ROOT / 'results/cross_model/scores.jsonl'
-    totals = defaultdict(lambda: dict(n=0, strict=0, textbook=0))
-    rows = []
-    for line in source.read_text().splitlines():
-        old = json.loads(line)
-        key = grade_value(old['target'], old['prediction'])
-        strict = bool(old.get('numeric_pass'))
-        counts = totals[old['model'] + '/' + old['method']]
-        counts['n'] += 1
-        counts['strict'] += strict
-        counts['textbook'] += key['status'] == 'pass'
-        rows.append(dict(protocol='historical_v2_numeric_only', model=old['model'],
-                         method=old['method'], problem=old['id'], strict=strict, key=key))
-    write_rows(OUT / 'historical.jsonl', rows)
-    print(json.dumps(totals, indent=2))
-    return totals
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['plan', 'mock', 'rescore'])
-    parser.add_argument('--bank', choices=['v2', 'v3-pilot', 'v3-reserve', 'v3', 'advanced', 'advanced-pilot', 'advanced-reserve', 't3', 't4', 'joint', 'final24', 'extension48', 'combined72'], default='v2')
-    parser.add_argument('--position', help='Select one matched position, e.g. shared_02')
+    parser.add_argument('action', choices=['plan', 'mock'])
+    parser.add_argument('--tier', choices=sorted({c['difficulty'] for c in CASES}))
+    parser.add_argument('--position', help='Select one matched position, e.g. F24_S1')
     parser.add_argument('--samples', type=int, default=1)
-    parser.add_argument('--samples-by-tier', default='', help='Plan only, e.g. hard=3')
+    parser.add_argument('--samples-by-tier', default='', help='Plan only, e.g. T4=3')
     args = parser.parse_args()
-    if args.action == 'rescore':
-        if args.bank != 'v2' or args.position or args.samples != 1 or args.samples_by_tier:
-            parser.error('rescore uses all saved responses')
-        rescore()
-        return
-    if args.bank == 'v2':
-        bank = CASES
-    elif args.bank in ('extension48', 'combined72'):
-        bank = (final24.candidates() if args.bank == 'combined72' else []) + extension48.candidates()
-    elif args.bank == 'final24':
-        bank = final24.candidates()
-    elif args.bank == 'joint':
-        bank = joint.candidates()
-    elif args.bank.startswith('v3'):
-        bank = [c for c in candidates() if args.bank in ('v3', 'v3-' + c['split'])]
-    else:
-        bank = [c for c in advanced.candidates()
-                if args.bank in ('advanced', 'advanced-' + c['split'], c['difficulty'].lower())]
-    out = OUT if args.bank == 'v2' else OUT / args.bank
+    bank = [c for c in CASES if not args.tier or c['difficulty']==args.tier]
+    out = OUT / 'combined72'
     cases = [c for c in bank if not args.position or c['position_id'] == args.position]
     if not cases:
         parser.error('unknown position')
@@ -114,7 +74,7 @@ def main():
         parser.error('sample counts must be positive')
     rows = list(plan(cases, counts))
     write_rows(out / 'plan.jsonl', rows)
-    print(f'{len(rows)} planned tasks, up to {MAX_TRIES * len(rows)} attempts. No API calls.')
+    print(f'{len(rows)} planned tasks. No API calls.')
 
 
 if __name__ == '__main__':

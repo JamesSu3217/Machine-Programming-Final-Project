@@ -1,19 +1,10 @@
 """Joint inference over a persistent bidder type and a shared current hand."""
-import json
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement
 from math import factorial, prod
-from pathlib import Path
 
 from .advanced import TYPES
-
-BANK = Path(__file__).resolve().parents[1] / 'data/joint'
-
-
-def candidates():
-    return [json.loads(s) for s in (BANK / 'cases.jsonl').read_text().splitlines()]
-
 
 def patterns(c):
     """Compress ordered hands by the truth values of every current claim."""

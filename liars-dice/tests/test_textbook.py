@@ -16,8 +16,8 @@ class TextbookTests(unittest.TestCase):
                              (64000, 1800) if cfg['thinking'] == 'on' else (16000, 600))
             if cfg['provider'] == 'bedrock':
                 self.assertTrue(cfg['profile'].endswith('.' + cfg['model']))
-        rows = list(plan(CASES, dict(easy=1, medium=1, hard=3)))
-        self.assertEqual(len(rows), 1280)
+        rows = list(plan(CASES, dict.fromkeys({c['difficulty'] for c in CASES}, 1)))
+        self.assertEqual(len(rows), 1152)
         self.assertTrue(all('posterior' not in row and 'reference' not in row for row in rows))
 
     def test_grading(self):
@@ -30,7 +30,7 @@ class TextbookTests(unittest.TestCase):
             self.assertEqual(evaluate('FINAL ANSWER: '+answer, 'direct', 1)[1]['status'], 'no_answer')
 
     def run_mock(self, mode, callback):
-        return run_case(CASES[0], CONFIG['models'][0], mode, 0, callback)
+        return run_case(dict(CASES[0], quantity=1), CONFIG['models'][0], mode, 0, callback)
 
     def test_two_repairs(self):
         cb = Mock(side_effect=[{'text': ''}, {'text': ''},

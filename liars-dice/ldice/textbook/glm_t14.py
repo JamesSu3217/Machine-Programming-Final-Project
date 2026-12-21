@@ -17,7 +17,7 @@ def request(case):
 
 
 def plan():
-    with (ROOT/'results/glm_pilot/remaining_batches.csv').open() as f:
+    with (ROOT/'ldice/textbook/glm_batches.csv').open() as f:
         selected=[r for r in csv.DictReader(f) if r['batch'] in ('4','5')]
     work={}
     pilot={c['id'] for c,m in tasks('pilot')}

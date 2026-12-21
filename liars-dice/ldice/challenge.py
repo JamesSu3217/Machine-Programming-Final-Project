@@ -1,4 +1,4 @@
-"""V3 candidate bank. Enumerate ordered hands so adjacency retains its meaning."""
+"""Enumerate ordered hands so adjacency retains its meaning."""
 from fractions import Fraction
 from itertools import product
 
@@ -6,13 +6,6 @@ from .oracle import bid_only
 from .prompts import bid_scenario, bid_model
 
 POLICIES = ('nonadversarial', 'adversarial', 'private_hand')
-# Known hand, hidden count, face, threshold, split.
-POSITIONS = {
-    'sum': ([5, 3], 5, 5, 3, 'pilot'),
-    'distinct': ([4, 2], 4, 4, 3, 'pilot'),
-    'other': ([1, 2], 4, 2, 2, 'reserve'),
-    'adjacent': ([6, 4], 5, 4, 3, 'reserve'),
-}
 EVENTS = {
     'sum': 'the sum of the hidden dice is at least 20',
     'distinct': 'all hidden dice show different faces',
@@ -24,14 +17,6 @@ JS = {
     'distinct': '_.uniq(dice).length === dice.length',
     'other': 'filter(function(d) { return d === 3; }, dice).length >= 2',
 }
-
-
-def candidates():
-    for event, (own, n, face, quantity, split) in POSITIONS.items():
-        for policy in POLICIES:
-            yield dict(id=f'V3_{event}_{policy}', position_id='V3_'+event, condition=policy,
-                       difficulty='challenge', own_dice=own, hidden_dice=n, face=face,
-                       quantity=quantity, bid_observed=True, signal=event, split=split)
 
 
 def scenario(case):

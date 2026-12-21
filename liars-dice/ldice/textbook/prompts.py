@@ -38,12 +38,3 @@ def formalize_prompt(problem, primer=True):
     return FORMALIZE_TEMPLATE.format(description=problem["description"],
                                      return_spec=problem["return_spec"],
                                      primer=WEBPPL_PRIMER if primer else "").strip()
-
-
-ENHANCED_GUIDELINES = """Additional WebPPL programming guidelines:
-
-- Use WebPPL's built-in functional primitives.
-- Use filter(function(x) { return ...; }, xs) instead of xs.filter(...) or _.filter(...).
-- Use map(function(x) { return ...; }, xs) instead of xs.map(...).
-- Avoid JavaScript array methods that accept callbacks.
-- Prefer immutable data structures and functional recursion."""

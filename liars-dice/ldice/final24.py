@@ -1,16 +1,13 @@
 """Fixed, paired 24-question Liar's Dice bank."""
-import json
-from pathlib import Path
 from random import Random
 
 from .advanced import POLICIES
+from .dataset import load_cases
 from .joint import exact as joint_key
-
-BANK = Path(__file__).resolve().parents[1] / 'data/final24'
 
 
 def candidates():
-    return [json.loads(line) for line in (BANK / 'cases.jsonl').read_text().splitlines()]
+    return load_cases('final24')
 
 
 def case(tier, position, variant, own, n, face, threshold, condition, **extra):

@@ -10,7 +10,7 @@ OUT=PILOT.parent/'glm-direct-6-9'
 
 
 def plan():
-    with (ROOT/'results/glm_pilot/remaining_batches.csv').open() as f:
+    with (ROOT/'ldice/textbook/glm_batches.csv').open() as f:
         selected=[r for r in csv.DictReader(f) if r['batch'] in ('6','7','8','9')]
     assert Counter(r['batch'] for r in selected)=={'6':6,'7':10,'8':10,'9':10}
     work={}

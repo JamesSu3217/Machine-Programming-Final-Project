@@ -1,24 +1,22 @@
 """Frozen extension of Final 24. Only synthetic evidence affects selection."""
-import json
 from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations_with_replacement
 from math import factorial, prod
-from pathlib import Path
 from random import Random
 
 from .advanced import TYPES, POLICIES
+from .dataset import load_cases
 from .final24 import case
 from .textbook.protocol import tolerance
 
-BANK = Path(__file__).resolve().parents[1] / 'data/extension48'
 
 
 SCREEN = frozenset({'E48_other', 'E48_adjacent', 'E48_nested_2', 'E48_sensor_4', 'E48_dual_3'})
 
 
 def candidates():
-    return [json.loads(s) for s in (BANK / 'cases.jsonl').read_text().splitlines()]
+    return load_cases('extension48')
 
 
 @lru_cache(None)

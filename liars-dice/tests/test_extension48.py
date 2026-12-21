@@ -2,6 +2,7 @@ import json
 import unittest
 from collections import Counter
 from ldice import extension48, final24
+from ldice.dataset import DATASET
 from ldice.oracle import exact
 from ldice.prompts import scenario, reference_model
 from ldice.textbook.experiment import prompt_for, run_case
@@ -14,7 +15,7 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(len({scenario(c) for c in final24.candidates()+rows}), 72)
         self.assertEqual(Counter(c['difficulty'] for c in rows),
                          dict(T2=12, nested=12, sensor=12, dual=12))
-        keys = [json.loads(s) for s in (extension48.BANK/'answers.jsonl').read_text().splitlines()]
+        keys = [json.loads(s) for s in (DATASET/'answers.jsonl').read_text().splitlines()][24:]
         self.assertEqual([x['id'] for x in keys], [c['id'] for c in rows])
         for c,k in zip(rows,keys):
             self.assertEqual(exact(c)['posterior_exact'], k['posterior_exact'])

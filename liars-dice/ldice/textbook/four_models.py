@@ -28,7 +28,7 @@ def glm_rows():
             r['stop']=stops[r['case'],r['method']]
             r.setdefault('thinking',0)
     selected=plan()
-    with (ROOT/'results/glm_pilot/remaining_batches.csv').open() as f:
+    with (ROOT/'ldice/textbook/glm_batches.csv').open() as f:
         batches={x['case']:'batch'+x['batch'] for x in csv.DictReader(f)
                  if x['thinking']=='On' and x['method']=='Direct'}
     seen=set()

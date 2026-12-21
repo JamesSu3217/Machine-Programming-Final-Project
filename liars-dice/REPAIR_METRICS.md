@@ -60,16 +60,16 @@ Use one token convention per attempt. Prefer `usage.total_tokens` or `usage.tota
 
 ## 5. Worked example and reproducible check
 
-The GLM-5.2 Liar’s Dice pilot used 12 questions per setting with Original WebPPL.
+The GLM-5.2 Liar’s Dice benchmark used 72 questions per setting with Original WebPPL.
 
 | Thinking | First-attempt Accuracy | Final Accuracy | Execution Success Rate | Repair Recovery Rate | Repair Token Overhead |
 |---|---:|---:|---:|---:|---:|
-| Off | 2/12 (16.7%) | 3/12 (25.0%) | 6/12 (50.0%) | 1/6 (16.7%) | 20,565 tokens |
-| On | 10/12 (83.3%) | 10/12 (83.3%) | 12/12 (100%) | N/A | 0 tokens |
+| Off | 18/72 (25.0%) | 27/72 (37.5%) | 35/72 (48.6%) | 9/37 (24.3%) | 132,327 tokens |
+| On | 50/72 (69.4%) | 56/72 (77.8%) | 64/72 (88.9%) | 6/8 (75.0%) | 64,039 tokens |
 
-With thinking off, six trials each used two repairs. Only one ended correct. The recovery denominator is six trials, even though the model generated twelve replacement programs.
+With thinking off, seven trials used one repair and 30 used two. The recovery denominator is 37 trials, even though the model generated 67 replacement programs.
 
-Run the following Python 3 example from the `liars-dice` directory with the pilot CSV available. It reads saved scores offline. For another task, supply one filtered group with the same columns and adapt the valid-status mapping to its grader.
+Run the following Python 3 example from the `liars-dice` directory with the published CSV available. It reads saved scores offline. For another task, supply one filtered group with the same columns and adapt the valid-status mapping to its grader.
 
 ```python
 import csv
@@ -104,12 +104,12 @@ def summarize(rows):
         "Repair Token Overhead": tokens,
     }
 
-with open("results/glm_pilot/cases.csv", newline="") as f:
+with open("results/four_models_72/matched.csv", newline="") as f:
     data = list(csv.DictReader(f))
 for setting in ("Off", "On"):
-    group = [r for r in data if r["setting"] == setting
+    group = [r for r in data if r["model"] == "GLM-5.2" and r["setting"] == setting
              and r["method"] == "Original WebPPL"]
-    assert len(group) == len({r["case"] for r in group}) == 12
+    assert len(group) == len({r["case"] for r in group}) == 72
     print(setting, summarize(group))
 ```
 

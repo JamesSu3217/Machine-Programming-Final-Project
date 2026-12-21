@@ -46,7 +46,7 @@ def collect():
                 for mode, method in METHODS:
                     r = read(p/(c['id']+'_'+mode+'.json'))
                     assert r['problem'] == c['id'] and r['mode'] == mode
-                    assert r['prompt'] == prompt_for(c, mode, False)[1]
+                    assert r['prompt'] == prompt_for(c, mode)[1]
                     assert r['provider'] == 'anthropic' and r['thinking'] == setting.lower()
                     cfg = r['settings']
                     assert cfg['max_tokens'] == (16000 if setting == 'Off' else 64000)

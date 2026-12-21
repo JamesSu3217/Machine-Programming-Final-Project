@@ -12,7 +12,7 @@ CFG = dict(next(c for c in CONFIG['models'] if c['name']=='glm-think'), enhanced
 
 
 def plan():
-    with (ROOT/'results/glm_pilot/remaining_batches.csv').open() as f:
+    with (ROOT/'ldice/textbook/glm_batches.csv').open() as f:
         batch = [(x['case'],x['method']) for x in csv.DictReader(f) if x['batch']=='3' and x['thinking']=='On']
     work = {(c['id'],'Original WebPPL'):(c,mode)
             for b in ('remaining','original') for c,mode in tasks(b) if mode=='repair'}

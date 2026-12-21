@@ -47,7 +47,7 @@ def collect():
             else:
                 r=read((PILOT if source=='pilot' else OUT)/tag)
             assert r['problem']==c['id'] and r['thinking']=='off' and r['mode']==mode
-            system,prompt=prompt_for(c,mode,False)
+            system,prompt=prompt_for(c,mode)
             assert r['prompt']==prompt
             a=r['attempts']
             assert 1<=len(a)<=(3 if mode=='repair' else 1)
