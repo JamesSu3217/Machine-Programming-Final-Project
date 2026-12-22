@@ -22,10 +22,10 @@
   \end{tabular}
   \vspace{2pt}
 
-  {\footnotesize $^\dagger$Textbook set only. Gemini's thinking-on run stopped at the budget limit after 295 of 724 direct trials and Qwen's after 144 because a third of its responses exceeded the 30-minute limit; we report neither.}
+  {\footnotesize $^\dagger$Textbook set only. Gemini's thinking-on run stopped at the budget limit after 295 of 362 direct trials and Qwen's after 144 because a third of its responses exceeded the 30-minute limit; we report neither.}
 \end{table}
 
-\section{Protocol details by task}
+\section{Setup details by task}
 \label{app:protocol}
 
 The three task families were built by different team members and aligned on a shared protocol before the final runs.
@@ -221,7 +221,7 @@ We therefore allowed step-by-step reasoning in every direct prompt of the main s
 \section{Textbook construction details}
 \label{app:construction}
 
-\paragraph{Seed selection.} Candidate items came from code blocks and exercises that admit exact enumeration (147 blocks in ProbMods, 74 in problang, 55 in agentmodels, 294 in forestdb, about 715 Grinstead and Snell exercises, and the bnlearn networks). After eligibility filtering and deduplication, 77 seeds were drawn by stratified random sampling within fixed quotas per source and category, without looking at any model's results.
+\paragraph{Seed selection.} Candidate items came from code blocks and exercises that admit exact enumeration (147 blocks in ProbMods, 74 in problang, 55 in agentmodels, 294 in forestdb, 695 Grinstead and Snell exercises, and the bnlearn networks). After eligibility filtering and deduplication, 77 seeds were drawn by stratified random sampling within fixed quotas per source and category, without looking at any model's results.
 
 \paragraph{Writing and checking.} To keep any one model family from shaping the problems, Claude wrote a structured fact list for each problem, a writer model rotated over six families turned the fact list into prose, and two models from other families checked the prose against the fact list item by item.
 
@@ -229,7 +229,7 @@ We therefore allowed step-by-step reasoning in every direct prompt of the main s
 
 \paragraph{Freeze.} The set was frozen before any tested model saw it. One later correction renamed the values returned by 16 reference programs to match the names used in the problem text; no probability or key answer changed.
 
-\paragraph{Instances.} Each seed yields two main instances. For the 52 hard-tier seeds, the second instance changes the problem size so that the pair straddles the T3/T4 boundary; for the 25 basic-tier seeds, it redraws the numbers. Numbers are drawn by script within constraints, and textbook-sourced seeds change both numbers and story so that a memorized answer is wrong.
+\paragraph{Instances.} Each seed yields two main instances. For the 52 hard-tier seeds, the second instance changes the problem size, and 36 of the 52 pairs straddle the T3/T4 boundary; for the 25 basic-tier seeds, it redraws the numbers. Numbers are drawn by script within constraints, and textbook-sourced seeds change both numbers and story so that a memorized answer is wrong.
 
 \paragraph{Checks.} Every problem has a WebPPL reference program and an independent Python solution in exact fractions, and the two agree. The cross-family consistency check compares the problem text with the fact list without solving it, so that it does not filter the set down to problems that models can solve. Excluding each model's own written problems (about one sixth) changes any model's accuracy by at most 1.9\pp and leaves every conclusion unchanged.
 
@@ -326,7 +326,8 @@ corrected program in exactly one code block: ```javascript ... ```
 \section{The misattribution error}
 \label{app:misattribution}
 
-The listing below is a schematic of the error behind 11 of Claude's 13 silently wrong Liar's Dice programs, written by us to illustrate the pattern on the question in Figure~\ref{fig:tasks}b; it is not a verbatim model output.
+The listing below is a schematic of the error behind 11 of Claude's 13 silently wrong Liar's Dice programs, written by us to illustrate the pattern on one question; it is not a verbatim model output.
+In this question the observer holds a six and a two, the bidder hides five dice, and the claim is ``at least three sixes across both hands''.
 Under the private-hand policy, the bid probability depends on the bidder's count $K$.
 The erroneous programs compute that count from the observer's known dice, which do not vary across executions, so the \texttt{observe} statement multiplies every execution by the same constant and the posterior equals the prior (0.196 instead of 0.4495).
 
