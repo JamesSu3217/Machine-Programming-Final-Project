@@ -1,36 +1,47 @@
 \section{Introduction}
 \label{sec:intro}
 
-Many questions that people ask language models are questions about uncertainty: how likely a diagnosis is after a test, what a speaker probably meant, whether an opponent's bet signals strength.
-Answering them correctly requires two different skills.
-The model must first build the right generative story: which variables exist, who observes what and how the evidence was produced.
-It must then carry out the arithmetic of conditioning, which even for small problems sums over hundreds or thousands of hidden configurations.
-Large language models (LLMs) are fluent at the first skill and unreliable at the second, and extended test-time reasoning only partly closes the gap~\citep{wei2022chain,sprague2025cot,guo2025deepseekr1}.
+Judging how likely a diagnosis is after a positive test, or what an opponent's bet says about their hand, requires modeling how the evidence was generated and then computing a conditional probability.
+Even a small problem can involve summing over hundreds of possible states.
+Although large language models (LLMs) can often set up the right calculation, they frequently make mistakes when carrying it out, even with extended reasoning~\citep{wei2022chain,sprague2025cot,guo2025deepseekr1}.
 
-Program-aided reasoning offers a division of labor: the model writes code and an interpreter does the computation~\citep{gao2023pal,chen2023program,lyu2023faithful,pan2023logiclm}.
-For probabilistic questions the natural target language is a probabilistic programming language (PPL), in which a program is the generative story and exact inference returns the posterior~\citep{goodman2014dippl,goodman2008church,wong2023word}.
-Formalization moves the difficulty rather than removing it.
-The model no longer computes, but it must now express the story in a low-resource language~\citep{cassano2023multiple,joel2026survey} whose programs can fail to run, or can run and compute the wrong thing without any warning.
-When this trade is worth making is an empirical question that existing benchmarks do not answer: Bayesian-reasoning benchmarks formalize fixed Bayesian networks~\citep{nafar2025reasoning,schrader2024quite}, and game benchmarks evaluate direct play without exact answers~\citep{zhuang2025pokerbench,duan2024gtbench}.
+In program-aided reasoning, the model writes code and an interpreter performs the calculation~\citep{gao2023pal,chen2023program,lyu2023faithful,pan2023logiclm}.
+A probabilistic programming language such as WebPPL lets the model specify the random variables and observations, leaving the inference engine to compute the posterior~\citep{goodman2014dippl,goodman2008church,wong2023word}.
+This poses a program synthesis problem in a low-resource language~\citep{cassano2023multiple,joel2026survey}. The code must run and faithfully represent the evidence.
+Existing benchmarks tell us little about how the comparison changes with problem size. Bayesian reasoning benchmarks focus on fixed networks~\citep{nafar2025reasoning,schrader2024quite}, while game benchmarks typically score actions without an exact posterior~\citep{zhuang2025pokerbench,duan2024gtbench}.
 
+% ======================================================================
+% FIGURE 1
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
-  \caption{\textbf{One question, two routes.} (a) A textbook problem in which two players anticipate each other. (b) \textcolor{directc}{Direct}: GPT-6.1 Terra without thinking states expected utilities that look plausible, but four of the five are wrong (red). (c) \textcolor{webc}{WebPPL}: the same model's program first crashes; given the error message, it removes one call, and the interpreter then evaluates every continuation and returns the exact distribution. Quotes and code are abridged from the saved responses; lines in the tree are thicker for likelier play. (d) All 48 runs on this question: gray is correct, red is a wrong number, and violet is no answer or no program that ran. Without thinking, WebPPL helps only the models whose programs run.}
+  \caption{\textbf{One question answered by both methods.} (a) A textbook problem in which two players anticipate each other. (b) \direct{}: GPT-6.1 Terra with thinking off states five expected utilities, four of them wrong (shaded), and so gives a wrong answer. (c) \webppl{}: the first program from the same model fails to run; after one repair the interpreter goes through every possible game and returns the exact answer.}
   \label{fig:overview}
 \end{figure}
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====
 
-We answer it with a controlled comparison (Figure~\ref{fig:overview}).
-The same model answers each question twice: directly, in natural language, and by writing a WebPPL program that we run with exact enumeration, sending execution errors back for repair.
-The information in the prompt, the answer check and the token budget stay fixed; the question family, the model and test-time thinking vary.
-\emph{Textbook} problems range from single applications of Bayes' rule to recursive social reasoning; \emph{Liar's Dice} and \emph{Texas Hold'em} questions are hidden-information decisions in which an opponent's bid or bet is evidence generated by an explicitly stated policy, so the correct posterior is defined exactly.
+We ask the same model to answer each question directly and to write a WebPPL program that we run by exact enumeration (Figure~\ref{fig:overview}).
+Both methods share the problem data, scoring rule and per-call output limit. The WebPPL prompt includes a language reference, and the model can repair an invalid program up to twice.
+Our textbook problems range from a single application of Bayes' rule to recursive social reasoning. In both games, a stated bidding or betting policy lets us compute exactly what an opponent's action reveals.
 
+% ======================================================================
+% LIST OF MAIN FINDINGS
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
 Our main findings are the following.
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-  \item \textbf{Formalization substitutes for reasoning-time computation.} With thinking off, the 95\% interval of the accuracy difference favors WebPPL in 8 of 16 model--task cells and favors direct answers in 2. With thinking on, 4 of 16 intervals favor WebPPL, none favors direct answers, and the mean difference drops from $+13.9$ to $+2.4$\pp (\S\ref{sec:res-gap}).
-  \item \textbf{The gain tracks computational load, not topic.} Direct accuracy falls by 16--32\pp from the third to the fourth difficulty tier even with thinking on, while WebPPL falls by 1--11\pp; on Liar's Dice questions that combine several pieces of evidence, direct answers without thinking are correct in 10 of 168 trials and WebPPL in 100. When the computation is small, formalization brings no benefit (\S\ref{sec:res-difficulty}).
-  \item \textbf{The two routes fail for different reasons.} Direct answers fail by miscalculating when thinking is off and by exhausting the output budget when it is on. Programs fail to run, or run and are silently wrong (\S\ref{sec:res-failures}).
-  \item \textbf{Formalization is cheaper once thinking is on.} In seven of eight textbook and dice settings, WebPPL uses 0.21--0.66 times the tokens of a direct answer, and agreement between the two routes is strong evidence for the answer (\S\ref{sec:res-cost}).
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+  \item With thinking off, \webppl{} beats \direct{} on three of four sets; thinking on narrows the gap (\S\ref{sec:res-overview}).
+  \item On matched textbook problems, larger size lowers \direct{} accuracy more than final \webppl{} (\S\ref{sec:discussion}).
+  \item On textbook problems, most final \webppl{} failures do not run (\S\ref{sec:res-textbook}). In both games, programs can also run without error while encoding an incorrect model (\S\S\ref{sec:res-dice} and~\ref{sec:res-holdem}).
+  \item With thinking on, \webppl{} uses fewer textbook tokens than \direct{} for three of four models (\S\ref{sec:res-textbook}).
+  \item In head-to-head Liar's Dice, the \webppl{} player wins more than half the games (\S\ref{sec:res-play}).
 \end{itemize}
-We release the questions, exact answers, reference programs, scored responses and analysis code.%
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====
+The project repository contains the benchmark materials and evaluation code.%
 \footnote{Repository: \url{https://github.com/JamesSu3217/Machine-Programming-Final-Project}.}

@@ -1,6 +1,12 @@
 \section{Results}
 \label{sec:results}
 
+% ======================================================================
+% SECTION 5.1, OVERVIEW (figure, table and text, up to "Textbook problems").
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
 \subsection{Overview}
 \label{sec:res-overview}
 \label{sec:res-gap}
@@ -12,31 +18,172 @@
   \label{fig:gaps}
 \end{figure}
 
-We evaluate four models with thinking off and on, on four question sets: textbook problems, Liar's Dice, and the river set and two-street supplement of Texas Hold'em.
-This gives 16 model--task cells per thinking setting and 1{,}980 paired trials per setting, in which \direct{} and \webppl{} answer the same question.
-Figure~\ref{fig:gaps} shows the paired difference for every cell, and Table~\ref{tab:full} in the appendix lists the underlying accuracies.
+\begin{table}[t]
+  \caption{\textbf{Accuracy (\%) on each question set, over the four models.}}
+  \label{tab:overview}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Thinking off} && \multicolumn{3}{c}{Thinking on} \\
+    \cmidrule{3-5}\cmidrule{7-9}
+    Question set & Trials & \direct{} & First & Final && \direct{} & First & Final \\
+    \midrule
+    Textbook & 1{,}448 & 50.3 & 59.4 & 72.0 && 83.7 & 78.7 & 93.4 \\
+    Liar's Dice & 288 & 31.2 & 53.1 & 60.1 && 89.9 & 85.1 & 91.0 \\
+    Hold'em river & 180 & 91.7 & 70.6 & 82.8 && 100.0 & 87.8 & 98.9 \\
+    Hold'em two-street & 64 & 56.2 & 53.1 & 70.3 && 95.3 & 79.7 & 95.3 \\
+    \midrule
+    All & 1{,}980 & 51.5 & 59.3 & 71.2 && 86.5 & 80.5 & 93.6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-Two features of the protocol shape every comparison below.
-First, the \webppl{} route may use up to three generations, the last two with execution feedback, while \direct{} answers once; we therefore report both \emph{first-attempt} accuracy, which compares one generation with one, and \emph{final} accuracy, which includes repairs.
-Second, a direct answer that does not finish within the output budget counts as wrong, so with thinking on some \direct{} losses reflect the 64{,}000-token limit rather than a wrong calculation.
+Table~\ref{tab:overview} gives the accuracy of both methods on each question set, and Figure~\ref{fig:gaps} shows their difference for every model and set; Table~\ref{tab:full} in the appendix has the full numbers.
+With thinking off, \webppl{} is more accurate than \direct{} on three of the four sets, with the Hold'em river set as the sole exception (91.7\% for \direct{} vs.\ 82.8\% for \webppl{}).
+Over all trials, \webppl{} reaches 71.2\% after repair compared with 51.5\% for \direct{}, and the 95\% interval favors \webppl{} in 8 of the 16 model--set combinations and \direct{} in 2.
+In this pooled score, each trial carries equal weight, so the textbook set accounts for 1{,}448 of 1{,}980 trials per setting (73\%), partly because we sample each T3 and T4 problem three times.
+With thinking on, the gap narrows to 93.6\% against 86.5\%.
+The interval now favors \webppl{} for 4 combinations, all on the textbook set, and \direct{} for none, and on the three game sets the two methods are within about one point of each other.
 
-Summed over all trials with thinking off, \direct{} is correct in 51.5\% of trials, the first program in 59.3\% and the final program in 71.2\%.
-With thinking on, the same figures are 86.5\%, 80.5\% and 93.6\%.
-These sums weight each trial equally, so the textbook set, with 73\% of the trials, dominates them; we use them only as a summary and compare methods within tasks.
-Across the 16 cells, the mean final difference falls from $+13.9$\pp with thinking off to $+2.4$\pp with thinking on.
-With thinking off, the interval favors \webppl{} in 8 cells and \direct{} in 2; with thinking on, it favors \webppl{} in 4 and \direct{} in none.
-All four of these thinking-on cells are on the textbook set, where 16 reference programs were corrected after the first runs to return the names that the prompts ask for (Appendix~\ref{app:construction}); before that correction, none of the four intervals excluded zero.
-On first attempts the picture is less favorable to programs: with thinking off, 5 intervals favor \webppl{} and 4 favor \direct{}, and with thinking on none favors \webppl{} and 6 favor \direct{}.
-Repair is thus a large part of the \webppl{} advantage, especially with thinking on.
+Thinking raises the accuracy of both methods, and of \direct{} more: over all trials \direct{} gains about 35 points and final \webppl{} about 22.
+The largest change is for \direct{} on Liar's Dice, from 31.2\% to 89.9\%.
+On every set, \direct{} with thinking on is more accurate than \webppl{} with thinking off.
 
-Sections~\ref{sec:res-textbook}, \ref{sec:res-dice} and~\ref{sec:res-holdem} report each task in turn.
+Repair accounts for much of the \webppl{} accuracy.
+If we count only the first program, \webppl{} drops to 59.3\% with thinking off and to 80.5\% with thinking on, which is below \direct{} in the second case.
+On first attempts the interval favors \webppl{} for 5 combinations and \direct{} for 4 with thinking off, and \webppl{} for none and \direct{} for 6 with thinking on.
 
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====
+
+% ======================================================================
+% SECTION 5.2, TEXTBOOK PROBLEMS (figure and text, up to "Liar's Dice").
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
 \subsection{Textbook problems}
 \label{sec:res-textbook}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_textbook_tiers.pdf}
+  \caption{\textbf{Textbook accuracy by tier.} Bands are 95\% cluster-bootstrap intervals over seeds.}
+  \label{fig:textbook-tiers}
+\end{figure}
+
+\paragraph{Accuracy by model.}
+With thinking off, \webppl{} clearly outperforms \direct{} on three of the four models, leading by 21.0 points for Claude, 47.5 for GPT and 22.4 for GLM.
+DeepSeek is the only exception: \webppl{} trails by 4.1 points (its 95\% interval includes zero), largely because more than half of its first programs fail to run.
+With thinking on, \webppl{} leads on all four models by 5.8 to 14.6 points, with the largest gains on the two lower-tier models.
+However, this advantage relies on repair: counting only the first program, \webppl{} falls behind \direct{} on every model by 1.1 to 9.1 points.
+
+\paragraph{Difficulty.}
+Figure~\ref{fig:textbook-tiers} breaks down accuracy by tier.
+With thinking on, both methods are close to the ceiling on T1--T3, and most of the separation appears on T4.
+From T3 to T4, \direct{} drops 16--32 points versus 1--11 for \webppl{}, leaving \webppl{} 13.6--29.5 points ahead on T4 for every model.
+
+\paragraph{Failures.}
+The failure modes of the two methods look quite different.
+With thinking off, almost all \direct{} errors are wrong numbers (684 of 719).
+With thinking on, wrong numbers drop sharply to 39 of 236 failures; in the remaining 197, the model never outputs a final number, either hitting the 64{,}000-token limit (167 trials across Claude, DeepSeek and GLM, plus one refusal and one timeout from Claude) or, in GPT's case, declining to give a numerical estimate without computation (28 trials).
+When \direct{} does output a number with thinking on, its accuracy is 95--99\%, within 4 percentage points of repaired \webppl{} for every model, so the thinking-on lead comes mainly from trials where \direct{} runs out of budget or declines to answer.
+For \webppl{}, missing numerical answers outnumber wrong ones in both settings (290 vs.\ 115 with thinking off, falling to 70 vs.\ 26 with thinking on), and in all but two of those 360 missing-number trials no program finishes executing.
+
+\paragraph{Cost and agreement.}
+With thinking on, \webppl{} also uses fewer tokens, since the model does not have to write out long intermediate calculations: Claude, DeepSeek and GLM use 0.38 to 0.66 times as many tokens as \direct{}, while GPT uses roughly the same amount.
+With thinking off, the pattern reverses, and a program takes 1.5 to 2.9 times as many tokens as a direct answer.
+Finally, the two methods agree within tolerance on 67 to 89\% of thinking-on trials, and when they agree, both answers are right in 99.4 to 100\% of cases.
+Appendix~\ref{app:textbook-extra} gives the token counts and agreement rates for each model.
+
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====
 
 \subsection{Liar's Dice}
 \label{sec:res-dice}
 
+\paragraph{Accuracy across evidence types.}
+With thinking off, final \webppl{} accuracy exceeds \direct{} accuracy for all four models, by 15.3 to 44.4 percentage points (Table~\ref{tab:full}).
+Table~\ref{tab:dice-evidence} shows how the comparison changes as the evidence accumulates.
+On a single bid (T1), \direct{} gets 11 of 12 trials right and \webppl{} gets 7.
+On the 42 questions that combine bidder history with several bids on the same roll, \direct{} gets only 10 of 168 right, while \webppl{} gets 94 on the first attempt and 100 after repair.
+We designed the nested, sensor and dual families (36 of the 42 questions) after reviewing results on the initial 24 questions, so this comparison is exploratory.
+
+\begin{table}[htbp]
+  \caption{\textbf{Correct Liar's Dice probabilities across four models.} Trials count model--question pairs per thinking setting. First and Final count \webppl{} successes before and after repair.}
+  \label{tab:dice-evidence}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Thinking off} && \multicolumn{3}{c}{Thinking on} \\
+    \cmidrule{3-5}\cmidrule{7-9}
+    Evidence & Trials & \direct{} & First & Final && \direct{} & First & Final \\
+    \midrule
+    Single bid (T1)       & 12 & 11 & 5 & 7 && 12 & 11 & 11 \\
+    Noisy report (T2)     & 60 & 40 & 31 & 36 && 58 & 49 & 52 \\
+    Several bids (T3)     & 24 & 16 & 10 & 14 && 24 & 22 & 23 \\
+    Bidder history (T4)   & 24 & 13 & 13 & 16 && 24 & 20 & 23 \\
+    History and several bids & 168 & 10 & 94 & 100 && 141 & 143 & 153 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Thinking and token use.}
+With thinking on, \webppl{} gains 12 correct answers on the combined questions but loses 9 across T1--T4, leaving a net gain of just 3 in 288 trials.
+All four model-specific 95\% intervals for the overall accuracy difference include zero.
+On the combined questions, \webppl{} uses 23\% as many tokens as \direct{} across the four models, including repairs.
+For example, DeepSeek solves 60 of 72 questions on its first program across all families and fixes all 11 questions sent for repair, matching \direct{} at 71 correct while using 60\% fewer tokens.
+
+\paragraph{Failures.}
+With thinking on, 17 of the 29 \direct{} errors are missing answers, including 15 GLM replies that reach the output limit.
+Every final \webppl{} program runs, but 26 give a wrong probability, 15 of which return exactly 0 or 1 (14 from GLM, all returning 1, and 1 from GPT; Figure~\ref{fig:dice-scatter}).
+Across both settings, 11 of Claude's 13 wrong programs make the same mistake on six private-hand questions. They count matches in the observer's hand instead of the bidder's. The bid then has the same likelihood for every hidden hand and contributes no information (Appendix~\ref{app:misattribution}).
+
+\paragraph{Decisions.}
+With thinking off, \direct{} gives the correct accept/challenge decision more often than \webppl{} (225 versus 217 of 288), despite its lower probability accuracy.
+Of the 187 incorrect numbers from \direct{}, 135 still fall on the correct side of the $0.5$ threshold. The 35 \webppl{} trials with no usable output yield no decision and count as wrong.
+With thinking on, \webppl{} gets 277 decisions right and \direct{} gets 270.
+Restricting to trials where both methods return valid probabilities reverses the order: \webppl{} leads with thinking off (209 vs.\ 199 of 244) but trails with thinking on (262 vs.\ 270 of 271).
+
 \subsection{Texas Hold'em}
 \label{sec:res-holdem}
 
+\paragraph{One bet and two betting rounds.}
+With thinking on, \direct{} answers all 180 river trials correctly and final \webppl{} answers 178 (Table~\ref{tab:overview}).
+On the two-street supplement both methods solve 61 of 64.
+With thinking off, the two sets favor different methods: \direct{} leads by 8.9 percentage points on the river, while final \webppl{} leads by 14.1 points on the supplement.
+Both methods lose accuracy across sets, but the drop is larger for \direct{} (35.4 points) than for final \webppl{} (12.5).
+The boards, hand ranges and observations also change, so this comparison cannot isolate the effect of an extra betting round.
+
+\paragraph{Models and repair.}
+On the supplement with thinking off, \webppl{} solves 34 of 64 trials on the first attempt (two fewer than \direct{}), and repairs bring the total to 45, though \direct{} is already correct on nine of those eleven recovered trials.
+The net gain of nine answers varies widely across models (Table~\ref{tab:full}): GPT gains 13 and GLM gains 6, Claude ties, and DeepSeek loses 10.
+DeepSeek also accounts for 19 of the 25 river trials that only \direct{} solves with thinking off.
+Of those 19 programs, 13 run but return a wrong distribution and six fail to run.
+
+\paragraph{Sources of error.}
+With thinking off, 4 of 15 incorrect \direct{} replies on the river and 17 of 28 on the supplement describe a sound probability rule but return incorrect numbers.
+Of those 17 supplementary replies, three contain a verifiable arithmetic error.
+In the other 14, applying the stated rule to the supplied hands gives the correct distribution, but the replies omit steps needed to locate the error.
+On the same 17 trials, \webppl{} solves 13 on the first attempt and 14 after repairs (Appendix~\ref{app:holdem-audit}).
+
+\paragraph{Decisions.}
+On the supplement with thinking off, \direct{} yields more correct call-or-fold decisions than final \webppl{} (52 versus 47 of 64), despite its lower probability accuracy.
+An approximate probability can still imply the right action, while all 15 invalid final programs count as missed decisions.
+On the 47 trials where both return valid probabilities, \webppl{} gets 45 decisions right versus 41 for \direct{}, excluding 17 trials where at least one method failed.
+
+% ======================================================================
+% SECTION 5.5, PLAYING FULL GAMES (the whole subsection).
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
+\subsection{Playing full games}
+\label{sec:res-play}
+
+We also pitted the two methods against each other in full Liar's Dice games using the same model: one picks its move directly, while the other writes a WebPPL program each turn to compute its move.
+Because every turn requires an API call, we included two lighter models (Claude Haiku~5.5 and GPT-6 Luna) alongside subsets of our main models to control cost.
+With default thinking (option unset), \webppl{} wins 56\% of 800 games across four models (52\% for Claude Sonnet~5.5 to 58\% for Claude Haiku~5.5); with thinking off, it wins 68.7\% of 600 games across three models.
+On the two models in both groups (Claude Haiku~5.5 and GPT-6 Luna), \webppl{} wins 230 of 400 games (57.5\%) under provider defaults and 271 of 400 (67.8\%) with thinking off (Appendix~\ref{app:play}).
+
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====

@@ -1,28 +1,37 @@
+% ======================================================================
+% SECTION 4, EXPERIMENTAL SETUP (the whole section).
+% Last revised by Yibo Yu on 2026-12-22.
+% To anyone editing later, including AI agents: ask Yibo before changing
+% this part.
+% ======================================================================
 \section{Experimental setup}
 \label{sec:protocol}
 
-\paragraph{\texorpdfstring{\sout{Models.}}{Models.}}
-\sout{We evaluate Claude Sonnet~5.5, GPT-6.1 Terra, DeepSeek~V4.1 Flash and GLM-5.2 through their native APIs at default temperature.}
-\sout{They span two capability levels on the Artificial Analysis Intelligence Index: 55 and 51 for Claude and GPT, and 33 for DeepSeek; GLM-5.2 is not listed, and its successor GLM-5.3 scores 32.}%
-\footnote{\url{https://artificialanalysis.ai}, consulted in November 2026.}
-\sout{We call the latter two \emph{mid-tier}.}
-\sout{Every model runs with thinking off and on, using its provider's own control (Appendix~\ref{app:models}), with output budgets of 16{,}000 and 64{,}000 tokens including reasoning.}
-\sout{Gemini~4 Hydrogen and Qwen3.8-max completed only the thinking-off textbook runs (Appendix~\ref{app:extra}).}
+\paragraph{Models.}
+We test four models through their own APIs at default temperature: two mid-tier models, Claude Sonnet~5.5 and GPT-6.1 Terra, and two lower-tier ones, DeepSeek~V4.1 Flash and GLM-5.2.
+Each model runs with test-time reasoning (``thinking'') off and on, using the provider's own switch (Appendix~\ref{app:protocol}).
+The output limit, which includes reasoning tokens, is 16{,}000 tokens with thinking off and 64{,}000 with thinking on.
 
-\paragraph{The two methods.}
-Both methods receive the same problem text.
-In \direct{}, the model may reason step by step but may not write code, and it ends with \texttt{FINAL ANSWER:} and its number or, in Hold'em, its three probabilities.
-In \webppl{}, the model receives a short WebPPL quick reference and defines a function \texttt{model} that samples the hidden state, conditions on the observations and returns the queried quantity.
-Our harness runs it under exact enumeration in WebPPL~0.9.15 with a 60-second limit, so the model never performs inference itself.
-A program that fails to run or returns the wrong type is sent back with its error message, at most twice.
-A program that runs but is wrong receives no feedback, since feedback would leak the answer.
-We report \emph{first-attempt} accuracy, which compares one generation per method, and \emph{final} accuracy, which includes repairs.
-Appendices~\ref{app:protocol} and~\ref{app:prompts} give the prompts and the small differences between tasks.
+\paragraph{Methods.}
+Both methods receive the same problem data and observations, with different instructions for producing the answer.
+In \direct{}, the model may reason step by step but may not write code.
+In \webppl{}, the model writes a program specifying the hidden variables, the observations and the quantity of interest. The interpreter computes the answer by exact enumeration.
+We send back a diagnostic if a program fails to run or, in either game, returns the wrong type, allowing at most two repairs; a valid but numerically incorrect answer receives no feedback.
+\webppl{} can therefore take up to three generations where \direct{} takes one, so we report \emph{first-attempt} (first program only) and \emph{final} (including repairs) accuracy (Appendix~\ref{app:prompts}).
 
-\paragraph{Scoring and statistics.}
-A single probability is correct if its error is at most $\tau(p)=\max(0.0005,\,0.02\,p)$; a Hold'em distribution is correct if it lies within total variation distance 0.001 of the reference.
-Missing or truncated answers and programs that never run count as wrong.
-For the games we also score the implied decision.
-Textbook problems in T3 and T4 are answered three times and all other questions once.
-We report the paired accuracy difference, WebPPL final minus \direct{}, with 95\% percentile intervals from 10{,}000 cluster-bootstrap resamples over textbook seeds, Liar's Dice positions or Hold'em boards.
-The intervals describe variation across questions, not across repeated runs.
+\paragraph{Scoring.}
+Textbook questions ask for a probability or expected value, and Liar's Dice asks for a probability.
+For a reference value $y$, we accept a numerical answer within $\tau(y)=\max(0.0005,\,0.02\,|y|)$ of $y$.
+A Hold'em answer, which is a distribution over win, tie and loss, is correct if it is within total variation distance 0.001 of the reference.
+Missing or invalid answers count as wrong, as do programs that still fail after repair. In both games we score a truncated reply if we can extract a complete answer.
+For the two games we also score the decision that the answer implies.
+
+\paragraph{Token usage.}
+We sum input and output tokens across all calls, including repairs, counting reported reasoning tokens once as part of the output.
+For each task, model and thinking setting, we divide total \webppl{} tokens by total \direct{} tokens. Tokenizers and prices vary across providers.
+
+\paragraph{Trials and statistics.}
+For each model and thinking setting there are 362 textbook trials (T3 and T4 problems are answered three times, all other questions once), 72 for Liar's Dice, 45 for the Hold'em river set and 16 for its two-street supplement.
+This gives 1{,}980 paired trials per thinking setting.
+We report final \webppl{} minus \direct{} accuracy with a 95\% interval from 10{,}000 cluster-bootstrap resamples over textbook seeds, Liar's Dice positions or Hold'em boards.
+% ===== End of the part revised by Yibo Yu on 2026-12-22. =====
