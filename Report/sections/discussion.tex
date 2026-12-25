@@ -8,7 +8,7 @@
 \label{sec:discussion}
 
 \paragraph{Problem size.}
-Across 36 matched textbook seeds spanning T3 and T4, thinking-on accuracy dropped by 11.6 percentage points for \direct{} versus 2.8 for final \webppl{} as problems grew.
+Across 36 matched textbook seeds spanning T3 and T4, thinking-on accuracy dropped by 11.6 percentage points for \direct{} versus 2.8 for final \webppl{} as problems grew (\S\ref{sec:res-textbook}).
 Liar's Dice showed a similar shift with thinking off as bids and histories accumulated, whereas changing boards and ranges in Hold'em prevented isolating the extra betting round.
 
 \paragraph{Thinking and repair.}
@@ -18,7 +18,7 @@ Up to two execution-guided repairs offset this in the games and put \webppl{} ah
 \paragraph{Sources of error.}
 Unlike \direct{} replies, which often omit the steps needed to locate an arithmetic mistake (\S\ref{sec:res-holdem}), invalid programs trigger concrete diagnostics: 818 of 2{,}896 first textbook programs entered repair (Table~\ref{tab:repair}).
 DeepSeek and GLM accounted for 311 of 323 syntax errors; after one repair, 142 still failed syntax and 79 failed at runtime.
-On the burglar alarm problem (S41), DeepSeek fixed an illegal reassignment, then passed a Boolean to \texttt{observe}, which expects a distribution; switching to \texttt{condition} solved it.
+On the burglar alarm problem, DeepSeek fixed an illegal reassignment, then passed a Boolean to \texttt{observe}, which expects a distribution; switching to \texttt{condition} solved it.
 The second repair accounted for 128 of 396 recoveries, and models recovered most often from timeouts (56 of 73).
 
 \begin{table}[htbp]
@@ -46,7 +46,7 @@ The second repair accounted for 128 of 396 recoveries, and models recovered most
 \end{table}
 
 Because execution feedback only catches crashes or type errors, programs returning a valid number received no warning when their model was wrong.
-On textbook problems, the 141 wrong numerical answers spanned 75 questions (median error $18\times$ tolerance), and \direct{} got 64 right; in Liar's Dice with thinking on, \direct{} answered 19 of 26 such trials correctly.
+On textbook problems, the 141 wrong numerical answers spanned 75 questions (median error $18\times$ tolerance), and \direct{} answered 64 of these 141 trials correctly; in Liar's Dice with thinking on, \direct{} answered 19 of 26 such trials correctly.
 Inspection revealed two recurring bugs: misreading the game state (counting the wrong player's dice in Liar's Dice or omitting flushes in two Hold'em programs; Appendix~\ref{app:holdem-audit}) and language pitfalls, where JavaScript array methods miscounted dice in 71 of 72 degenerate (0 or 1) Liar's Dice programs across both settings (Appendix~\ref{app:dice-degenerate}).
 
 \paragraph{Probabilities and play.}
@@ -69,11 +69,12 @@ For programs that run, we could change one observation, such as a bidder's actio
 \section{Conclusion}
 \label{sec:conclusion}
 
-Overall, answering directly worked well when a question required little computation, as on the single-bet Hold'em river set.
-As problem size grew across matched textbook problems, however, \direct{} accuracy dropped much faster than \webppl{} accuracy after repair.
+Answering directly worked well when a question needed little computation: on the single-bet Hold'em river set, \direct{} was more accurate than \webppl{} with thinking both off and on.
+As matched textbook problems grew, however, \direct{} accuracy fell much faster than final \webppl{} accuracy.
 
-Enabling thinking raised both methods and allowed \direct{} to outperform first-attempt \webppl{} programs on all four question sets.
-Once execution-guided repairs were allowed, \webppl{} pulled ahead on textbook problems for every model and usually used fewer tokens, although execution feedback has a clear limit: it catches syntax and runtime errors, but it cannot detect a program that runs cleanly while encoding the wrong probabilistic model.
+Thinking raised the accuracy of both methods, and with thinking on, \direct{} was more accurate than the first \webppl{} program on all four question sets.
+With up to two execution-guided repairs, \webppl{} then led on textbook problems for every model, by 5.8 to 14.6 points, and used fewer tokens than \direct{} for three of the four models; on the three game sets, the two methods ended within about one point of each other.
+Execution feedback has a clear limit, though: it catches programs that fail to run, but not a program that runs cleanly while encoding the wrong probabilistic model.
 
-Finally, the Liar's Dice experiments show that probability accuracy does not always line up with action quality.
-With thinking off, \direct{} still made more correct single-turn challenge decisions because approximate estimates often landed on the right side of the threshold, whereas the \webppl{} player won more full games where players also had to pick their bids.
+Finally, probability accuracy did not always line up with action quality.
+With thinking off, \direct{} made more correct single-turn decisions in Liar's Dice because rough estimates often landed on the right side of the threshold, whereas in full games, where players also had to choose their bids, the \webppl{} player won more than half of the games.
