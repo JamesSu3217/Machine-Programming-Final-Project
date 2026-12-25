@@ -406,35 +406,6 @@ Table~\ref{tab:agreement} has three columns for each thinking setting: how often
   \label{fig:dice-scatter}
 \end{center}
 
-\paragraph{Accuracy by evidence type.}
-Table~\ref{tab:dice-evidence} groups the questions by the evidence they supply. The last row covers the joint, nested, sensor and dual families.
-With thinking on, DeepSeek solves 60 of 72 questions on its first program and fixes all 11 questions sent for repair, matching \direct{} at 71 correct while using 60\% fewer tokens.
-
-\begin{center}
-  \captionsetup{type=table}
-  \caption{\textbf{Correct Liar's Dice probabilities across four models.} Trials count model--question pairs per thinking setting. First and Final count \webppl{} successes before and after repair.}
-  \label{tab:dice-evidence}
-  \centering
-  \small
-  \begin{tabular}{@{}lrrrrrrrr@{}}
-    \toprule
-    & & \multicolumn{3}{c}{Thinking off} && \multicolumn{3}{c}{Thinking on} \\
-    \cmidrule{3-5}\cmidrule{7-9}
-    Evidence & Trials & \direct{} & First & Final && \direct{} & First & Final \\
-    \midrule
-    Single bid (T1)       & 12 & 11 & 5 & 7 && 12 & 11 & 11 \\
-    Noisy report (T2)     & 60 & 40 & 31 & 36 && 58 & 49 & 52 \\
-    Several bids (T3)     & 24 & 16 & 10 & 14 && 24 & 22 & 23 \\
-    Bidder history (T4)   & 24 & 13 & 13 & 16 && 24 & 20 & 23 \\
-    History and several bids & 168 & 10 & 94 & 100 && 141 & 143 & 153 \\
-    \bottomrule
-  \end{tabular}
-\end{center}
-
-\paragraph{Decisions.}
-With thinking off, the 35 \webppl{} trials with no usable output yield no decision and count as wrong.
-Restricting to trials where both methods return valid probabilities reverses the order in each setting: \webppl{} leads with thinking off (209 versus 199 of 244) but trails with thinking on (262 versus 270 of 271).
-
 \paragraph{Earlier pilot.}
 Our 48-question pilot used three earlier models, JSON-only direct answers and no \webppl{} repair.
 We used an absolute tolerance of $10^{-6}$. Haiku and DeepSeek returned 0.5 on all 16 random-policy questions, where the bid leaves the prior unchanged. Both still made many correct decisions (Table~\ref{tab:pilot}).
@@ -500,7 +471,7 @@ Of 576 final \webppl{} trials, 541 yielded a probability. On 72 trials across 50
   \end{tabular}
 \end{center}
 
-In 71 programs a native JavaScript array method miscounted the dice in \webppl{} (56 used \texttt{.filter}, 13 used \texttt{.reduce}, one used \texttt{.some} and one used \texttt{.map}). The remaining program assumed that \texttt{map} supplied an index. With thinking on, all 14 degenerate GLM programs return 1.
+In 71 programs a native JavaScript array method miscounted the dice in \webppl{} (56 used \texttt{.filter}, 13 used \texttt{.reduce}, one used \texttt{.some} and one used \texttt{.map}). The remaining program assumed that \texttt{map} supplied an index.
 
 Consider the T1 position in Appendix~\ref{app:misattribution} with a random bidder. The claim holds if at least two of the five hidden dice show six. The first line below illustrates GPT's count with thinking off. The native filter treated the transformed callback's result as true for every die, counting five sixes even on $[1,2,3,4,5]$. Substituting the second line changed the probability from 1 to the correct 0.1962.
 \begin{lstlisting}
@@ -518,11 +489,6 @@ Fixing the counts restored both outcomes in all 72 programs. After we also fixed
 We re-ran every correct Hold'em program with the candidate hands reversed and, separately, with one prior weight tripled, recomputing the reference each time: 326 of 327 correct river programs and 102 of 106 correct supplement programs remained correct.
 The five exceptions ignored the prior weights or copied them in by position.
 Because the rules group strong hands as ``trips or better'' while the input table uses specific hand labels (such as \texttt{trips}, \texttt{straight}, \texttt{flush} and \texttt{full house}), two of Claude's incorrect supplement programs missed a case by building a lookup table without flushes.
-
-\paragraph{Repairs and decisions on the two-street set.}
-With thinking off, repairs recover eleven \webppl{} trials, nine of which \direct{} already answers correctly.
-On the 47 trials where both methods return valid probabilities, \webppl{} gets 45 decisions right and \direct{} gets 41; the other 17 trials have at least one invalid answer.
-From the river set to the two-street set, accuracy drops by 35.4 points for \direct{} and 12.5 for final \webppl{}.
 
 \paragraph{Review of incorrect Hold'em answers.}
 In a retrospective review assisted by an LLM, we examined the visible explanations of all 46 incorrect or invalid \direct{} replies across 488 paired trials, with prior knowledge of aggregate results and some examples.
@@ -558,7 +524,6 @@ On S05, GLM instead averaged over styles separately for each round, obtaining th
 For the 14 incomplete two-street calculations we reconstructed missing lookups and sums from the supplied data.
 GPT accounted for 13 of these replies, including one that left multiplication of the two likelihoods implicit.
 These reconstructions show that the stated rules can produce the reference answers, though they cannot tell us what calculations the models actually ran internally.
-With thinking off, 17 two-street replies state a sound rule but return wrong numbers; on the same trials, \webppl{} solves 13 on the first attempt and 14 after repairs.
 
 \clearpage
 
