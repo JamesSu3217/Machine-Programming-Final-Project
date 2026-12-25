@@ -32,17 +32,20 @@
 \paragraph{Candidates and selection.}
 We collected 1{,}087 candidates: 695 exercises from Grinstead and Snell, 8 bnlearn networks and 384 families of code blocks from the four WebPPL sources, each family developing one model.
 Automatic rules removed 528 of them, mostly exercises that ask for a proof, involve continuous variables or depend on a figure.
-The remaining 559 were merged into 322 groups, one per model, by code similarity and, for 32 groups, by hand.
+The remaining 559 were merged into 322 groups, one per model, by code similarity and, for 32 groups, by a judgment of their content.
 A draw in a fixed pseudo-random order, with a quota for each source and at most one candidate per group, gave 155 candidates.
 Each was read against four criteria (a complete statement, exact enumerability, real modeling content, no overlap with an earlier seed), which kept 77 seeds: 21 from \emph{Probabilistic Models of Cognition}, 17 from Grinstead and Snell, 12 from forestdb, 11 from \emph{Probabilistic Language Understanding}, 9 from \emph{Modeling Agents} and 7 from bnlearn.
+Claude made these judgments and the review against the four criteria, giving a reason for each, under rules the team had fixed.
 
 \paragraph{Writing and checking.}
 A fact list holds every quantity, probability, rule and observation, and the question.
-The WebPPL reference program and the Python solution are written from it and must give the same answer distribution.
+Claude, working in Claude Code, wrote the fact list, changed the size of scaled problems, and wrote the WebPPL reference program and the Python solution from the fact list; the two programs must give the same answer distribution.
+The model assigned to write the story first checked the fact list against its source.
 New numbers are drawn by a script; for problems that are not scaled up, the new answer must differ from the source's answer by at least 20\%, and guesses such as 0.5 or the prior must fall outside the scoring tolerance.
 Each family wrote 25 or 26 of the 154 problems, from the fact list alone, and two models from other families marked each fact as consistent, inconsistent or missing, without solving the problem.
 Every problem passed within two rounds.
 Since the four tested models are among the writers, we also computed each model's accuracy without the problems it wrote (about one sixth); it changes by at most 1.9\pp.
+This check covers who wrote the stories, not Claude's role in writing the fact lists and reference programs.
 
 \begin{center}
   \captionsetup{type=table}
@@ -189,7 +192,7 @@ On the two-street set, 97 of 128 direct answers met our TVD threshold. Requiring
 \section{Prompts}
 \label{app:prompts}
 
-The templates below show the textbook prompts. The game prompts use the same structure with task-specific problem text and return types. In the 12 dual-bidder Liar's Dice questions, the scenario specifies that all three players' dice count. The WebPPL return instruction retained the phrase ``across both hands'' from the single-bidder template. We scored both methods against the probability that the claim holds across all three hands.
+The templates below show the textbook prompts. The game prompts use the same structure with task-specific problem text and return types. In the 12 dual-bidder Liar's Dice questions, the scenario specifies that all three players' dice count. The WebPPL return instruction retained the phrase ``across both hands'' from the single-bidder template. We scored both methods against the probability that the claim holds across all three hands. Excluding these questions, \webppl{} still led with thinking off (145 versus 87 of 240 trials). With thinking on, its three-answer lead became a two-answer deficit (217 versus 219).
 
 \paragraph{Direct (system: \emph{``You are an expert in probability.''})}\mbox{}\par\nobreak
 \begin{lstlisting}[language={}]
@@ -312,7 +315,13 @@ GLM-5.2 & off & 16 & 18.8 & 37.5 & 56.2 & 43.8 & 3/9 & $+37.5\;[18.8, 62.5]$ & 1
 \paragraph{Textbook error analysis.}
 For Table~\ref{tab:repair} we used the status of the first attempt. We split runtime errors by the first diagnostic into undefined names, type errors, invalid distribution parameters and other errors. We counted a repair as successful only if the revised program gave the correct numerical answer.
 
-\begin{table}[htbp]
+DeepSeek and GLM accounted for 311 of 323 syntax errors; after one repair, 142 still failed syntax and 79 failed at runtime.
+On the burglar alarm problem, DeepSeek fixed an illegal reassignment, then passed a Boolean to \texttt{observe}, which expects a distribution; switching to \texttt{condition} solved it.
+The second repair accounted for 128 of 396 recoveries, and models recovered most often from timeouts (56 of 73).
+The 141 wrong numerical answers from final programs spanned 75 questions, with a median error of 18 times the tolerance.
+
+\begin{center}
+  \captionsetup{type=table}
   \caption{\textbf{Textbook trials by first error and repair outcome.} Mid and Lower follow Section~\ref{sec:protocol} (724 trials per group and setting). First/Second count trials first solved in that round; Overall is the row recovery rate.}
   \label{tab:repair}
   \centering
@@ -334,9 +343,7 @@ For Table~\ref{tab:repair} we used the status of the first attempt. We split run
     Total & 132 & 389 & 104 & 193 & 268 & 128 & 48.4\% \\
     \bottomrule
   \end{tabular}
-\end{table}
-
-\clearpage
+\end{center}
 
 % ======================================================================
 % TEXTBOOK TOKEN USE AND AGREEMENT.
@@ -402,7 +409,35 @@ Table~\ref{tab:agreement} has three columns for each thinking setting: how often
   \label{fig:dice-scatter}
 \end{center}
 
-\clearpage
+\paragraph{Accuracy by evidence type.}
+Table~\ref{tab:dice-evidence} groups the questions by the evidence they supply. The last row covers the joint, nested, sensor and dual families.
+With thinking on, DeepSeek solves 60 of 72 questions on its first program and fixes all 11 questions sent for repair, matching \direct{} at 71 correct while using 60\% fewer tokens.
+
+\begin{center}
+  \captionsetup{type=table}
+  \caption{\textbf{Correct Liar's Dice probabilities across four models.} Trials count model--question pairs per thinking setting. First and Final count \webppl{} successes before and after repair.}
+  \label{tab:dice-evidence}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Thinking off} && \multicolumn{3}{c}{Thinking on} \\
+    \cmidrule{3-5}\cmidrule{7-9}
+    Evidence & Trials & \direct{} & First & Final && \direct{} & First & Final \\
+    \midrule
+    Single bid (T1)       & 12 & 11 & 5 & 7 && 12 & 11 & 11 \\
+    Noisy report (T2)     & 60 & 40 & 31 & 36 && 58 & 49 & 52 \\
+    Several bids (T3)     & 24 & 16 & 10 & 14 && 24 & 22 & 23 \\
+    Bidder history (T4)   & 24 & 13 & 13 & 16 && 24 & 20 & 23 \\
+    History and several bids & 168 & 10 & 94 & 100 && 141 & 143 & 153 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\paragraph{Decisions.}
+With thinking off, the 35 \webppl{} trials with no usable output yield no decision and count as wrong.
+Restricting to trials where both methods return valid probabilities reverses the order in each setting: \webppl{} leads with thinking off (209 versus 199 of 244) but trails with thinking on (262 versus 270 of 271).
+
 \paragraph{Earlier pilot.}
 Our 48-question pilot used three earlier models, JSON-only direct answers and no \webppl{} repair.
 We used an absolute tolerance of $10^{-6}$. Haiku and DeepSeek returned 0.5 on all 16 random-policy questions, where the bid leaves the prior unchanged. Both still made many correct decisions (Table~\ref{tab:pilot}).
@@ -468,7 +503,7 @@ Of 576 final \webppl{} trials, 541 yielded a probability. On 72 trials across 50
   \end{tabular}
 \end{center}
 
-In 71 programs a native JavaScript array method miscounted the dice in \webppl{} (56 used \texttt{.filter}, 13 used \texttt{.reduce}, one used \texttt{.some} and one used \texttt{.map}). The remaining program assumed that \texttt{map} supplied an index.
+In 71 programs a native JavaScript array method miscounted the dice in \webppl{} (56 used \texttt{.filter}, 13 used \texttt{.reduce}, one used \texttt{.some} and one used \texttt{.map}). The remaining program assumed that \texttt{map} supplied an index. With thinking on, all 14 degenerate GLM programs return 1.
 
 Consider the T1 position in Appendix~\ref{app:misattribution} with a random bidder. The claim holds if at least two of the five hidden dice show six. The first line below illustrates GPT's count with thinking off. The native filter treated the transformed callback's result as true for every die, counting five sixes even on $[1,2,3,4,5]$. Substituting the second line changed the probability from 1 to the correct 0.1962.
 \begin{lstlisting}
@@ -486,6 +521,11 @@ Fixing the counts restored both outcomes in all 72 programs. After we also fixed
 We re-ran every correct Hold'em program with the candidate hands reversed and, separately, with one prior weight tripled, recomputing the reference each time: 326 of 327 correct river programs and 102 of 106 correct supplement programs remained correct.
 The five exceptions ignored the prior weights or copied them in by position.
 Because the rules group strong hands as ``trips or better'' while the input table uses specific hand labels (such as \texttt{trips}, \texttt{straight}, \texttt{flush} and \texttt{full house}), two of Claude's incorrect supplement programs missed a case by building a lookup table without flushes.
+
+\paragraph{Repairs and decisions on the two-street set.}
+With thinking off, repairs recover eleven \webppl{} trials, nine of which \direct{} already answers correctly.
+On the 47 trials where both methods return valid probabilities, \webppl{} gets 45 decisions right and \direct{} gets 41; the other 17 trials have at least one invalid answer.
+From the river set to the two-street set, accuracy drops by 35.4 points for \direct{} and 12.5 for final \webppl{}.
 
 \paragraph{Review of incorrect Hold'em answers.}
 In a retrospective review assisted by an LLM, we examined the visible explanations of all 46 incorrect or invalid \direct{} replies across 488 paired trials, with prior knowledge of aggregate results and some examples.
@@ -521,6 +561,7 @@ On S05, GLM instead averaged over styles separately for each round, obtaining th
 For the 14 incomplete two-street calculations we reconstructed missing lookups and sums from the supplied data.
 GPT accounted for 13 of these replies, including one that left multiplication of the two likelihoods implicit.
 These reconstructions show that the stated rules can produce the reference answers, though they cannot tell us what calculations the models actually ran internally.
+With thinking off, 17 two-street replies state a sound rule but return wrong numbers; on the same trials, \webppl{} solves 13 on the first attempt and 14 after repairs.
 
 \clearpage
 
@@ -553,6 +594,7 @@ This happened once in the 800 games with default thinking; with thinking off it 
 The prompts were fixed before these runs, and all runs use the same 100 new game seeds (200 games per model with swapped dice and first move).
 ``Default thinking'' means that the request sets no thinking option.
 Table~\ref{tab:play} gives the result for each model, with 95\% intervals from resampling games.
+On the two models in both groups (Claude Haiku~5.5 and GPT-6 Luna), \webppl{} wins 230 of 400 games (57.5\%) under provider defaults and 271 of 400 (67.8\%) with thinking off.
 
 \begin{center}
   \captionsetup{type=table}
@@ -583,6 +625,9 @@ Table~\ref{tab:play} gives the result for each model, with 95\% intervals from r
 \label{app:licenses}
 
 WebPPL is released under the MIT license.
-The PokerBench dataset card lists Apache-2.0; we reuse only hero cards and boards from its test split.
+The PokerBench dataset card (\url{https://huggingface.co/datasets/RZ412/PokerBench}) lists Apache-2.0; we reuse only hero cards and boards from its test split.
 Grinstead and Snell's book is distributed under the GNU Free Documentation License.
-\emph{Probabilistic Models of Cognition}, \emph{Modeling Agents with Probabilistic Programs} and \emph{Probabilistic Language Understanding} state no license. We cite the sources and use new numbers and stories for the textbook questions.
+The websites of \emph{Probabilistic Models of Cognition}, \emph{Modeling Agents with Probabilistic Programs} and \emph{Probabilistic Language Understanding} state no license, although the \texttt{package.json} files in the first two books' repositories list MIT and ISC.
+The forestdb site code is under the MIT license, while its models remain the copyright of their authors.
+The bnlearn repository page is licensed under Creative Commons Attribution-ShareAlike.
+We cite the sources and use new numbers and stories for the textbook questions.

@@ -2,13 +2,13 @@
 \label{sec:intro}
 
 Judging how likely a diagnosis is after a positive test, or what an opponent's bet says about their hand, requires modeling how the evidence was generated and then computing a conditional probability.
-Even a small problem can involve summing over hundreds of possible states.
-Although large language models (LLMs) can often set up the right calculation, they frequently make mistakes when carrying it out~\citep{wei2022chain,gao2023pal,sprague2025cot}, even with extended reasoning~\citep{shojaee2025illusion}.
+Even small problems can involve summing over hundreds of states.
+Although large language models (LLMs) can often set up the right calculation, they frequently err in carrying it out~\citep{wei2022chain,gao2023pal,sprague2025cot}, even with extended reasoning~\citep{shojaee2025illusion}.
 
 In program-aided reasoning, the model writes code or a formal specification, and an interpreter or solver performs the calculation~\citep{gao2023pal,chen2023program,lyu2023faithful,pan2023logiclm}.
 A probabilistic programming language such as WebPPL lets the model specify the random variables and observations, leaving the inference engine to compute the posterior~\citep{goodman2014dippl,goodman2008church,wong2023word}.
-This poses a program synthesis problem in a low-resource language~\citep{cassano2023multiple,joel2026survey}. The code must run and faithfully represent the evidence.
-Existing benchmarks tell us little about how the comparison changes beyond small Bayesian networks. BLInD varies network size but stops at ten variables~\citep{nafar2025reasoning}, QUITE draws on 14 fixed networks~\citep{schrader2024quite}, and game benchmarks typically score actions or match outcomes without an exact posterior~\citep{zhuang2025pokerbench,duan2024gtbench}.
+This poses a program synthesis problem in a rarely used language, where code models tend to be weaker~\citep{cassano2023multiple,joel2026survey}. The code must run and faithfully represent the evidence.
+Existing benchmarks say little beyond small Bayesian networks. BLInD varies network size but stops at ten variables~\citep{nafar2025reasoning}, QUITE draws on 14 fixed networks~\citep{schrader2024quite}, and game benchmarks typically score actions or match outcomes without an exact posterior~\citep{zhuang2025pokerbench,duan2024gtbench}.
 
 % ======================================================================
 % FIGURE 1
@@ -19,13 +19,14 @@ Existing benchmarks tell us little about how the comparison changes beyond small
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
-  \caption{\textbf{One question answered by both methods.} (a) A textbook problem in which two players anticipate each other. (b) \direct{}: GPT-6.1 Terra with thinking off states five expected utilities, four of them wrong (shaded), and so gives a wrong answer. (c) \webppl{}: the first program from the same model fails to run; after one repair the interpreter goes through every possible game and returns the exact answer.}
+  \caption{\textbf{One question answered by both methods.} (a) A textbook problem in which two players anticipate each other. (b) \direct{}: GPT-6.1 Terra with thinking off states five expected utilities, four of them wrong (shaded), and so gives a wrong answer. (c) \webppl{}: the first program from the same model fails to run; after one repair the interpreter goes through every possible game and returns the exact answer. (d) Every run on this question: correct answers are grey, wrong numbers red, and runs without an answer purple.}
   \label{fig:overview}
 \end{figure}
 % ===== End of the part revised by Yibo Yu on 2026-12-22. =====
 
-We ask the same model to answer each question directly and to write a WebPPL program that we run by exact enumeration (Figure~\ref{fig:overview}).
-Both methods share the problem data, scoring rule and per-call output limit. The WebPPL prompt includes a language reference, and the model can repair an invalid program up to twice.
+We ask the same model to answer each question directly and to write a WebPPL program that we run by exact enumeration (Figure~\ref{fig:overview}).%
+\footnote{Code and data: \url{https://github.com/JamesSu3217/Machine-Programming-Final-Project}.}
+Both methods share the problem data, scoring rule and per-call output limit; the WebPPL prompt adds a language reference and allows up to two repairs of an invalid program.
 Our textbook problems range from a single application of Bayes' rule to recursive social reasoning. In both games, a stated bidding or betting policy lets us compute exactly what an opponent's action reveals.
 
 % ======================================================================
@@ -43,5 +44,3 @@ Our main findings are the following.
   \item In head-to-head Liar's Dice, the \webppl{} player wins more than half the games (\S\ref{sec:res-play}).
 \end{itemize}
 % ===== End of the part revised by Yibo Yu on 2026-12-22. =====
-The project repository contains the benchmark materials and evaluation code.%
-\footnote{Repository: \url{https://github.com/JamesSu3217/Machine-Programming-Final-Project}.}

@@ -1,54 +1,74 @@
-# Machine-Programming-Final-Project
-Formalize or Answer Directly? LLMs Writing WebPPL
+# Formalize or Answer Directly?
 
-## 1. Motivation
+**When Writing Probabilistic Programs Helps LLMs Reason Under Uncertainty**
 
-LLMs can generate executable code, but translating a natural-language description into a correct probabilistic
-program remains hard, especially with hidden states, conditional observations and strategic behavior. An LLM can
-answer **directly** or **formalize** the problem as a WebPPL [1] program and let exact inference compute the answer. We compare the two on textbook problems of growing difficulty and on hidden-information games. For machine
-programming, we check not only whether a program runs but whether its output distribution is correct, which catches
-programs that run but encode the wrong model. PAL [2] and Logic-LM [3] offload problems to Python or logic solvers,
-and BLInD [4] and QUITE [5] formalize Bayesian networks; we add recursion, nested agents and strategic opponents,
-while game benchmarks like PokerBench [6] test only direct play.
+Final project for EN.601.727 Machine Programming, Johns Hopkins University.
+Yibo Yu, Xingyu Lan, Fengyu Jiang and Huazhu Su.
 
-## 2. Expected Outcomes
+A language model can answer a probability question directly, or translate it into a program in WebPPL, a probabilistic
+programming language, and let exact inference compute the answer. We give the same questions to the same models both
+ways and compare accuracy, token use and the kinds of mistakes they make.
 
-We will deliver an automated benchmark and evaluation pipeline with two task families.
+## Where everything is
 
-**Task 1: textbook problems.** An easy tier from *Probabilistic Models of Cognition* [7] and a hard tier built from
-agentmodels [8], problang [9], MacKay [10], Koller & Friedman [11], Grinstead & Snell [12] and Blitzstein & Hwang
-[13], covering nested agents, large computations and random processes. Difficulty knobs (number of variables,
-recursion depth) show how each approach scales; every reference answer is checked by an independent Python solution.
+The `main` branch holds the paper. The questions, evaluation code and results for each task are on that task's own branch.
 
-**Task 2: hidden-information games.** Liar's Dice, Texas Hold'em and Japanese Mahjong offer increasing
-probabilistic and strategic complexity. Small pilots will assess difficulty, data availability and whether exact
-reference answers are feasible; we then build several dozen tasks on the most promising game(s). Each task is a
-decision from a game position, with an exact answer under a stated opponent model, against non-adversarial and
-adversarial (bluffing) opponents. For large positions we also compare approximate inference methods.
+| Part | Location | Start with |
+| --- | --- | --- |
+| Paper (LaTeX source and figures) | [`Report/`](Report/) | `Report/main.tex` |
+| Textbook problems (154) | [`Yibo-task1-textbook`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/tree/Yibo-task1-textbook/task1-textbook) | [`task1-textbook/README.md`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/Yibo-task1-textbook/task1-textbook/README.md) |
+| Liar's Dice questions (72) | [`liars-dice/initial-baseline`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/tree/liars-dice/initial-baseline/liars-dice) | [`liars-dice/README.md`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/liars-dice/initial-baseline/liars-dice/README.md) |
+| Texas Hold'em questions (45 river, 16 two-street) | [`fengyu/poker-baseline`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/tree/fengyu/poker-baseline/poker) | [`poker/README.md`](https://github.com/JamesSu3217/Machine-Programming-Final-Project/blob/fengyu/poker-baseline/poker/README.md) |
 
-**Comparison and metrics.** On both tasks we test models from the Claude, GPT, Gemini, DeepSeek, Qwen and GLM
-families, among others, answering directly or in WebPPL with run-error feedback, with thinking off and on, plus a
-Python control. Metrics: execution success rate, probabilistic accuracy (total variation distance), semantic
-correctness, decision quality (accuracy, regret) and cost (tokens, latency). We analyze failures to separate
-modeling from WebPPL errors; the project works if the benchmark separates the conditions and shows
-where each approach fails.
+## What we compared
 
+- **Direct**: the model may reason step by step, but writes no code and states the answer.
+- **WebPPL**: the model writes a program, which we run by exact enumeration. If the program fails to run, the model sees
+  the error and may repair it, at most twice.
 
-## References
+We test Claude Sonnet 5.5, GPT-6.1 Terra, DeepSeek V4.1 Flash and GLM-5.2, each with thinking off and on.
 
-[1] N. D. Goodman and A. Stuhlmüller. *The Design and Implementation of Probabilistic Programming Languages.* http://dippl.org, 2014. \
-[2] L. Gao et al. PAL: Program-aided Language Models. ICML 2023. \
-[3] L. Pan et al. Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning. Findings of EMNLP 2023. \
-[4] A. Nafar, K. B. Venable, and P. Kordjamshidi. Reasoning over Uncertain Text by Generative Large Language Models (BLInD). AAAI 2025. \
-[5] T. P. Schrader et al. QUITE: Quantifying Uncertainty in Natural Language Text in Bayesian Reasoning Scenarios. EMNLP 2024. \
-[6] R. Zhuang et al. PokerBench: Training Large Language Models to Become Professional Poker Players. AAAI 2025. \
-[7] N. D. Goodman, J. B. Tenenbaum, and The ProbMods Contributors. *Probabilistic Models of Cognition*, 2nd ed. https://probmods.org. \
-[8] O. Evans, A. Stuhlmüller, J. Salvatier, and D. Filan. *Modeling Agents with Probabilistic Programs.* https://agentmodels.org. \
-[9] G. Scontras, M. H. Tessler, and M. Franke. *Probabilistic Language Understanding.* https://problang.org. \
-[10] D. J. C. MacKay. *Information Theory, Inference, and Learning Algorithms.* Cambridge University Press, 2003. \
-[11] D. Koller and N. Friedman. *Probabilistic Graphical Models: Principles and Techniques.* MIT Press, 2009. \
-[12] C. M. Grinstead and J. L. Snell. *Introduction to Probability*, 2nd rev. ed. American Mathematical Society, 1997. \
-[13] J. K. Blitzstein and J. Hwang. *Introduction to Probability*, 2nd ed. CRC Press, 2019. \
-[14] J. Kim. Recording and Describing Poker Hands (PHH format and dataset). arXiv:2312.11753. \
-[15] Tenhou online mahjong game logs. https://tenhou.net/sc/raw/. \
-[16] liars-dice-webppl: a Liar's Dice to WebPPL prototype. https://github.com/xy-Lan/liars-dice-webppl.
+## Main results
+
+Accuracy in percent, pooled over the four models. "First" counts only the first program; "Final" includes repairs.
+
+| Question set | Direct, off | First, off | Final, off | Direct, on | First, on | Final, on |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Textbook | 50.3 | 59.4 | 72.0 | 83.7 | 78.7 | 93.4 |
+| Liar's Dice | 31.2 | 53.1 | 60.1 | 89.9 | 85.1 | 91.0 |
+| Hold'em river | 91.7 | 70.6 | 82.8 | 100.0 | 87.8 | 98.9 |
+| Hold'em two-street | 56.2 | 53.1 | 70.3 | 95.3 | 79.7 | 95.3 |
+| All | 51.5 | 59.3 | 71.2 | 86.5 | 80.5 | 93.6 |
+
+- With thinking off, WebPPL is more accurate than Direct on every set except Hold'em river.
+- With thinking on, the first program is less accurate than Direct on every set. After repair, WebPPL leads on the
+  textbook problems, and the two methods are within about one point of each other on the games.
+- Repair catches programs that fail to run. It does not catch programs that run but encode the wrong model.
+
+## Checking the results
+
+Check out the task's branch first. None of these commands calls a paid API.
+
+| Task | Folder | Command |
+| --- | --- | --- |
+| Textbook | `task1-textbook/schemeB-pilot` | `python3 summarize_b.py results/e1` |
+| Liar's Dice | `liars-dice` | `make check` |
+| Hold'em | repository root | `python poker/results/summarize.py` |
+
+The raw model responses for the two game tasks are not published; their branches contain the graded answers. The code for
+the full games of Liar's Dice (Section 5.5 of the paper) is not in the repository yet.
+
+## How the textbook problems were made
+
+Claude, working in Claude Code, wrote the fact list, the WebPPL reference program and the Python solution for every
+textbook problem, and reviewed the candidate problems against criteria the team had fixed. Six model families wrote the
+problem texts. Claude is also one of the models we test. Appendix A of the paper describes the procedure.
+
+## Changes from the proposal
+
+We did not include Japanese Mahjong, a Python control or approximate inference, and the textbook sources changed. The
+paper covers what we ran.
+
+## License
+
+See [`LICENSE`](LICENSE) for this repository. Third-party sources and their licenses are listed in the last appendix of the paper.

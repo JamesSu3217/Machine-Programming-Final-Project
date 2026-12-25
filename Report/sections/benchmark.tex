@@ -16,7 +16,7 @@ Each prompt states all the probabilities, independence assumptions and opponent 
 We compute each reference answer twice, in Python and with a WebPPL program, and require the two to agree.
 To reduce the chance of recalling an answer, we changed the numbers and stories in the textbook problems and wrote new questions for both games.
 Related questions come in matched variants that differ in one factor, such as the problem size or the opponent's policy.
-Appendix~\ref{app:construction} summarizes the benchmark and describes how we built the textbook set. Appendix~\ref{app:questions} gives the game rules and reference calculations.
+Appendices~\ref{app:construction} and~\ref{app:questions} describe the construction, game rules and reference calculations.
 
 % ======================================================================
 % TEXTBOOK PROBLEMS (the three paragraphs below, up to "Liar's Dice").
@@ -26,17 +26,17 @@ Appendix~\ref{app:construction} summarizes the benchmark and describes how we bu
 % ======================================================================
 \paragraph{Textbook problems.}
 The textbook problems come from six public sources.
-Four of them are written in WebPPL: \emph{Probabilistic Models of Cognition}~\citep{goodman2016probmods}, \emph{Probabilistic Language Understanding}~\citep{scontras2018problang}, \emph{Modeling Agents with Probabilistic Programs}~\citep{evans2017agentmodels} and the forestdb model repository~\citep{forestdb}, which give us basic conditioning problems, speakers and listeners who reason about each other~\citep{frank2012predicting,goodman2016pragmatic}, and agents that plan.
+Four of them provide models in WebPPL: \emph{Probabilistic Models of Cognition}~\citep{goodman2016probmods}, \emph{Probabilistic Language Understanding}~\citep{scontras2018problang}, \emph{Modeling Agents with Probabilistic Programs}~\citep{evans2017agentmodels} and the forestdb repository~\citep{forestdb}, which give us basic conditioning problems, speakers and listeners who reason about each other~\citep{frank2012predicting,goodman2016pragmatic}, and agents that plan.
 The other two are Grinstead and Snell's \emph{Introduction to Probability}~\citep{grinstead1997introduction} and the bnlearn network repository~\citep{scutari2022bnrepository,scutari2010learning}, which add classical exercises, Markov chains and random walks, and larger Bayesian networks.
 We sort all problems into three categories: \emph{compute} (Bayesian networks, urn and counting problems), \emph{nested} (agents reasoning about agents) and \emph{process} (Markov chains and random walks).
 
 From these sources we collected 1{,}087 candidate problems.
 Fixed rules for exclusion, a merge of duplicate models and a seeded random draw, none of which looks at model performance, reduced them to 77 seeds (29 compute, 35 nested, 13 process).
 Each seed was then written up in three steps.
-We first recorded its content as a fact list, together with a WebPPL reference program and a Python solution that must agree.
+Claude, working in Claude Code, first wrote a fact list, a WebPPL reference program and a Python solution, and the two programs must agree.
 A script then redrew the numbers, so that an answer memorized from the source is wrong.
 Finally, six model families (the four we test plus Gemini~4 Hydrogen and Qwen3.8-max) took turns writing the fact list as a short English story, and two models from other families checked each story against it.
-None of these steps asks a model to solve a problem; Appendix~\ref{app:construction} gives the full procedure.
+We never used a model's answers to select problems; Appendix~\ref{app:construction} gives the full procedure, including Claude's role.
 
 Every seed gives two problems that differ in their numbers or in problem size, for 154 problems in total (58 compute, 70 nested, 26 process) in four tiers.
 T1 (26 problems) and T2 (24) keep the scale of the textbook, while T3 (60) and T4 (44) are scaled up or large to begin with and are split by an estimate of how much hand computation they need.
@@ -49,13 +49,12 @@ The set contains 72 questions across 34 game positions.
 The observer sees two dice, while four or five dice remain hidden across one or two bidders.
 All dice are independent and fair, and ones are not wild.
 Candidate claims, such as ``at least three sixes across both hands,'' are fixed before rolling.
-Each question asks for the posterior probability that the final claim is true given all observed actions and any extra evidence; the implied action is to accept if the posterior is at least $\nicefrac12$ and challenge otherwise (payoffs $\pm1$).
+Each question asks for the posterior probability that the final claim is true given all the evidence; the implied action is to accept if the posterior is at least $\nicefrac12$ and challenge otherwise (payoffs $\pm1$).
 
 In T1--T3, the bidder's policy is given explicitly.
 A \emph{random} bidder bids with probability $\nicefrac12$ regardless of the dice.
 A \emph{truth-dependent} bidder knows whether the claim is true and bids with probability 1 if true and 0.3 otherwise.
-A \emph{private-hand} bidder bids with probability 0.1, 0.4, 0.8 or 1 when their own hand contains zero, one, two or at least three matches, respectively.
-Matched questions hold the game position fixed and vary the bidding policy.
+A \emph{private-hand} bidder bids with probability 0.1, 0.4, 0.8 or 1 when their own hand contains zero, one, two or at least three matches.
 
 The first four families cover a single bid (T1), a noisy sensor report (T2), several bids on one roll (T3), and a hidden bidder type inferred from past rounds (T4).
 In T4 and the remaining families, each bidder has a persistent hidden type (\emph{conservative}, \emph{normal} or \emph{aggressive}).
@@ -64,12 +63,10 @@ In the last three families, matched pairs differ in one observation.
 
 \paragraph{Texas Hold'em.}
 We ask how likely a player is to win, tie or lose after an opponent bets in the final round of a two-player hand.
-We take the player's cards and the shared cards from the PokerBench test set~\citep{zhuang2025pokerbench}.
-For each position we construct a range of possible opponent hands with prior weights.
-We supply the hand categories and showdown outcomes so that the model can focus on what the bet reveals.
+We take the player's cards and the shared cards from the PokerBench test set~\citep{zhuang2025pokerbench}, construct a range of possible opponent hands with prior weights, and supply the hand categories and showdown outcomes so that the model can focus on what the bet reveals.
 The scorer uses the predicted probabilities and the cost of calling to decide whether to call or fold.
 
 The \emph{river} set contains 15 positions with six to twelve candidate hands each.
 We keep the cards and observed bet fixed and vary the opponent's betting rule: a \emph{random} opponent bets independently of the cards, a \emph{private} opponent uses its own hand category, and an \emph{omniscient} opponent sees both hands and bets according to who would win, yielding 45 questions.
 
-After seeing ceiling effects, we added an exploratory \emph{two-street} supplement: on eight new boards we observe a turn check or bet followed by a river bet, giving two questions per board that differ only in whether the opponent keeps one hidden style or draws a fresh one each round, with cards fixed (Appendix~\ref{app:questions}).
+After seeing ceiling effects, we added an exploratory \emph{two-street} supplement: on eight new boards we observe a turn check or bet followed by a river bet, giving two questions per board that differ only in whether the opponent keeps one hidden style or draws a fresh one each round (Appendix~\ref{app:questions}).

@@ -12,29 +12,21 @@ As matched textbook problems grew, thinking-on accuracy dropped by 11.6 percenta
 Thinking helped \direct{} more, letting it beat the first program on every set, but up to two repairs offset this in the games and put \webppl{} ahead on textbook problems for all four models, with fewer tokens for three.
 
 \paragraph{Sources of error.}
-Unlike \direct{} replies, which often omit the steps needed to locate an arithmetic mistake (\S\ref{sec:res-holdem}), invalid programs trigger concrete diagnostics: 818 of 2{,}896 first textbook programs entered repair (Table~\ref{tab:repair} in Appendix~\ref{app:full}).
-DeepSeek and GLM accounted for 311 of 323 syntax errors; after one repair, 142 still failed syntax and 79 failed at runtime.
-On the burglar alarm problem, DeepSeek fixed an illegal reassignment, then passed a Boolean to \texttt{observe}, which expects a distribution; switching to \texttt{condition} solved it.
-The second repair accounted for 128 of 396 recoveries, and models recovered most often from timeouts (56 of 73).
-
+Unlike \direct{} replies, which often omit the steps needed to locate an arithmetic mistake (\S\ref{sec:res-holdem}), invalid programs trigger concrete diagnostics: 818 of 2{,}896 first textbook programs entered repair, and 396 of them were recovered (Table~\ref{tab:repair} in Appendix~\ref{app:full}).
 Because execution feedback only catches crashes or type errors, programs returning a valid number received no warning when their model was wrong.
-On textbook problems, the 141 wrong numerical answers spanned 75 questions (median error $18\times$ tolerance), and \direct{} answered 64 of these 141 trials correctly; in Liar's Dice with thinking on, \direct{} answered 19 of 26 such trials correctly.
-Inspection revealed two recurring bugs: misreading the game state (counting the wrong player's dice in Liar's Dice or omitting flushes in two Hold'em programs; Appendix~\ref{app:holdem-audit}) and language pitfalls, where JavaScript array methods miscounted dice in 71 of 72 degenerate (0 or 1) Liar's Dice programs across both settings (Appendix~\ref{app:dice-degenerate}).
+\direct{} answered 64 of the 141 such textbook trials correctly and, in Liar's Dice with thinking on, 19 of 26.
+Inspection revealed two recurring bugs: misreading the game state (counting the wrong player's dice in Liar's Dice or omitting flushes in two Hold'em programs; Appendix~\ref{app:holdem-audit}) and language pitfalls, where JavaScript array methods miscounted dice in 71 of 72 degenerate (0 or 1) Liar's Dice programs (Appendix~\ref{app:dice-degenerate}).
 
 \paragraph{Probabilities and play.}
 With thinking off, \direct{} made more correct single-turn decisions in both games despite lower probability accuracy, because rough estimates often landed on the right side of the threshold (\S\S\ref{sec:res-dice} and~\ref{sec:res-holdem}).
-In full head-to-head Liar's Dice games, however, a player who does not challenge must also choose what to bid; the \webppl{} player compared candidate bids by simulating opponent responses and won more than half the games with every model tested (Appendix~\ref{app:play}), so its win rate reflects both estimation and bid selection.
+In full Liar's Dice games, a player must also choose what to bid; the \webppl{} player compared bids by simulating opponent responses and won more than half the games with every model tested (Appendix~\ref{app:play}), so its win rate reflects both estimation and bid selection.
 
 \paragraph{Limitations and future work.}
-A few aspects of our setup limit how broadly these numbers generalize.
 Only \webppl{} received a language reference and up to two repair rounds, and turning thinking on also quadrupled the output token limit (while in full-game play, provider defaults may not match explicitly enabled thinking).
 In addition, both game extensions were exploratory, and because we ran one sample per game question per condition, our confidence intervals reflect variation across positions and boards rather than across repeated runs of the same prompt.
-
-On the 12 dual-bidder Liar's Dice questions, the WebPPL prompt referred to two hands instead of three (Appendix~\ref{app:prompts}).
-Excluding them, \webppl{} still led with thinking off (145 versus 87 out of 240). With thinking on, its three-answer lead became a two-answer deficit (217 versus 219).
-
-Giving both methods the same number of attempts would help separate the benefit of revision from that of writing code. A comparison with Python could show which errors are specific to WebPPL.
-For programs that run, we could change one observation, such as a bidder's action, and check whether the predicted probability changes as expected.
+On the 12 dual-bidder Liar's Dice questions, the WebPPL prompt referred to two hands instead of three; without them, \webppl{}'s three-answer lead with thinking on becomes a two-answer deficit (Appendix~\ref{app:prompts}).
+Giving both methods the same number of attempts would separate the benefit of revision from that of writing code, and a comparison with Python could show which errors are specific to WebPPL.
+For programs that run, we could change one observation and check whether the prediction moves as expected.
 
 % ===== End of the part revised by Yibo Yu on 2026-12-25. =====
 
