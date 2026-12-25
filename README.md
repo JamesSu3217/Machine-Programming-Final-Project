@@ -58,12 +58,6 @@ Check out the task's branch first. None of these commands calls a paid API.
 The raw model responses for the two game tasks are not published; their branches contain the graded answers. The code for
 the full games of Liar's Dice (Section 5.5 of the paper) is not in the repository yet.
 
-## How the textbook problems were made
-
-Claude, working in Claude Code, wrote the fact list, the WebPPL reference program and the Python solution for every
-textbook problem, and reviewed the candidate problems against criteria the team had fixed. Six model families wrote the
-problem texts. Claude is also one of the models we test. Appendix A of the paper describes the procedure.
-
 ## Changes from the proposal
 
 We did not include Japanese Mahjong, a Python control or approximate inference, and the textbook sources changed. The
